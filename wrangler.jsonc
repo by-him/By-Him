@@ -1,7 +1,7 @@
 {
   "name": "by-him",
   "main": "src/index.js",
-  "compatibility_date": "2026-12-06",
+  "compatibility_date": "2026-12-05",
   "assets": {
     "directory": ".",
     "binding": "ASSETS"
