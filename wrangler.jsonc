@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "by-him", // تأكد أن يكون مطابقاً لاسم مشروعك في Cloudflare
+  "main": "src/index.js", // مسار ملف كود الـ Worker الجديد
+  "compatibility_date": "2026-12-06",
+  "assets": {
+    "directory": "./dist", // مسار مجلد الملفات الثابتة (مثل dist أو public أو build)
+    "binding": "ASSETS" // هذا الربط يسمح لكود الـ Worker بقراءة وعرض الملفات الثابتة
+  }
+}
