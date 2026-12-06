@@ -143,6 +143,7 @@
       c.toggle('buf', state === 3 || (!ready && !dead && er.hidden));
       c.toggle('byp-go', started);
       c.toggle('end', ended);
+      c.toggle('byp-pzon', started && !ended && state === 2);
       paint();
     };
     var toast = function (t) {
@@ -392,6 +393,9 @@
         var g = document.createElement('div'); g.className = 'byp-lg'; g.setAttribute('aria-hidden', 'true');
         g.innerHTML = ''; host.appendChild(g);
       }
+      if (!host.querySelector('.byp-pz')) {
+        var pz = document.createElement('div'); pz.className = 'byp-pz'; pz.setAttribute('aria-hidden', 'true'); host.appendChild(pz);
+      }
       if (!host.querySelector('.byp-bt')) {
         var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'byp-bt';
         bt.setAttribute('data-pa', 'open'); bt.setAttribute('aria-label', 'ملخص الدرس');
@@ -409,9 +413,12 @@
       ensureOv(host);
       var f = host.querySelector('iframe'); if (!f) return;
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      var qw = qual === 'auto' ? Math.max(640, Math.min(1920, Math.round(vw * dpr))) : (QW[qual] || 1280);
-      var qh = qw * 9 / 16, sc = vw / qw;
-      f.style.cssText = 'position:absolute;border:0;right:auto;bottom:auto;left:0;top:0;pointer-events:none;width:' + qw + 'px;height:' + qh + 'px;transform-origin:0 0;transform:scale(' + sc + ')';
+      var qw = Math.max(640, qual === 'auto' ? Math.min(1920, Math.round(vw * dpr)) : (QW[qual] || 1280));
+      var qh = qw * 9 / 16;
+      /* زوم: يقصّ ~56px (بمقياس الـ iframe) من فوق وتحت فيطلع عنوان يوتيوب واللوجو و More videos برّه الكادر */
+      var ZM = Math.max(1.12, Math.min(1.3, qh / (qh - 112))), sc = vw * ZM / qw;
+      var ox = -vw * (ZM - 1) / 2, oy = -vh * (ZM - 1) / 2;
+      f.style.cssText = 'position:absolute;border:0;right:auto;bottom:auto;left:' + ox + 'px;top:' + oy + 'px;pointer-events:none;width:' + qw + 'px;height:' + qh + 'px;transform-origin:0 0;transform:scale(' + sc + ')';
     };
     var setQuality = function (k, quiet) {
       k = QMAP[k] || (QN[k] ? k : 'auto');
@@ -1760,10 +1767,10 @@ body::before{background:radial-gradient(circle at 1px 1px,#ffffff0f 1px,transpar
 .stg .ct,.ct{background:none}
 .stg .tt2{visibility:hidden}
 .stg .br .tm{text-shadow:0 1px 6px #000c}
-.vd .byp-top,.vd .byp-lg{position:absolute;z-index:2;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s;background:#0b0a09bf;-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4)}
-.vd .byp.byp-yui .byp-top,.vd .byp.byp-yui .byp-lg{opacity:1;visibility:visible;transition:opacity .2s ease}
-.vd .byp-top{left:0;right:0;top:0;height:clamp(50px,21%,78px);display:flex;align-items:center;gap:10px;direction:rtl;padding:0 clamp(52px,14%,66px) 0 clamp(78px,20%,100px);background:linear-gradient(#0b0a09e6,#0b0a09c4 72%,#0b0a0999);border-bottom:1px solid #ffffff14}
-.vd .byp-lg{left:0;bottom:0;width:clamp(100px,27%,156px);height:clamp(36px,16%,54px);display:flex;align-items:center;justify-content:center;border-radius:0 18px 0 0;border-top:1px solid #ffffff14;border-right:1px solid #ffffff14}
+.vd .byp-top,.vd .byp-lg,.vd .byp-pz{position:absolute;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}
+.vd .byp.byp-yui .byp-top,.vd .byp.byp-yui .byp-lg,.vd .byp.byp-pzon .byp-pz{opacity:1;visibility:visible;transition:opacity .2s ease}
+.vd .byp-top{left:0;right:0;top:0;height:clamp(50px,21%,78px);display:flex;align-items:center;gap:10px;direction:rtl;padding:0 clamp(52px,14%,66px) 0 clamp(78px,20%,100px);}
+
 .vd .byp-brand{flex:none;display:inline-flex;align-items:center;gap:6px;direction:ltr;color:#fff;font:800 13px/1 'Readex Pro',system-ui,sans-serif;letter-spacing:.2px}
 .vd .byp-mk{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,#e8553d,#ff9f45);box-shadow:0 3px 10px -2px #e8553d99}
 .vd .byp-mk svg{width:14px;height:14px}
@@ -1776,15 +1783,8 @@ body::before{background:radial-gradient(circle at 1px 1px,#ffffff0f 1px,transpar
 .vd .byp-av{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 11px/1 'Readex Pro',system-ui,sans-serif;font-style:normal;color:#fff;background:linear-gradient(135deg,#e8553d,#ff9f45) center/cover no-repeat}
 @keyframes bypTk{from{opacity:0;transform:translateY(8px)}}
 .stg.fs .vd .byp-top{padding:0 clamp(70px,9%,110px) 0 clamp(130px,16%,190px)}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.vd .byp-top,.vd .byp-lg{background:#0b0a09f2}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.vd .byp-top,.vd .byp-lg{background-color:#0b0a09cc}.vd .byp-pz{background-color:#0b0a09e6}}
 
-/* ===== v33: شعار By Him بستايل يوتيوب (أحمر + أبيض) وبلور متدرّج يدمج مع لوجو يوتيوب ===== */
-.vd .byp-lg{left:0;bottom:0;width:clamp(124px,34%,190px);height:clamp(48px,22%,68px);justify-content:flex-start;padding:0 0 3px 12px;border:0;border-radius:0;background:#0b0a0966;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:radial-gradient(135% 150% at 0 100%,#000 48%,#0000 100%);mask-image:radial-gradient(135% 150% at 0 100%,#000 48%,#0000 100%)}
-.vd .byp-lg .byp-brand{gap:5px;font:700 15px/1 Roboto,'Segoe UI',system-ui,sans-serif;letter-spacing:-.6px;filter:drop-shadow(0 1px 3px #0009)}
-.vd .byp-lg .byp-mk{width:27px;height:19px;border-radius:6px;background:#f00;box-shadow:none}
-.vd .byp-lg .byp-mk svg{width:11px;height:11px}
-.vd .byp-lg .byp-brand b{font-weight:700}
-.vd .byp-lg .byp-brand i{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff}
 
 /* ===== v34: الدرس التالي فوق بدل التعليقات ===== */
 .vd .byp-nx{gap:10px;padding:4px 12px 4px 4px;border-radius:12px;background:#ffffff12;max-width:100%}
@@ -1793,14 +1793,17 @@ body::before{background:radial-gradient(circle at 1px 1px,#ffffff0f 1px,transpar
 .vd .byp-nx small{font-size:10px;font-weight:600;opacity:.75;color:#ffb347}
 .vd .byp-nx b{margin:0;opacity:1;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* ===== v35: بلور حقيقي (من غير بوكس ظل) بيغطي عنوان يوتيوب فوق + لوجو يوتيوب و More videos تحت يمين ===== */
-.vd .byp-top{height:clamp(54px,22%,80px);background:#0b0a0959;border:0;-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3);-webkit-mask-image:linear-gradient(#000 80%,#0000);mask-image:linear-gradient(#000 80%,#0000)}
-.vd .byp-lg{left:auto;right:0;bottom:0;width:clamp(170px,56%,320px);height:clamp(50px,23%,72px);justify-content:flex-end;padding:0 16px 9px 0;border:0;border-radius:0;background:#0b0a0933;-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);-webkit-mask-image:radial-gradient(150% 170% at 100% 100%,#000 52%,#0000 100%);mask-image:radial-gradient(150% 170% at 100% 100%,#000 52%,#0000 100%)}
-.vd .byp-lg .byp-brand{filter:none}
+/* ===== v37: فريم لوجوهات By Him (بدل الألوان) + غطاء Pause بنمط لوجو؛ بيظهر ويختفي مع واجهة التحكم ===== */
+.vd .byp{--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='88' viewBox='0 0 132 88'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e8553d'/%3E%3Cstop offset='1' stop-color='%23ff9f45'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(12 10) rotate(-8 30 9)' opacity='.34'%3E%3Crect width='18' height='18' rx='5.5' fill='url(%23g)'/%3E%3Cpath d='M7.4 5.6v6.8c0 .45.5.7.85.45l5.2-3.4a.55.55 0 0 0 0-.9l-5.2-3.4c-.35-.25-.85 0-.85.45z' fill='%23fff'/%3E%3Ctext x='23' y='13.5' font-family='Readex Pro%2CArial%2Csans-serif' font-weight='800' font-size='13' fill='%23fff'%3EBy Him%3C/text%3E%3C/g%3E%3Cg transform='translate(78 54) rotate(-8 30 9)' opacity='.34'%3E%3Crect width='18' height='18' rx='5.5' fill='url(%23g)'/%3E%3Cpath d='M7.4 5.6v6.8c0 .45.5.7.85.45l5.2-3.4a.55.55 0 0 0 0-.9l-5.2-3.4c-.35-.25-.85 0-.85.45z' fill='%23fff'/%3E%3Ctext x='23' y='13.5' font-family='Readex Pro%2CArial%2Csans-serif' font-weight='800' font-size='13' fill='%23fff'%3EBy Him%3C/text%3E%3C/g%3E%3C/svg%3E")}
+.vd .byp-top,.vd .byp-lg{z-index:2;border:0;background-color:#0b0a0912;background-image:var(--pat);background-size:132px 88px;animation:bpPat 46s linear infinite;-webkit-backdrop-filter:blur(6px) saturate(1.2);backdrop-filter:blur(6px) saturate(1.2)}
+.vd .byp-top{height:clamp(54px,22%,80px);-webkit-mask-image:linear-gradient(#000 62%,#0000);mask-image:linear-gradient(#000 62%,#0000)}
+.vd .byp-lg{left:0;right:0;bottom:0;width:auto;height:clamp(40px,16%,60px);border-radius:0;-webkit-mask-image:linear-gradient(#0000,#000 52%);mask-image:linear-gradient(#0000,#000 52%)}
+.vd .byp-pz{inset:0;z-index:1;background-color:#0b0a0959;background-image:var(--pat);background-size:132px 88px;animation:bpPat 46s linear infinite;-webkit-backdrop-filter:blur(20px) brightness(.62) saturate(1.2);backdrop-filter:blur(20px) brightness(.62) saturate(1.2)}
+@keyframes bpPat{to{background-position:132px 88px}}
+@media(prefers-reduced-motion:reduce){.vd .byp-top,.vd .byp-lg,.vd .byp-pz{animation:none}}
 .vd .byp-nx{background:#ffffff0f}
 
 /* ===== v36: شعار By Him = زر بيفتح لوحة ملخص الدرس (الوحدة + الحالي + الجاي + الواجب) + اسم وصورة الطالب فوق ===== */
-.vd .byp-lg{pointer-events:none}
 .vd .byp-bt{position:absolute;z-index:5;right:12px;bottom:8px;display:inline-flex;align-items:center;height:32px;padding:0 10px 0 8px;border-radius:99px;background:#0b0a0966;border:1px solid #ffffff24;-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);color:#fff;cursor:pointer;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility 0s .25s,transform .2s cubic-bezier(.34,1.56,.64,1)}
 .vd .byp.byp-yui .byp-bt{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .22s ease,transform .2s cubic-bezier(.34,1.56,.64,1)}
 .vd .byp-bt:active{transform:scale(.92)}
