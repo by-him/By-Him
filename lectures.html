@@ -402,7 +402,7 @@
       }
       if (!host.querySelector('.byp-lg')) {
         var g = document.createElement('div'); g.className = 'byp-lg'; g.setAttribute('aria-hidden', 'true');
-        g.innerHTML = BLUR + BRAND; host.appendChild(g);
+        g.innerHTML = BLUR; host.appendChild(g);
       }
       if (!host.querySelector('.byp-pn')) {
         var pn = document.createElement('div'); pn.className = 'byp-pn'; pn.hidden = true; host.appendChild(pn);
@@ -1891,6 +1891,20 @@ body::before{background:radial-gradient(circle at 1px 1px,#ffffff0f 1px,transpar
 .vd .byp-lg .byp-brand{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);z-index:4;opacity:0;transition:opacity .3s ease;text-shadow:0 1px 8px #000b}
 .stg.hc .vd .byp.byp-go:not(.end):not(.bad) .byp-lg .byp-brand{opacity:.95}
 .stg.fs .vd .byp-lg .byp-brand{bottom:16px;font-size:15px}
+
+/* ===== v43: البلور مربوط بواجهة يوتيوب بس + شيل الشعار + الأزرار تظهر فوق البلور ===== */
+/* 1) البلور (فوق وتحت) ما يظهرش غير لما واجهة يوتيوب تظهر (.byp-yui = وقف مؤقت / أول ثواني تشغيل / بعد تغيير الجودة أو التقديم).
+      أول ما واجهة يوتيوب تختفي البلور بيتلاشى ويرجع الفيديو نضيف. */
+.vd .byp.byp-go:not(.end):not(.bad) .byp-bl,.vd .byp.byp-go:not(.end):not(.bad) .byp-tn{opacity:0}
+.vd .byp.byp-go.byp-yui:not(.end):not(.bad) .byp-bl,.vd .byp.byp-go.byp-yui:not(.end):not(.bad) .byp-tn{opacity:1}
+/* 2) شعار المنصة تحت: اتشال خالص */
+.vd .byp-lg .byp-brand,.stg.hc .vd .byp.byp-go:not(.end):not(.bad) .byp-lg .byp-brand,.stg.fs .vd .byp-lg .byp-brand{display:none!important;opacity:0!important}
+/* 3) طول ما البلور ظاهر (يعني واجهة يوتيوب ظاهرة) أزرار الموقع لازم تفضل ظاهرة وشغالة فوقه، حتى لو تايمر الإخفاء خلص.
+      (من غير ده الأزرار كانت بتختفي بعد 2.2 ثانية والبلور باقي = بلور فاضي). لما البلور يختفي بيرجع الإخفاء التلقائي عادي واللمس بيظهرها. */
+.stg.hc:has(.byp.byp-yui):not(:has(.byp.byp-pnopen)) .ct{opacity:1;pointer-events:auto}
+/* 4) طبقات الفيديو (البلور والكبسولة) تحت الأزرار دايماً */
+.vd .byp-top .byp-hud{z-index:2}
+.vd .byp-bl{z-index:1}.vd .byp-tn{z-index:2}
 </style>
 </head>
 <body>
