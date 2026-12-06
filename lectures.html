@@ -403,7 +403,10 @@
       }
       if (!host.querySelector('.byp-lg')) {
         var g = document.createElement('div'); g.className = 'byp-lg'; g.setAttribute('aria-hidden', 'true');
-        g.innerHTML = BRAND; host.appendChild(g);
+        var ln = o.lesson, lt = document.createElement('span'); lt.className = 'byp-lt';
+        var sm = document.createElement('small'); sm.textContent = (ln && ln.n > 0) ? 'الدرس ' + ((ln.i | 0) + 1) + ' من ' + ln.n : '';
+        var bb = document.createElement('b'); bb.setAttribute('dir', 'auto'); bb.textContent = o.title || '';
+        lt.appendChild(sm); lt.appendChild(bb); if (o.title) g.appendChild(lt); host.appendChild(g);
       }
       if (!host.querySelector('.byp-pn')) {
         var pn = document.createElement('div'); pn.className = 'byp-pn'; pn.hidden = true; host.appendChild(pn);
@@ -419,9 +422,9 @@
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       var qw = Math.max(640, qual === 'auto' ? Math.min(1920, Math.round(vw * dpr)) : (QW[qual] || 1280));
       var qh = qw * 9 / 16;
-      /* من غير زوم ولا قص: الفيديو بشكله الأصلي 16:9. عنوان يوتيوب واللوجو بيتغطوا بطبقتين بلور متدرّجتين (.byp-top::before و .byp-lg::before) */
-      var ZM = 1, sc = vw / qw;
-      var ox = 0, oy = 0;
+      /* من غير زوم ولا قص: الفيديو كامل. عنوان يوتيوب واللوجو بيتغطوا بطبقتين بلور (.byp-top فوق و .byp-lg تحت) */
+      var ZM = 1, sc = vw * ZM / qw;
+      var ox = -vw * (ZM - 1) / 2, oy = -vh * (ZM - 1) / 2;
       f.style.cssText = 'position:absolute;border:0;right:auto;bottom:auto;left:' + ox + 'px;top:' + oy + 'px;pointer-events:none;width:' + qw + 'px;height:' + qh + 'px;transform-origin:0 0;transform:scale(' + sc + ')';
     };
     var setQuality = function (k, quiet) {
@@ -1771,8 +1774,6 @@ body::before{background:radial-gradient(circle at 1px 1px,#ffffff0f 1px,transpar
 .stg .ct,.ct{background:none}
 .stg .tt2{visibility:hidden}
 .stg .br .tm{text-shadow:0 1px 6px #000c}
-.vd .byp-top,.vd .byp-lg{position:absolute;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}
-.vd .byp.byp-yui .byp-top{opacity:1;visibility:visible;transition:opacity .2s ease}
 
 .vd .byp-brand{flex:none;display:inline-flex;align-items:center;gap:6px;direction:ltr;color:#fff;font:800 13px/1 'Readex Pro',system-ui,sans-serif;letter-spacing:.2px}
 .vd .byp-mk{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,#e8553d,#ff9f45);box-shadow:0 3px 10px -2px #e8553d99}
@@ -1780,7 +1781,7 @@ body::before{background:radial-gradient(circle at 1px 1px,#ffffff0f 1px,transpar
 .vd .byp-brand b{font-weight:800}
 .vd .byp-brand i{font-style:normal;background:linear-gradient(135deg,#ff7a4d,#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent}
 @keyframes bypTk{from{opacity:0;transform:translateY(8px)}}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.vd .byp-lg{background-color:#0b0a09e6}.vd .byp-lsn{background:#0b0a09cc}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.vd .byp-lsn{background:#0b0a09cc}}
 
 
 /* ===== v34: الدرس التالي فوق بدل التعليقات ===== */
@@ -1791,9 +1792,6 @@ body::before{background:radial-gradient(circle at 1px 1px,#ffffff0f 1px,transpar
 .vd .byp-nx b{margin:0;opacity:1;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ===== v38: فريم By Him بوظيفة: شارة موقع الدرس فوق النص (شريط تقدّم الدروس) + شريط بلور تحت وقت الـ Pause يغطي More videos ===== */
-.vd .byp-top{z-index:4;left:0;right:0;top:0;height:0;border:0;background:none}
-.vd .byp-lg{z-index:2;border:0;left:0;right:0;bottom:0;width:auto;height:clamp(78px,27%,120px);border-radius:0;background:#0b0a090d;-webkit-backdrop-filter:blur(22px) brightness(.7);backdrop-filter:blur(22px) brightness(.7);-webkit-mask-image:linear-gradient(#0000,#000 55%);mask-image:linear-gradient(#0000,#000 55%)}
-.vd .byp.byp-pzon .byp-lg{opacity:1;visibility:visible;transition:opacity .2s ease}
 .vd .byp-hud{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex;align-items:center;gap:11px;height:36px;max-width:calc(100% - 28px);padding:0 15px 0 6px;border-radius:99px;direction:rtl;color:#fff;background:linear-gradient(180deg,#ffffff1f,#ffffff08),#0b0a0975;border:1px solid #ffffff29;box-shadow:0 10px 26px -12px #000d,inset 0 1px 0 #ffffff24;-webkit-backdrop-filter:blur(16px) saturate(1.45);backdrop-filter:blur(16px) saturate(1.45);animation:bypTk .45s cubic-bezier(.2,.8,.2,1)}
 .stg.fs .vd .byp-hud{top:28px;height:40px;gap:13px;padding:0 17px 0 7px}
 .vd .byp-tk{display:flex;align-items:center;min-width:0;overflow:hidden}
@@ -1822,9 +1820,7 @@ body::before{background:radial-gradient(circle at 1px 1px,#ffffff0f 1px,transpar
 @media(prefers-reduced-motion:reduce){.pw>.amb{animation:none;opacity:1}}
 /* الموقع بيلغي backdrop-filter جوه .pv كله، فبنرجّعه للكبسولة وشريط الـ Pause بس */
 .pv .vd .byp-hud{-webkit-backdrop-filter:blur(16px) saturate(1.45)!important;backdrop-filter:blur(16px) saturate(1.45)!important}
-.pv .vd .byp-lg{-webkit-backdrop-filter:blur(22px) brightness(.7)!important;backdrop-filter:blur(22px) brightness(.7)!important}
 /* الكبسولة بتظهر مع أزرار الموقع (مش مع واجهة يوتيوب بس) */
-.stg:not(.hc):not(.mi) .vd .byp-top{opacity:1;visibility:visible;transition:opacity .2s ease}
 @media(max-width:560px){.vd .byp-hud{top:6px;height:32px;gap:9px;padding:0 12px 0 5px}.vd .byp-av{width:24px;height:24px;font-size:11px}.vd .byp-lsn .byp-mk,.vd .byp-sg,.vd .byp-sep{display:none}}
 .vd .byp-nx{background:#ffffff0f}
 
@@ -1873,21 +1869,31 @@ body::before{background:radial-gradient(circle at 1px 1px,#ffffff0f 1px,transpar
 .stg.fs .vd .byp-pn{left:auto;right:max(16px,env(safe-area-inset-right));width:min(430px,50%)}
 @media(prefers-reduced-motion:reduce){.vd .byp-pn.in,.vd .byp-pn.in>*,.vd .byp-pn.out,.vd .byp-tki{animation:none!important}.vd .byp-pn.in{opacity:1}}
 
-/* ===== v40: من غير قص — طبقتين بلور عميقة بجريدنت بعرض الفيديو كله (فوق وتحت) بتخفي عنوان/وصف يوتيوب واللوجو و More videos ===== */
-.vd .byp-top{height:clamp(46px,25%,92px)}
-.vd .byp-top::before,.vd .byp-lg::before{content:"";position:absolute;left:0;right:0;pointer-events:none;opacity:0;transition:opacity .25s ease;
-  background:#0b0a0966;-webkit-backdrop-filter:blur(30px) saturate(1.2) brightness(.55);backdrop-filter:blur(30px) saturate(1.2) brightness(.55)}
-.vd .byp-top::before{top:0;height:100%;-webkit-mask-image:linear-gradient(#000 0,#000 50%,#0000 100%);mask-image:linear-gradient(#000 0,#000 50%,#0000 100%)}
-.vd .byp-lg{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none}
-.vd .byp-lg::before{bottom:0;top:0;-webkit-mask-image:linear-gradient(#0000 0,#000 50%,#000 100%);mask-image:linear-gradient(#0000 0,#000 50%,#000 100%)}
-.pv .vd .byp-lg{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.vd .byp.byp-yui .byp-top::before,.vd .byp.byp-pzon .byp-top::before,
-.vd .byp.byp-yui .byp-lg::before,.vd .byp.byp-pzon .byp-lg::before{opacity:1}
-.vd .byp.byp-yui .byp-lg{opacity:1;visibility:visible;transition:opacity .2s ease}
-/* شعار BY HIM مكان لوجو يوتيوب (تحت يمين) + علامة مائية بتفيد في حماية المحتوى */
-.vd .byp-lg .byp-brand{position:absolute;right:12px;bottom:9px;opacity:.92;filter:drop-shadow(0 2px 6px #000b)}
-@media(max-width:560px){.vd .byp-top{height:clamp(40px,24%,70px)}.vd .byp-lg .byp-brand{right:8px;bottom:6px;font-size:11px}}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.vd .byp-top::before,.vd .byp-lg::before{background:#0b0a09e6}}
+/* ===== v40: طبقتين بلور عميقة بجريدنت (فوق وتحت) بعرض الفيديو كله — الفيديو نفسه 16:9 من غير أي قص ===== */
+/* فوق: بتغطي عنوان/وصف يوتيوب + فيها كبسولة اسم الطالب وتقدّمه في الوحدة (علامة مائية ضد تسريب التسجيل)
+   تحت: بتغطي لوجو يوتيوب و More videos + فيها عنوان الدرس الحقيقي بدل عنوان فيديو يوتيوب
+   التظليل نفسه (اللون الغامق) هو اللي بيخفي النص حتى لو الجهاز مش بيدعم backdrop-filter على iframe */
+.vd .byp-top,.vd .byp-lg{position:absolute;left:0;right:0;width:auto;border:0;background:none;pointer-events:none;overflow:visible}
+.vd .byp-top{z-index:4;top:0;height:clamp(58px,21%,112px)}
+.vd .byp-lg{z-index:4;bottom:0;height:clamp(66px,24%,120px);display:flex;align-items:flex-end;justify-content:flex-start;padding:0 14px 9px;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
+.vd .byp-top::before,.vd .byp-lg::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .25s ease;
+ -webkit-backdrop-filter:blur(26px) saturate(1.35) brightness(.78)!important;backdrop-filter:blur(26px) saturate(1.35) brightness(.78)!important}
+.vd .byp-top::before{background:linear-gradient(#0b0a09f0,#0b0a09d9 52%,#0b0a0900);-webkit-mask-image:linear-gradient(#000 58%,#0000);mask-image:linear-gradient(#000 58%,#0000)}
+.vd .byp-lg::before{background:linear-gradient(#0b0a0900,#0b0a09d9 48%,#0b0a09f0);-webkit-mask-image:linear-gradient(#0000,#000 42%);mask-image:linear-gradient(#0000,#000 42%)}
+/* بتظهر لما واجهة يوتيوب بتظهر (إيقاف مؤقت / أول ثواني التشغيل / بعد التقديم والجودة / لوحة الدرس) */
+.vd .byp.byp-yui .byp-top::before,.vd .byp.byp-pzon .byp-top::before,.vd .byp.byp-yui .byp-lg::before,.vd .byp.byp-pzon .byp-lg::before{opacity:1}
+.vd .byp.byp-yui .byp-lg,.vd .byp.byp-pzon .byp-lg{opacity:1;visibility:visible;transition:opacity .2s ease}
+/* كبسولة الطالب فوق بتفضل ظاهرة مع أزرار الموقع زي ما كانت */
+.vd .byp-top .byp-hud{pointer-events:none}
+.vd .byp-top{opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
+.vd .byp.byp-yui .byp-top,.vd .byp.byp-pzon .byp-top,.stg:not(.hc):not(.mi) .vd .byp-top{opacity:1;visibility:visible;transition:opacity .2s ease}
+.vd .byp-lt{display:grid;gap:2px;max-width:calc(100% - 150px);direction:rtl;text-align:right;color:#fff;font-family:'Readex Pro',system-ui,sans-serif;text-shadow:0 1px 8px #000a}
+.vd .byp-lt small{font-size:10.5px;font-weight:600;color:#ffb347;letter-spacing:.2px}
+.vd .byp-lt b{font-size:13px;font-weight:700;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vd .byp-lt:empty{display:none}
+.stg.fs .vd .byp-lg{padding:0 26px 16px}
+.stg.fs .vd .byp-lt b{font-size:16px}
+@media(max-width:560px){.vd .byp-lt small{display:none}.vd .byp-lt b{font-size:12px}.vd .byp-lg{padding:0 10px 6px}}
 </style>
 </head>
 <body>
@@ -2339,7 +2345,7 @@ function mountPL(auto){
   if(!l.vid){banner('الدرس ده مش متاح','الفيديو ده قديم. الأستاذ محتاج يضيفه من جديد برابط يوتيوب.',true);return}
   if(!window.BYPlayer){banner('المشغّل ما اتحمّلش','اتأكد من النت وحدّث الصفحة.',true);return}
   const tok=++PLt;S.rdy=0;S.want=!!auto;S.fin=0;
-  const pl=new BYPlayer(host,{id:l.vid,lesson:{i:S.l,n:U[S.u].ls.length},panel:pnHTML,speeds:SP,speed:SP.includes(S.sp)?S.sp:1,keys:'off',info:{}});
+  const pl=new BYPlayer(host,{id:l.vid,lesson:{i:S.l,n:U[S.u].ls.length},title:l.t,panel:pnHTML,speeds:SP,speed:SP.includes(S.sp)?S.sp:1,keys:'off',info:{}});
   PL=pl;cmFeed();
   const live=()=>tok===PLt&&PL===pl;
   ambStart(pl,l.vid,live);
