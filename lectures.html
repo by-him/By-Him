@@ -2226,36 +2226,97 @@ body::before{background:radial-gradient(circle at 1px 1px,#ffffff0f 1px,transpar
 .pill.fav.on{background:#10b98126;color:var(--ac)}
 
 /* ═════ v53: مقدمة By Him + لينكات الدروس فى الشات ═════ */
-.bi{position:fixed;inset:0;z-index:500;display:grid;place-items:center;overflow:hidden;direction:ltr;color:#fff;background:#030a07;clip-path:circle(0% at 50% 50%);transition:clip-path .95s cubic-bezier(.7,0,.25,1) .1s;pointer-events:all}
-.bi.go{clip-path:circle(150% at 50% 50%);transition-delay:0s}
-.bi-g{position:absolute;inset:-20%;opacity:0;transform:scale(1.25);background:radial-gradient(40% 40% at 30% 35%,#10b98155,transparent 70%),radial-gradient(45% 45% at 72% 65%,#05966955,transparent 70%),radial-gradient(30% 30% at 55% 20%,#34d39933,transparent 70%);transition:opacity 1.1s .15s,transform 1.6s .15s}
-.bi.go .bi-g{opacity:1;transform:none}
-.bi:not(.go) .bi-g{transition-delay:0s;transition-duration:.6s}
+
+/* ═════ v54: مقدمة By Him جوه الفيديو بس (مش الصفحة كلها) + نهاية الفيديو + ميزات ═════ */
+.vd{isolation:isolate}
+.bi-w{position:fixed;top:env(safe-area-inset-top,0px);inset-inline:0;margin-inline:auto;max-width:980px;width:100%;aspect-ratio:16/9;max-height:72dvh;z-index:100;overflow:hidden;background:#030a07;border-radius:0 0 26px 26px;box-shadow:0 22px 44px -26px #000;contain:layout paint}
+.bi-w.fit{inset:auto;margin:0;max-width:none;max-height:none;aspect-ratio:auto;border-radius:0}
+.bi{position:absolute;inset:0;z-index:60;container-type:size;display:grid;place-items:center;overflow:hidden;direction:ltr;color:#fff;background:#030a07;cursor:pointer;animation:biIn .25s ease-out both}
+.bi.out{animation:biOut .45s ease-in forwards;pointer-events:none}
+@keyframes biIn{from{opacity:0}to{opacity:1}}
+@keyframes biOut{to{opacity:0;transform:scale(1.04)}}
+.bi-g{position:absolute;inset:-20%;background:radial-gradient(40% 40% at 30% 35%,#10b98155,transparent 70%),radial-gradient(45% 45% at 72% 65%,#05966955,transparent 70%),radial-gradient(30% 30% at 55% 20%,#34d39933,transparent 70%);animation:biGl 1.4s ease-out both}
+@keyframes biGl{from{opacity:0;transform:scale(1.25)}to{opacity:1;transform:none}}
 .bi-g::before{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg at 50% 50%,#10b98100,#10b98126,#10b98100 40%);animation:biSpin 6s linear infinite}
 @keyframes biSpin{to{transform:rotate(360deg)}}
-.bi-r{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;border:1.5px solid #34d39966;opacity:0}
-.bi.go .bi-r{animation:biRing 2.8s cubic-bezier(.2,.6,.3,1) infinite;animation-delay:calc(var(--d)*1s + .5s)}
+.bi-r{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;border:1.5px solid #34d39966;opacity:0;animation:biRing 2.8s cubic-bezier(.2,.6,.3,1) infinite;animation-delay:calc(var(--d)*1s + .2s)}
 @keyframes biRing{0%{transform:scale(.3);opacity:0}25%{opacity:.8}100%{transform:scale(1.35);opacity:0}}
-.bi-d{position:absolute;left:var(--x);bottom:-10px;width:var(--z);height:var(--z);border-radius:50%;background:#6ee7b7;opacity:0;box-shadow:0 0 10px #34d399}
-.bi.go .bi-d{animation:biDot 3.4s ease-out infinite;animation-delay:calc(var(--d)*1s + .6s)}
-@keyframes biDot{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-92vh);opacity:0}}
-.bi-c{position:relative;z-index:2;display:grid;justify-items:center;gap:14px}
-.bi-m{width:112px;height:112px;overflow:visible;filter:drop-shadow(0 0 18px #10b98199);opacity:0;transform:scale(.6) rotate(-30deg);transition:transform 1s cubic-bezier(.2,.9,.3,1.2),opacity .5s}
-.bi.go .bi-m{opacity:1;transform:none}
-.bi-h{fill:none;stroke:url(#biG);stroke-width:3.2;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .6s .1s}
-.bi.go .bi-h{stroke-dashoffset:0;transition:stroke-dashoffset 1.2s .3s cubic-bezier(.5,0,.2,1)}
-.bi-p{fill:url(#biG);opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.4);transition:opacity .3s,transform .4s}
-.bi.go .bi-p{opacity:1;transform:none;transition:opacity .5s 1.2s,transform .7s 1.2s cubic-bezier(.3,1.5,.5,1)}
-.bi-o{fill:none;stroke:#34d39966;stroke-width:1;stroke-dasharray:2 7;transform-box:fill-box;transform-origin:center;animation:biSpin 9s linear infinite;opacity:0;transition:opacity .4s}
-.bi.go .bi-o{opacity:1;transition:opacity .8s .6s}
-.bi-t{display:flex;gap:.1em;font:800 42px/1.1 'Readex Pro',system-ui,sans-serif;letter-spacing:.12em}
-.bi-t span{display:inline-block;opacity:0;transform:translateY(28px) scale(.6);filter:blur(10px);background:linear-gradient(180deg,#fff 30%,#6ee7b7);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;transition:opacity .4s,transform .4s,filter .4s;transition-delay:calc((5 - var(--i))*.06s)}
+.bi-d{position:absolute;left:var(--x);bottom:-10px;width:var(--z);height:var(--z);border-radius:50%;background:#6ee7b7;opacity:0;box-shadow:0 0 10px #34d399;animation:biDot 3.4s ease-out infinite;animation-delay:calc(var(--d)*1s + .3s)}
+@keyframes biDot{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-100cqh);opacity:0}}
+.bi-c{position:relative;z-index:2;display:grid;justify-items:center;gap:2.6cqmin}
+.bi-m{width:21cqmin;height:21cqmin;overflow:visible;filter:drop-shadow(0 0 3cqmin #10b98199);animation:biMk 1s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes biMk{from{opacity:0;transform:scale(.6) rotate(-30deg)}to{opacity:1;transform:none}}
+.bi-h{fill:none;stroke:url(#biG);stroke-width:3.2;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:biDraw 1.2s .15s cubic-bezier(.5,0,.2,1) forwards}
+@keyframes biDraw{to{stroke-dashoffset:0}}
+.bi-p{fill:url(#biG);opacity:0;transform-box:fill-box;transform-origin:center;animation:biPop .7s 1s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes biPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.bi-o{fill:none;stroke:#34d39966;stroke-width:1;stroke-dasharray:2 7;transform-box:fill-box;transform-origin:center;animation:biSpin 9s linear infinite}
+.bi-t{display:flex;gap:.1em;font:800 clamp(20px,8cqmin,42px)/1.1 'Readex Pro',system-ui,sans-serif;letter-spacing:.12em}
+.bi-t span{display:inline-block;opacity:0;background:linear-gradient(180deg,#fff 30%,#6ee7b7);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:biLt .65s cubic-bezier(.2,.9,.3,1.3) forwards;animation-delay:calc(.55s + var(--i)*.09s)}
+@keyframes biLt{from{opacity:0;transform:translateY(28px) scale(.6);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
 .bi-t .sp{width:.45em}
-.bi.go .bi-t span{opacity:1;transform:none;filter:none;transition-duration:.65s;transition-timing-function:cubic-bezier(.2,.9,.3,1.3);transition-delay:calc(.7s + var(--i)*.09s)}
-.bi-ln{display:block;height:2px;width:0;border-radius:2px;background:linear-gradient(90deg,transparent,#34d399,transparent);transition:width .4s}
-.bi.go .bi-ln{width:160px;transition:width .9s .9s cubic-bezier(.2,.8,.2,1)}
-.bi-s{font:600 13px 'Readex Pro',system-ui,sans-serif;color:#9fe7c9;letter-spacing:.05em;opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s}
-.bi.go .bi-s{opacity:1;transform:none;transition:opacity .7s 1.7s,transform .7s 1.7s}
+.bi-ln{display:block;height:2px;width:0;border-radius:2px;background:linear-gradient(90deg,transparent,#34d399,transparent);animation:biLn .9s .8s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes biLn{to{width:30cqmin}}
+.bi-s{font:600 clamp(10px,2.6cqmin,13px) 'Readex Pro',system-ui,sans-serif;color:#9fe7c9;letter-spacing:.05em;opacity:0;animation:biSb .7s 1.4s forwards}
+@keyframes biSb{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.bi-sk{position:absolute;z-index:3;top:2cqmin;inset-inline-end:2.4cqmin;font:600 clamp(9px,2.2cqmin,12px) system-ui,sans-serif;color:#ffffff99;opacity:0;animation:biSb .5s 1.2s forwards}
+
+/* نهاية الفيديو: شكل مختلف (ذهبي/بنفسجي + كونفيتي) */
+.bo{position:absolute;inset:0;z-index:55;container-type:size;display:grid;place-items:center;overflow:hidden;direction:rtl;color:#fff;background:radial-gradient(80% 80% at 50% 40%,#3b1a6acc,#0b0716f2 75%);backdrop-filter:blur(6px);animation:biIn .4s ease-out both;pointer-events:none}
+.bo.out{animation:biOut .5s ease-in forwards}
+.bo-c{position:relative;z-index:2;display:grid;justify-items:center;gap:1.8cqmin;text-align:center;padding:0 6cqmin}
+.bo-ck{width:19cqmin;height:19cqmin;border-radius:50%;display:grid;place-items:center;background:conic-gradient(from 200deg,#fbbf24,#f472b6,#a78bfa,#fbbf24);box-shadow:0 0 6cqmin #f472b688;animation:boPop .8s cubic-bezier(.2,1.6,.4,1) both}
+.bo-ck svg{width:48%;height:48%;stroke:#fff;stroke-width:3.4;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;animation:biDraw2 .6s .5s ease-out forwards}
+@keyframes biDraw2{to{stroke-dashoffset:0}}
+@keyframes boPop{from{transform:scale(0) rotate(-120deg);opacity:0}to{transform:none;opacity:1}}
+.bo-h{font:800 clamp(16px,6.4cqmin,30px)/1.3 'Readex Pro',system-ui,sans-serif;background:linear-gradient(90deg,#fde68a,#f9a8d4,#c4b5fd);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:boUp .6s .35s both}
+.bo-t{font:600 clamp(11px,3.2cqmin,15px) 'Readex Pro',system-ui,sans-serif;color:#ddd6fe;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:boUp .6s .5s both}
+.bo-st{display:flex;gap:1.6cqmin;flex-wrap:wrap;justify-content:center;animation:boUp .6s .7s both}
+.bo-st span{padding:.7cqmin 2.4cqmin;border-radius:99px;background:#ffffff1f;border:1px solid #ffffff33;font:700 clamp(10px,2.8cqmin,13px) 'Readex Pro',system-ui,sans-serif}
+@keyframes boUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.bo-cf{position:absolute;top:-6%;left:var(--x);width:var(--w);height:calc(var(--w)*1.7);background:var(--k);border-radius:2px;opacity:0;animation:boFall var(--t) cubic-bezier(.3,.5,.5,1) var(--d) forwards}
+@keyframes boFall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(115cqh) rotate(var(--r))}}
+
+
+/* ═════ حديقة التركيز: كل درس بتخلصه بيتزرع شجرة ═════ */
+.gdn{position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;overflow:hidden;color:#fff;direction:rtl;animation:biIn .35s ease-out both}
+.gdn.day{background:linear-gradient(180deg,#7dd3fc 0%,#bae6fd 45%,#ecfccb 100%)}
+.gdn.night{background:linear-gradient(180deg,#0b1026 0%,#1e1b4b 50%,#134e4a 100%)}
+.gdn-sky{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.gdn-sun{position:absolute;top:7%;inset-inline-start:12%;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,#fff7ae,#fbbf24 60%,#f59e0b);box-shadow:0 0 60px 20px #fde68a99;animation:gdPulse 5s ease-in-out infinite}
+.gdn.night .gdn-sun{background:radial-gradient(circle at 35% 35%,#fff,#e2e8f0 60%,#94a3b8);box-shadow:0 0 50px 12px #c7d2fe55}
+@keyframes gdPulse{50%{transform:scale(1.07)}}
+.gdn-cl{position:absolute;width:120px;height:34px;border-radius:40px;background:#ffffffd9;filter:blur(1px);animation:gdCloud linear infinite}
+.gdn-cl::before,.gdn-cl::after{content:"";position:absolute;background:inherit;border-radius:50%}
+.gdn-cl::before{width:50px;height:50px;top:-22px;left:18px}.gdn-cl::after{width:36px;height:36px;top:-14px;left:64px}
+.gdn.night .gdn-cl{background:#ffffff1f}
+@keyframes gdCloud{from{transform:translateX(-160px)}to{transform:translateX(110vw)}}
+.gdn-st{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:gdTw 2.4s ease-in-out infinite}
+@keyframes gdTw{50%{opacity:.15}}
+.gdn-ff{position:absolute;width:5px;height:5px;border-radius:50%;background:#fef08a;box-shadow:0 0 10px 3px #fde047;animation:gdFf 7s ease-in-out infinite}
+@keyframes gdFf{0%,100%{transform:translate(0,0);opacity:.2}30%{transform:translate(24px,-30px);opacity:1}60%{transform:translate(-18px,-12px);opacity:.4}80%{transform:translate(10px,-40px);opacity:1}}
+.gdn-top{position:relative;z-index:3;display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 10px}
+.gdn-top h2{flex:1;font:800 20px 'Readex Pro',system-ui,sans-serif;text-shadow:0 2px 10px #0006}
+.gdn-top small{display:block;font:600 12px 'Readex Pro',system-ui,sans-serif;opacity:.9;margin-top:2px}
+.gdn-x{width:40px;height:40px;border-radius:14px;background:#00000040;color:#fff;font-size:20px;display:grid;place-items:center;backdrop-filter:blur(6px)}
+.gdn-sc{position:relative;z-index:2;flex:1;overflow-y:auto;padding:4px 12px calc(40px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
+.gdn-h{position:relative;margin:18px 0 0;padding:34px 10px 14px;border-radius:50% 50% 24px 24px/26px 26px 24px 24px;background:linear-gradient(180deg,var(--c2,#34d399),var(--c1,#059669));box-shadow:0 14px 30px -10px #0006,inset 0 5px 0 #ffffff40}
+.gdn-h.full{box-shadow:0 14px 30px -10px #0006,inset 0 5px 0 #ffffff40,0 0 0 3px #fde047,0 0 28px #fde04788}
+.gdn-hn{position:absolute;top:8px;inset-inline:0;text-align:center;font:800 13px 'Readex Pro',system-ui,sans-serif;text-shadow:0 1px 6px #0007;padding:0 20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gdn-g{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 0;align-items:flex-end;min-height:70px}
+.gdn-t{width:23%;min-width:64px;max-width:92px;aspect-ratio:64/80;padding:0;background:none;display:block;transform-origin:50% 100%;animation:gdSway 4.5s ease-in-out infinite;animation-delay:var(--d)}
+.gdn-t svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 3px 2px #0004)}
+.gdn-t.new{animation:gdGrow 1.2s cubic-bezier(.2,1.5,.4,1) both,gdSway 4.5s 1.2s ease-in-out infinite}
+.gdn-t.seed{animation:none;opacity:.55}
+@keyframes gdSway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+@keyframes gdGrow{from{transform:scale(0)}to{transform:scale(1)}}
+.gdn-t:active{transform:scale(1.12)}
+.gdn-bf{position:absolute;font-size:18px;animation:gdBf 9s ease-in-out infinite;pointer-events:none}
+@keyframes gdBf{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(60px,-30px) rotate(12deg)}50%{transform:translate(120px,10px) rotate(-8deg)}75%{transform:translate(50px,-20px) rotate(10deg)}}
+.gdn-tip{position:absolute;z-index:5;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:88%;padding:10px 18px;border-radius:18px;background:#0b120ee6;color:#fff;font:700 13px 'Readex Pro',system-ui,sans-serif;text-align:center;backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .25s}
+.gdn-tip.on{opacity:1}
+.gdn-em{text-align:center;padding:40px 20px;font:700 15px/1.8 'Readex Pro',system-ui,sans-serif;text-shadow:0 1px 8px #0006}
+@media(prefers-reduced-motion:reduce){.bi *,.bo *{animation-duration:.01s!important;animation-delay:0s!important}}
 a.dl{display:inline-flex;align-items:center;max-width:100%;padding:3px 11px;border-radius:99px;background:#10b98133;border:1px solid #10b98166;color:inherit;font-weight:800;font-size:.92em;line-height:1.6;text-decoration:none;vertical-align:middle}
 .gm.me a.dl{background:#ffffff33;border-color:#ffffff66}
 a.ul{color:inherit;text-decoration:underline;word-break:break-all}
@@ -3115,18 +3176,53 @@ document.addEventListener('click',e=>{
 
 
 /* ═══ لينك الدرس: فتح من الشات/اللينك على نفس الدقيقة + مقدمة By Him ═══ */
-let DL=null,INTRO=0,NOI=0,DLQ=null;
+let DL=null,NOI=0,DLQ=null;
 {const q=new URLSearchParams(location.search),id=q.get('l');if(id)DLQ={l:id,t:Math.max(0,parseInt(q.get('t'),10)||0)}}
+/* ═══ مؤثرات صوتية (WebAudio — من غير أى ملفات) ═══ */
+const SFX=(()=>{let cx=null;
+  const ctx=()=>{try{if(!cx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;cx=new A()}if(cx.state==='suspended')cx.resume();return cx}catch(e){return null}};
+  const tone=(c,t,f,d,type,v,f2)=>{const o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v||.12,t+.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.05)};
+  const noise=(c,t,d,f1,f2,v)=>{const n=Math.max(1,c.sampleRate*d|0),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;const fl=c.createBiquadFilter();fl.type='bandpass';fl.Q.value=1.2;fl.frequency.setValueAtTime(f1,t);fl.frequency.exponentialRampToValueAtTime(f2,t+d);const g=c.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+d*.45);g.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(fl).connect(g).connect(c.destination);s.start(t)};
+  return{
+    prime(){ctx()},
+    intro(){const c=ctx();if(!c)return;const t=c.currentTime+.02;
+      noise(c,t,.9,300,3200,.22);                       /* ووش دخول */
+      tone(c,t+.1,70,1.1,'sine',.3,40);                  /* بووم واطى */
+      [523.25,659.25,783.99,1046.5].forEach((f,i)=>{tone(c,t+1.0+i*.11,f,.7,'sine',.09);tone(c,t+1.0+i*.11,f*2,.5,'triangle',.03)}); /* أربيجيو */
+      tone(c,t+1.6,1568,.9,'sine',.04);                  /* لمعة */
+      noise(c,t+3.9,.9,2800,250,.14)},                   /* ووش خروج */
+    outro(){const c=ctx();if(!c)return;const t=c.currentTime+.02;
+      [392,523.25,659.25,783.99].forEach((f,i)=>tone(c,t+i*.12,f,.35,'triangle',.12));            /* فانفار صاعد */
+      [783.99,987.77,1174.66].forEach(f=>tone(c,t+.55,f,1.1,'square',.045));                      /* هارموني */
+      tone(c,t+.55,196,1.2,'sine',.16);
+      for(let i=0;i<7;i++)tone(c,t+.7+i*.09,1800+Math.random()*2200,.18,'sine',.035);            /* كونفيتي */
+      noise(c,t+.5,.5,6000,1500,.08)},
+    tick(){const c=ctx();if(!c)return;tone(c,c.currentTime+.01,880,.3,'sine',.08);tone(c,c.currentTime+.18,1175,.5,'sine',.08)}}})();
+
+let curIntro=null;
+/* المقدمة بتتحط فى إطار الفيديو بس (نفس مقاس وموضع المشغّل) وبتظهر قبل أى شغل تقيل */
 function byIntro(done){
-  const el=document.createElement('div');el.className='bi';el.setAttribute('aria-hidden','true');
+  if(curIntro)curIntro.cancel();
+  try{SFX.prime()}catch(e){}
+  const w=document.createElement('div');w.className='bi-w';w.setAttribute('aria-hidden','true');
+  const st=document.getElementById('stg');
+  if(st&&!pv.hidden){const r=st.getBoundingClientRect();if(r.width>50&&r.height>50){w.classList.add('fit');w.style.cssText=`top:${r.top}px;left:${r.left}px;width:${r.width}px;height:${r.height}px`}}
+  const el=document.createElement('div');el.className='bi';
   const dots=Array.from({length:12},(_,i)=>`<i class="bi-d" style="--x:${(8+i*7.6+(i%3)*2).toFixed(1)}%;--z:${2+(i%3)}px;--d:${((i*37)%17/10).toFixed(1)}"></i>`).join('');
-  el.innerHTML=`<i class="bi-g"></i><i class="bi-r" style="--s:170px;--d:0"></i><i class="bi-r" style="--s:290px;--d:.45"></i><i class="bi-r" style="--s:430px;--d:.9"></i>${dots}<div class="bi-c"><svg class="bi-m" viewBox="0 0 100 100"><defs><linearGradient id="biG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><circle class="bi-o" cx="50" cy="50" r="47"/><path class="bi-h" pathLength="1" d="M50 8L87 29V71L50 92L13 71V29Z"/><path class="bi-p" d="M43 35L68 50L43 65Z"/></svg><div class="bi-t"><span style="--i:0">B</span><span style="--i:1">Y</span><span class="sp" style="--i:2"></span><span style="--i:3">H</span><span style="--i:4">I</span><span style="--i:5">M</span></div><i class="bi-ln"></i><small class="bi-s">منصة مخصصة لك</small></div>`;
-  document.body.append(el);void el.offsetWidth;
-  requestAnimationFrame(()=>el.classList.add('go'));
-  setTimeout(()=>el.classList.remove('go'),4050);
-  setTimeout(()=>{el.remove();done&&done()},5000)}
+  el.innerHTML=`<i class="bi-g"></i><i class="bi-r" style="--s:34cqmin;--d:0"></i><i class="bi-r" style="--s:58cqmin;--d:.45"></i><i class="bi-r" style="--s:86cqmin;--d:.9"></i>${dots}<small class="bi-sk">اضغط للتخطي</small><div class="bi-c"><svg class="bi-m" viewBox="0 0 100 100"><defs><linearGradient id="biG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><circle class="bi-o" cx="50" cy="50" r="47"/><path class="bi-h" pathLength="1" d="M50 8L87 29V71L50 92L13 71V29Z"/><path class="bi-p" d="M43 35L68 50L43 65Z"/></svg><div class="bi-t"><span style="--i:0">B</span><span style="--i:1">Y</span><span class="sp" style="--i:2"></span><span style="--i:3">H</span><span style="--i:4">I</span><span style="--i:5">M</span></div><i class="bi-ln"></i><small class="bi-s">منصة مخصصة لك</small></div>`;
+  w.append(el);document.body.append(w);
+  let fin=false,t1,t2,t3,iv;
+  const end=call=>{if(fin)return;fin=true;clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);clearInterval(iv);if(curIntro===api)curIntro=null;w.remove();if(call&&done)done()};
+  const api={cancel(){end(false)},start(){
+    /* العدّ بيبدأ من أول فريم اتعرض فعلاً */
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(fin)return;try{SFX.intro()}catch(e){}
+      t1=setTimeout(()=>{el.classList.add('out')},4500);t2=setTimeout(()=>end(true),5000)}))}};
+  curIntro=api;
+  iv=setInterval(()=>{if(pv.hidden&&!fin)end(false)},300);
+  el.addEventListener('click',()=>{if(fin)return;el.classList.add('out');t3=setTimeout(()=>end(true),300)});
+  return api}
 function openDeep(id,t){
-  if(INTRO)return;
+  
   let ui=-1,li=-1;U.forEach((u,a)=>u.ls.forEach((l,b)=>{if(l.id===id){ui=a;li=b}}));
   if(ui<0){toast('الدرس ده مش موجود عندك');return}
   const u=U[ui],l=u.ls[li];
@@ -3138,11 +3234,12 @@ function openDeep(id,t){
   play(ui,li,1)}
 /* المقدمة قبل أى فيديو (إلا لو الفتح من لينك) */
 {const p0=play;play=function(ui,li,auto){
+  if(curIntro)curIntro.cancel();
   if(NOI){NOI=0;return p0(ui,li,auto)}
-  if(INTRO)return;
-  INTRO=1;
-  byIntro(()=>{INTRO=0;if(pv.hidden)return;if(auto)try{run()}catch(e){}});
-  p0(ui,li,0)}}
+  /* 1) نرسم المقدمة الأول  2) بعد أول فريم نشغّل تحميل الدرس التقيل */
+  const done=()=>{if(pv.hidden)return;if(auto)try{run()}catch(e){}},it=byIntro(done);
+  it.start();
+  requestAnimationFrame(()=>setTimeout(()=>{if(curIntro!==it)return;p0(ui,li,0)},0))}}
 /* لينكات فى رسايل الشات والتعليقات والغرفة */
 const LKR=/https?:\/\/[A-Za-z0-9\-._~:\/?#\[\]@!$&'()*+,;=%]+/g;
 function mkA(url){
@@ -3161,6 +3258,62 @@ function lkfy(el){
   f.append(document.createTextNode(s.slice(last)));el.textContent='';el.append(f)}
 {let lt=0;new MutationObserver(()=>{if(lt)return;lt=setTimeout(()=>{lt=0;document.querySelectorAll('.gmb p,.cmi p,.fcm span').forEach(lkfy)},200)}).observe(document.body,{childList:true,subtree:true})}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.dl');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();openDeep(a.dataset.l,+a.dataset.t)},true);
+
+/* ═══ نهاية الفيديو: شكل مختلف + صوت ═══ */
+let outKey='';
+function byOutro(){
+  const host=document.querySelector('#stg .vd');if(!host||!PL||!PL.ended)return;
+  const l=ls(),k=l.id+':'+PLt;if(outKey===k)return;outKey=k;
+  host.querySelectorAll('.bo').forEach(x=>x.remove());
+  const cols=['#fbbf24','#f472b6','#a78bfa','#34d399','#60a5fa','#fb7185'];
+  const cf=Array.from({length:34},(_,i)=>`<i class="bo-cf" style="--x:${((i*29)%100)}%;--w:${5+(i%4)*2}px;--k:${cols[i%cols.length]};--t:${(2.2+(i%5)*.3).toFixed(1)}s;--d:${((i*13)%12/10).toFixed(1)}s;--r:${(i%2?1:-1)*(240+i*17)}deg"></i>`).join('');
+  const gk=GDK(),gs=gdDone(),nw=gs.indexOf(l.id)<0;if(nw){gs.push(l.id);try{localStorage.setItem(gk,JSON.stringify(gs))}catch(e){}}
+  const el=document.createElement('div');el.className='bo';el.setAttribute('aria-hidden','true');
+  el.innerHTML=`${cf}<div class="bo-c"><div class="bo-ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div class="bo-h">برافو! خلّصت الدرس</div><div class="bo-t">${l.t}</div>${nw?'<div class="bo-st"><span>🌱 اتزرعت شجرة جديدة في حديقتك</span></div>':''}</div>`;
+  host.append(el);
+  try{SFX.outro()}catch(e){}
+  setTimeout(()=>el.classList.add('out'),4200);setTimeout(()=>el.remove(),4700)}
+{const e0=ended;ended=function(){try{byOutro()}catch(x){}return e0.apply(this,arguments)}}
+
+/* ═══ حديقة التركيز: ميزة كبيرة — كل درس بتخلصه بيتزرع شجرة، وكل وحدة بتبقى تل ═══ */
+const GDK=()=>'byhim_garden_'+(uid||'anon');
+const gdDone=()=>{try{return JSON.parse(localStorage.getItem(GDK())||'[]')}catch(e){return[]}};
+const gdDec=t=>{const d=document.createElement('textarea');d.innerHTML=t||'';return d.value};
+function gdTree(kind,stage,c1,c2){
+  if(stage==='seed')return`<svg viewBox="0 0 64 80"><ellipse cx="32" cy="72" rx="15" ry="5" fill="#00000026"/><ellipse cx="32" cy="68" rx="9" ry="6" fill="#92400e"/><circle cx="32" cy="63" r="2.6" fill="#fde68a" opacity=".8"/></svg>`;
+  if(stage==='sprout')return`<svg viewBox="0 0 64 80"><ellipse cx="32" cy="73" rx="14" ry="4" fill="#00000026"/><path d="M32 72V50" stroke="#65a30d" stroke-width="4" stroke-linecap="round"/><path d="M32 56C20 56 15 47 17 40c11-1 17 5 15 16z" fill="#84cc16"/><path d="M32 50C44 50 49 41 47 34c-11-1-17 5-15 16z" fill="#a3e635"/></svg>`;
+  const tr=`<rect x="28" y="46" width="8" height="27" rx="3" fill="#92400e"/>`,sh=`<ellipse cx="32" cy="74" rx="17" ry="4.5" fill="#00000026"/>`;
+  if(kind===1)return`<svg viewBox="0 0 64 80">${sh}${tr}<path d="M32 4L50 30H14z" fill="${c1}"/><path d="M32 18L54 46H10z" fill="${c2}"/><path d="M32 32L58 62H6z" fill="${c1}"/><path d="M32 4L40 16H24z" fill="#ffffff55"/></svg>`;
+  if(kind===2)return`<svg viewBox="0 0 64 80">${sh}${tr}<circle cx="32" cy="30" r="22" fill="#f9a8d4"/><circle cx="20" cy="38" r="14" fill="#f472b6"/><circle cx="44" cy="38" r="14" fill="#fbcfe8"/><circle cx="26" cy="24" r="3" fill="#fff" opacity=".8"/><circle cx="42" cy="32" r="3" fill="#fff" opacity=".8"/><circle cx="32" cy="40" r="2.6" fill="#fff" opacity=".8"/></svg>`;
+  if(kind===3)return`<svg viewBox="0 0 64 80">${sh}${tr}<ellipse cx="32" cy="28" rx="17" ry="26" fill="${c2}"/><ellipse cx="26" cy="22" rx="6" ry="12" fill="#ffffff2e"/><circle cx="38" cy="36" r="3" fill="#fbbf24"/><circle cx="25" cy="44" r="3" fill="#fbbf24"/></svg>`;
+  return`<svg viewBox="0 0 64 80">${sh}${tr}<circle cx="32" cy="30" r="24" fill="${c1}"/><circle cx="20" cy="38" r="15" fill="${c2}"/><circle cx="44" cy="38" r="15" fill="${c2}"/><circle cx="26" cy="22" r="7" fill="#ffffff30"/></svg>`}
+function gdPlay(n){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=gdPlay.c||(gdPlay.c=new A());c.resume&&c.resume();const t=c.currentTime+.02,sc=[523.25,587.33,659.25,783.99,880];for(let i=0;i<n;i++){const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=sc[(i*2)%5]*(i>4?2:1);g.gain.setValueAtTime(.0001,t+i*.1);g.gain.exponentialRampToValueAtTime(.09,t+i*.1+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.1+.7);o.connect(g).connect(c.destination);o.start(t+i*.1);o.stop(t+i*.1+.8)}}catch(e){}}
+function gdOpen(){
+  if(document.getElementById('gdn'))return;
+  const hr=new Date().getHours(),night=hr<6||hr>=19,dn=gdDone(),el=document.createElement('div');
+  el.id='gdn';el.className='gdn '+(night?'night':'day');
+  let total=0,got=0,units='';
+  U.forEach((u,ui)=>{
+    const g=GR[u.id]||['#059669','#34d399'];let cnt=0;
+    const trees=u.ls.map((l,li)=>{total++;const done=l.p>=100||dn.indexOf(l.id)>=0,part=!done&&l.p>0;if(done){got++;cnt++}
+      const h=(l.id+'').split('').reduce((a,ch)=>a*31+ch.charCodeAt(0)|0,7),kind=Math.abs(h)%5,d=(Math.abs(h)%40)/10;
+      return`<button type="button" class="gdn-t${done?'':part?'':' seed'}" data-u="${ui}" data-i="${li}" style="--d:-${d}s" aria-label="درس ${li+1}">${gdTree(kind,done?'tree':part?'sprout':'seed',g[0],g[1])}</button>`}).join('');
+    const full=u.ls.length&&cnt===u.ls.length;
+    units+=`<section class="gdn-h${full?' full':''}" style="--c1:${g[0]};--c2:${g[1]}"><div class="gdn-hn">${full?'⭐ ':''}${gdDec(short(u))} · ${cnt}/${u.ls.length}</div><div class="gdn-g">${trees}</div>${full?'<span class="gdn-bf" style="top:30%;inset-inline-start:6%">🦋</span><span class="gdn-bf" style="top:60%;inset-inline-start:30%;animation-delay:-4s">🐝</span>':''}</section>`});
+  const sky=night?Array.from({length:40},(_,i)=>`<i class="gdn-st" style="top:${(i*53)%55}%;left:${(i*37)%100}%;animation-delay:${(i%7)*.3}s"></i>`).join('')+Array.from({length:14},(_,i)=>`<i class="gdn-ff" style="top:${50+(i*13)%45}%;left:${(i*29)%95}%;animation-delay:-${i%6}s"></i>`).join(''):Array.from({length:4},(_,i)=>`<i class="gdn-cl" style="top:${8+i*11}%;animation-duration:${50+i*18}s;animation-delay:-${i*17}s"></i>`).join('');
+  el.innerHTML=`<div class="gdn-sky"><i class="gdn-sun"></i>${sky}</div><div class="gdn-top"><h2>🌳 حديقة التركيز<small>${got} شجرة من ${total} درس${got===total&&total?' — حديقتك كاملة! 🎉':''}</small></h2><button type="button" class="gdn-x" aria-label="إغلاق">✕</button></div><div class="gdn-sc">${units||'<div class="gdn-em">لسه مفيش دروس.<br>كل درس هتخلصه هيتزرع هنا كشجرة 🌱</div>'}${got===0&&units?'<div class="gdn-em">ابدأ أي درس وخلّصه، وأول شجرة هتطلع هنا 🌱</div>':''}</div><div class="gdn-tip" id="gdt"></div>`;
+  document.body.append(el);document.documentElement.style.overflow='hidden';
+  let tm;const close=()=>{el.remove();document.removeEventListener('keydown',esc);if(pv.hidden&&um.hidden)document.documentElement.style.overflow=''},esc=e=>{if(e.key==='Escape')close()};
+  document.addEventListener('keydown',esc);
+  el.querySelector('.gdn-x').onclick=close;
+  el.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.gdn-t');if(!b)return;const u=U[+b.dataset.u],l=u&&u.ls[+b.dataset.i];if(!l)return;
+    const done=l.p>=100||dn.indexOf(l.id)>=0,tip=el.querySelector('#gdt');
+    tip.textContent=(done?'🌳 ':l.p>0?'🌱 ':'🪨 ')+gdDec(l.t)+(done?' — خلّصته':l.p>0?' — لسه بينمو ('+Math.round(l.p)+'٪)':' — لسه ما اتزرعتش');
+    tip.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>tip.classList.remove('on'),2600);gdPlay(done?3:1)});
+  gdPlay(Math.min(5,got));
+  requestAnimationFrame(()=>{const last=el.querySelectorAll('.gdn-t:not(.seed)');if(last.length)last[last.length-1].classList.add('new')})}
+{const tl=document.querySelector('header.top .tl'),sq=document.getElementById('sq');
+ if(tl&&!document.getElementById('gdb')){const b=document.createElement('button');b.className='ib';b.id='gdb';b.type='button';b.setAttribute('aria-label','حديقة التركيز');b.textContent='🌳';b.style.fontSize='18px';b.onclick=gdOpen;tl.insertBefore(b,sq||tl.firstChild)}}
 
 themeBtn($('#tg'));
 $('#toExams').innerHTML=ic('list');$('#sq').innerHTML=ic('search');
