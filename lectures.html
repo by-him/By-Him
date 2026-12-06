@@ -1970,10 +1970,11 @@ body::before{background:radial-gradient(circle at 1px 1px,#ffffff0f 1px,transpar
 .rmh{display:flex;gap:10px;align-items:flex-start;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
 .rmm{display:grid;justify-items:center;gap:3px;font-size:11px;color:var(--mu);flex:none}.rmm .av{width:44px;height:44px;box-shadow:0 0 0 2px var(--bg),0 0 0 4px #3ecf8e}
 .rmi,.rml{flex:none;align-self:center;padding:8px 14px;border-radius:99px;background:var(--cd);border:1px solid var(--bd);font-size:12.5px;font-weight:700}.rmi{margin-inline-start:auto;color:var(--ac)}.rml{color:var(--mu)}
+.jx{display:grid;gap:10px;align-content:start}.jx .gcl{max-height:none;min-height:0;overflow:visible}.jx .gcf{margin-top:4px}
 .jnm{display:flex;gap:4px;padding:4px;border-radius:99px;background:var(--cd);border:1px solid var(--bd);width:fit-content;margin-bottom:12px}.jnm button{padding:7px 16px;border-radius:99px;font-weight:700;font-size:13px;color:var(--mu)}.jnm button[aria-pressed=true]{background:var(--g);color:#fff}
-.jv{font-weight:800;font-size:15px}.jt{display:flex;gap:4px;padding:6px 2px}.jt i{width:6px;height:6px;border-radius:50%;background:var(--mu);animation:jb 1s infinite}.jt i:nth-child(2){animation-delay:.15s}.jt i:nth-child(3){animation-delay:.3s}@keyframes jb{50%{transform:translateY(-4px);opacity:.4}}
+.jv{font-weight:800;font-size:15px}.jxt{display:flex;gap:4px;padding:6px 2px}.jxt i{width:6px;height:6px;border-radius:50%;background:var(--mu);animation:jb 1s infinite}.jxt i:nth-child(2){animation-delay:.15s}.jxt i:nth-child(3){animation-delay:.3s}@keyframes jb{50%{transform:translateY(-4px);opacity:.4}}
 .jch{display:flex;gap:6px;flex-wrap:wrap}.jch button{padding:7px 14px;border-radius:99px;background:var(--cd);border:1px solid var(--bd);font-size:12.5px;font-weight:600}
-@media(prefers-reduced-motion:reduce){.jt i{animation:none}}
+@media(prefers-reduced-motion:reduce){.jxt i{animation:none}}
 </style>
 </head>
 <body>
@@ -2636,20 +2637,30 @@ function jinCtx(){
   hw=l.hw?'فيه واجب بعد الدرس'+(l.hw.title?' عنوانه: '+l.hw.title:'')+(hwd(S.u,S.l)?' والطالب سلّمه':' والطالب لسه ماسلّمهوش'):'مفيش واجب';
   return'═══ بيانات الدرس ═══\nالصف: '+(YEAR||'-')+'\nالوحدة: '+JU(u.t)+(u.ds?' - '+JU(u.ds):'')+'\nدروس الوحدة:\n'+u.ls.map((x,i)=>(i+1)+'. '+JU(x.t)+(done(x)?' (خلّصه)':x.p?' ('+x.p+'%)':'')).join('\n')+'\n\nالدرس الحالي: '+JU(l.t)+'\nالوصف: '+(JU(l.ds)||'مفيش')+'\nمدته '+fmt(l.d)+' والطالب واقف دلوقتي عند '+fmt(S.t)+'\nوقفات الأسئلة:\n'+st+'\nملاحظات الطالب: '+nts+'\n'+hw}
 async function jinCall(ms,mt){
-  const r=await fetch(JURL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'jin',reasoning_effort:'low',max_tokens:mt,messages:ms})}),d=await r.json();
-  if(d.error)throw new Error('jin');const c=d.choices&&d.choices[0]&&d.choices[0].message.content;if(!c)throw new Error('jin');return c}
+  const post=async body=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),35000);
+    try{const r=await fetch(JURL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:c.signal});let d=null;try{d=await r.json()}catch(e){}return{r,d}}finally{clearTimeout(t)}};
+  const pick=d=>{if(!d)return'';const c=d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;if(c)return c;
+    const p=d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts;if(p&&p.length)return p.map(x=>x.text||'').join('');
+    const s=d.reply||d.text||d.answer||d.response||(typeof d.content=='string'?d.content:'');return typeof s=='string'?s:''};
+  let x=await post({model:'jin',reasoning_effort:'low',max_tokens:mt,messages:ms}),t=pick(x.d);
+  if(!t){/* محاولة تانية بشكل أبسط: السيستم جوه أول رسالة من الطالب */
+    const sys=ms.filter(m=>m.role==='system').map(m=>m.content).join('\n'),rs=ms.filter(m=>m.role!=='system').map(m=>({role:m.role,content:m.content}));
+    if(rs.length)rs[0].content=sys+'\n\n'+rs[0].content;
+    const y=await post({model:'jin',max_tokens:mt,messages:rs});t=pick(y.d);if(!t)x=y}
+  if(!t){const e=new Error((x.r?x.r.status:'')+' '+JSON.stringify((x.d&&(x.d.error||x.d.message))||'').slice(0,140));e.http=x.r?x.r.status:0;throw e}
+  return t}
 const jk=()=>ls().id+JN.mode;
 function jinHist(){const k=jk();return JN.m[k]||(JN.m[k]=[{r:'j',x:JN.mode=='teach'?'أنا طالب جديد ومش فاهم «'+JU(ls().t)+'». اشرحهولي بكلامك من الأول، وهسألك لو في حاجة مش واضحة.':'أنا JIN وعارف الدرس ده: وصفه ووقفات الأسئلة وملاحظاتك وتقدّمك. اسألني عن أي نقطة، وقولي لو واقف عند توقيت معين.'}])}
 async function jinAsk(q){
   if(JN.busy)return;const k=jk(),a=jinHist();a.push({r:'u',x:q});JN.busy=1;jinR();const i=$('#jni');i&&i.focus();
   const sys=(JN.mode=='teach'?JT:'')+JP+'\n\n'+jinCtx();
-  try{a.push({r:'j',x:(await jinCall([{role:'system',content:sys}].concat(a.slice(-10).map(m=>({role:m.r=='u'?'user':'assistant',content:m.x}))),JN.mode=='teach'?500:650)).replace(/\*\*/g,'').trim()})}
-  catch(e){a.push({r:'j',x:'مقدرتش أرد دلوقتي. اتأكد من النت وجرّب تاني.'})}
+  try{a.push({r:'j',x:(await jinCall([{role:'system',content:sys}].concat(a.slice(-10).map(m=>({role:m.r=='u'?'user':'assistant',content:m.x})).filter((m,i,r)=>m.role=='user'||r.slice(0,i).some(z=>z.role=='user'))),JN.mode=='teach'?500:650)).replace(/\*\*/g,'').trim()})}
+  catch(e){console.warn('JIN',e);a.push({r:'j',x:'مقدرتش أرد دلوقتي'+(e&&e.name=='AbortError'?' (السيرفر اتأخر)':e&&e.http?' (السيرفر رد بخطأ '+e.http+')':' (مفيش اتصال بالسيرفر)')+'. جرّب تاني.'})}
   JN.busy=0;if(S.tab=='jin'&&k===jk())jinR()}
 function jinR(){
   const pn=$('#pn');if(!pn)return;const tm=JN.mode=='teach',a=jinHist(),ch=tm?[['خلّصت، قيّمني','خلّصت، قيّمني']]:[['مش فاهم الجزء ده','مش فاهم الجزء اللي عند '+fmt(S.t)+' في الفيديو'],['لخّص الدرس','لخّصلي الدرس ده'],['اسألني سؤال','اسألني سؤال على الدرس ده']];
-  pn.innerHTML='<div class="jn"><div class="jnm"><button data-a="jmode" data-m="ask" aria-pressed="'+!tm+'">اسأل JIN</button><button data-a="jmode" data-m="teach" aria-pressed="'+tm+'">علّم JIN</button></div><div class="gc"><div class="gcl" id="jnl"></div><div class="jch">'+ch.map(c=>'<button data-a="jq" data-q="'+c[1]+'">'+c[0]+'</button>').join('')+'</div><div class="gcf">'+avH(myPh(),myName())+'<input id="jni" placeholder="'+(tm?'اشرح لـ JIN...':'اسأل JIN عن الدرس...')+'" maxlength="500" aria-label="رسالة لـ JIN"><button class="snd" data-a="jsend" aria-label="إرسال">'+ic('chev','fl')+'</button></div></div></div>';
-  const l=$('#jnl');l.innerHTML=a.map(m=>'<div class="gm '+(m.r=='u'?'me':'tc')+'">'+(m.r=='u'?'':'<span class="gma"><span class="av jv">J</span></span>')+'<div class="gmb"><p></p></div></div>').join('')+(JN.busy?'<div class="gm tc"><span class="gma"><span class="av jv">J</span></span><div class="gmb"><p class="jt"><i></i><i></i><i></i></p></div></div>':'');
+  pn.innerHTML='<div class="jx"><div class="jnm"><button data-a="jmode" data-m="ask" aria-pressed="'+!tm+'">اسأل JIN</button><button data-a="jmode" data-m="teach" aria-pressed="'+tm+'">علّم JIN</button></div><div class="gc"><div class="gcl" id="jnl"></div><div class="jch">'+ch.map(c=>'<button data-a="jq" data-q="'+c[1]+'">'+c[0]+'</button>').join('')+'</div><div class="gcf">'+avH(myPh(),myName())+'<input id="jni" placeholder="'+(tm?'اشرح لـ JIN...':'اسأل JIN عن الدرس...')+'" maxlength="500" aria-label="رسالة لـ JIN"><button class="snd" data-a="jsend" aria-label="إرسال">'+ic('chev','fl')+'</button></div></div></div>';
+  const l=$('#jnl');l.innerHTML=a.map(m=>'<div class="gm '+(m.r=='u'?'me':'tc')+'">'+(m.r=='u'?'':'<span class="gma"><span class="av jv">J</span></span>')+'<div class="gmb"><p></p></div></div>').join('')+(JN.busy?'<div class="gm tc"><span class="gma"><span class="av jv">J</span></span><div class="gmb"><p class="jxt"><i></i><i></i><i></i></p></div></div>':'');
   $$('.gm',l).forEach((e,i)=>{const m=a[i];if(m)$('p',e).textContent=m.x});l.scrollTop=l.scrollHeight}
 const _st=start;start=function(id,nm){_st(id,nm);wtInit()};
 document.addEventListener('click',e=>{if(e.target.closest('[data-a=x]')&&!S.fs&&WT.rid)setTimeout(()=>wtLeave(),0)},true);
