@@ -2229,6 +2229,8 @@ body::before{background:radial-gradient(circle at 1px 1px,#ffffff0f 1px,transpar
 
 /* ═════ v54: مقدمة By Him جوه الفيديو بس (مش الصفحة كلها) + نهاية الفيديو + ميزات ═════ */
 .vd{isolation:isolate}
+.vd .byp.end .byp-yt{visibility:hidden!important}
+.vd .byp.end{background:#05070a}
 .bi-w{position:fixed;top:env(safe-area-inset-top,0px);inset-inline:0;margin-inline:auto;max-width:980px;width:100%;aspect-ratio:16/9;max-height:72dvh;z-index:100;overflow:hidden;background:#030a07;border-radius:0 0 26px 26px;box-shadow:0 22px 44px -26px #000;contain:layout paint}
 .bi-w.fit{inset:auto;margin:0;max-width:none;max-height:none;aspect-ratio:auto;border-radius:0}
 .bi{position:absolute;inset:0;z-index:60;container-type:size;display:grid;place-items:center;overflow:hidden;direction:ltr;color:#fff;background:#030a07;cursor:pointer;animation:biIn .25s ease-out both}
@@ -2262,7 +2264,7 @@ body::before{background:radial-gradient(circle at 1px 1px,#ffffff0f 1px,transpar
 .bi-sk{position:absolute;z-index:3;top:2cqmin;inset-inline-end:2.4cqmin;font:600 clamp(9px,2.2cqmin,12px) system-ui,sans-serif;color:#ffffff99;opacity:0;animation:biSb .5s 1.2s forwards}
 
 /* نهاية الفيديو: شكل مختلف (ذهبي/بنفسجي + كونفيتي) */
-.bo{position:absolute;inset:0;z-index:55;container-type:size;display:grid;place-items:center;overflow:hidden;direction:rtl;color:#fff;background:radial-gradient(80% 80% at 50% 40%,#3b1a6acc,#0b0716f2 75%);backdrop-filter:blur(6px);animation:biIn .4s ease-out both;pointer-events:none}
+.bo{position:absolute;inset:0;z-index:90;container-type:size;display:grid;place-items:center;overflow:hidden;direction:rtl;color:#fff;background:radial-gradient(80% 80% at 50% 40%,#4c1d95,#0b0716 80%);animation:biIn .4s ease-out both;cursor:pointer}
 .bo.out{animation:biOut .5s ease-in forwards}
 .bo-c{position:relative;z-index:2;display:grid;justify-items:center;gap:1.8cqmin;text-align:center;padding:0 6cqmin}
 .bo-ck{width:19cqmin;height:19cqmin;border-radius:50%;display:grid;place-items:center;background:conic-gradient(from 200deg,#fbbf24,#f472b6,#a78bfa,#fbbf24);box-shadow:0 0 6cqmin #f472b688;animation:boPop .8s cubic-bezier(.2,1.6,.4,1) both}
@@ -3327,8 +3329,8 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 /* ═══ نهاية الفيديو: شكل مختلف + صوت ═══ */
 let outKey='';
 function byOutro(){
-  const host=document.querySelector('#stg .vd');if(!host||!PL||!PL.ended)return;
-  const l=ls(),k=l.id+':'+PLt;if(outKey===k)return;outKey=k;
+  const host=document.getElementById('stg');if(!host||!PL||!PL.ended)return false;
+  const l=ls(),k=l.id+':'+PLt;if(outKey===k)return false;outKey=k;
   host.querySelectorAll('.bo').forEach(x=>x.remove());
   const cols=['#fbbf24','#f472b6','#a78bfa','#34d399','#60a5fa','#fb7185'];
   const cf=Array.from({length:34},(_,i)=>`<i class="bo-cf" style="--x:${((i*29)%100)}%;--w:${5+(i%4)*2}px;--k:${cols[i%cols.length]};--t:${(2.2+(i%5)*.3).toFixed(1)}s;--d:${((i*13)%12/10).toFixed(1)}s;--r:${(i%2?1:-1)*(240+i*17)}deg"></i>`).join('');
@@ -3338,8 +3340,17 @@ function byOutro(){
   el.innerHTML=`${cf}<div class="bo-c"><div class="bo-ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div class="bo-h">برافو! خلّصت الدرس</div><div class="bo-t">${l.t}</div>${nw?'<div class="bo-st"><span>🌱 اتزرعت شجرة جديدة في حديقتك</span></div>':''}</div>`;
   host.append(el);
   try{SFX.outro()}catch(e){}
-  setTimeout(()=>el.classList.add('out'),4200);setTimeout(()=>el.remove(),4700);setTimeout(()=>{try{qCheck()}catch(e){}},1800)}
-{const e0=ended;ended=function(){try{byOutro()}catch(x){}return e0.apply(this,arguments)}}
+  el.style.pointerEvents='auto';
+  const fin=()=>{if(el.dataset.f)return;el.dataset.f=1;el.classList.add('out');setTimeout(()=>el.remove(),500);if(onEnd)onEnd()};
+  let onEnd=null;byOutro.after=f=>{onEnd=f};
+  el.addEventListener('click',fin);setTimeout(fin,3800);setTimeout(()=>{try{qCheck()}catch(e){}},1800);
+  return true}
+{const e0=ended;ended=function(){
+  const a=arguments,self=this,tok=PLt;let shown=false;
+  try{shown=byOutro()}catch(x){}
+  if(!shown)return e0.apply(self,a);
+  /* كارت "الدرس الجاي" والعدّاد ما يظهروش إلا بعد ما شاشة النهاية تخلص — عشان الطبقات ما تتداخلش */
+  byOutro.after(()=>{if(tok===PLt&&!pv.hidden&&S.fin)e0.apply(self,a)})}}
 
 /* ═══ حديقة التركيز (نسخة محسّنة) + مسار الإنجازات + بانر الصفحة الرئيسية ═══ */
 const GDK=()=>'byhim_garden_'+(uid||'anon');
