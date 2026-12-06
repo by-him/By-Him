@@ -171,7 +171,7 @@
       if (!ready) return;
       emit('seeking');
       hold = { t: t, u: Date.now() + 450 };
-      if (state === 1) yui(2000);
+      yui(T.seek);
       try { yt.seekTo(t, true) } catch (e) {}
       if (ended && t < d - 1) { ended = false; setCls() }
       lastT = t; ui(); emit('timeupdate'); emit('seeked');
@@ -355,6 +355,9 @@
       var g = lsnHTML();
       return '<div class="byp-hud"><div class="byp-tk"></div>' + (g ? '<i class="byp-sep"></i>' + g : '') + '</div>';
     };
+    /* مدد ظهور واجهة يوتيوب (لوجو + عنوان + More videos) بالمللي ثانية — عدّلها من هنا لو لقيت اللوجو بيفضل بعد البلور أو البلور بيطول */
+    var T = { start: 6500, resume: 5000, seek: 5000, qual: 7000, fs: 5500, buf: 4500 };
+    var lW = 0, lH = 0;
     var cm = [], tkI = 0, tkT = 0, uiUntil = 0, uiOn = false;
     var usr = null, lastNon3 = -1, pnOpen = false, pnT = 0;
     var tkShow = function () {
@@ -370,7 +373,8 @@
     var tkStart = function () { tkShow() };
     var tkStop = function () { clearInterval(tkT) };
     var cover = function () {
-      var on = !dead && started && !ended && !root.classList.contains('bad') && (state === 2 || Date.now() < uiUntil || pnOpen);
+      var on = !dead && !ended && !root.classList.contains('bad') && (!started || state === 2 || Date.now() < uiUntil || pnOpen);
+      root.classList.toggle('byp-wait', on && state !== 2 && (started || root.classList.contains('buf')));
       if (on === uiOn) return;
       uiOn = on; root.classList.toggle('byp-yui', on);
       if (on) tkStart(); else tkStop();
@@ -397,12 +401,12 @@
     var ensureOv = function (host) {
       if (!host.querySelector('.byp-top')) {
         var t = document.createElement('div'); t.className = 'byp-top'; t.setAttribute('aria-hidden', 'true');
-        t.innerHTML = BLUR + hudHTML(); host.appendChild(t);
+        t.innerHTML = hudHTML(); host.appendChild(t);
         if (uiOn) tkShow();
       }
-      if (!host.querySelector('.byp-lg')) {
-        var g = document.createElement('div'); g.className = 'byp-lg'; g.setAttribute('aria-hidden', 'true');
-        g.innerHTML = BLUR; host.appendChild(g);
+      if (!host.querySelector('.byp-ld')) {
+        var g = document.createElement('div'); g.className = 'byp-ld'; g.setAttribute('aria-hidden', 'true');
+        g.innerHTML = '<span class="byp-ldi"><i class="byp-lds"></i><b>جاري الاتصال بالسيرفر…</b></span>'; host.appendChild(g);
       }
       if (!host.querySelector('.byp-pn')) {
         var pn = document.createElement('div'); pn.className = 'byp-pn'; pn.hidden = true; host.appendChild(pn);
@@ -411,6 +415,8 @@
     var layout = function () {
       var host = q('.byp-yt'); if (!host) return;
       var W = root.clientWidth, H = root.clientHeight; if (!W || !H) return;
+      if (started && lW && (Math.abs(W - lW) > 2 || Math.abs(H - lH) > 2)) yui(T.fs);
+      lW = W; lH = H;
       var vw = Math.min(W, H * 16 / 9), vh = vw * 9 / 16;
       host.style.cssText = 'position:absolute;overflow:hidden;background:#000;right:auto;bottom:auto;left:' + (W - vw) / 2 + 'px;top:' + (H - vh) / 2 + 'px;width:' + vw + 'px;height:' + vh + 'px';
       ensureOv(host);
@@ -429,7 +435,7 @@
       try { localStorage.setItem('byp_q', k) } catch (e) {}
       layout();
       if (ready && yt && ch && !quiet) {
-        yui(4200);
+        yui(T.qual);
         var t0 = cur(), w0 = state === 1;
         try { yt.loadVideoById({ videoId: id, startSeconds: t0, suggestedQuality: k === 'auto' ? 'default' : k }) } catch (e) {}
         if (!w0) setTimeout(function () { try { yt.pauseVideo() } catch (e) {} }, 700);
@@ -458,11 +464,11 @@
         if (first) { applyQ(false); try { yt.setPlaybackRate(spd) } catch (x) {} }
         setCls(); showUI(); emit('playing');
         closePn();
-        if (prev !== 1 && !(prev === 3 && was === 1)) yui(3800);
+        if (prev !== 1) yui(first ? T.start : T.resume);
       } else if (s === 2) {
         state = 2; setCls(); showUI(true); emit('pause');
       } else if (s === 3) {
-        state = 3; setCls(); root.classList.add('buf');
+        state = 3; setCls(); root.classList.add('buf'); if (started) yui(T.buf);
       } else if (s === 0) {
         state = 0; ended = true; setCls(); showUI(true); closeMenu();
         emit('pause'); emit('ended');
@@ -1864,47 +1870,22 @@ body::before{background:radial-gradient(circle at 1px 1px,#ffffff0f 1px,transpar
 .stg.fs .vd .byp-pn{left:auto;right:max(16px,env(safe-area-inset-right));width:min(430px,50%)}
 @media(prefers-reduced-motion:reduce){.vd .byp-pn.in,.vd .byp-pn.in>*,.vd .byp-pn.out,.vd .byp-tki{animation:none!important}.vd .byp-pn.in{opacity:1}}
 
-/* ===== v42: بلور ناعم ممزوج (بدون خط حاد) فوق وتحت + شعار By Him تحت ===== */
-/* 8 طبقات بلور بتزيد قوتها تدريجياً ناحية الحافة (3px → 38px) وبتقصر، فالانتقال بيبقى ناعم من غير أي خط.
-   التظليل (.byp-tn) جريدنت متعدد النقاط بيدوب لصفر. الشعار بيظهر تحت لما أزرار الموقع تختفي، والكبسولة (اسم الطالب) فوق بتظهر مع الأزرار — فدايماً فيه حاجة على البلور */
-.vd .byp-top,.vd .byp-lg{position:absolute;left:0;right:0;width:auto;z-index:auto;border:0;background:none;padding:0;pointer-events:none;overflow:visible;opacity:1;visibility:visible;display:block}
-.vd .byp-top{top:0;height:clamp(54px,14%,96px)}
-.vd .byp-lg{bottom:0;height:clamp(54px,14%,96px)}
-.vd .byp-bl,.vd .byp-tn{position:absolute;left:0;right:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .4s ease;display:block}
-.vd .byp-top .byp-bl,.vd .byp-top .byp-tn{top:0}.vd .byp-lg .byp-bl,.vd .byp-lg .byp-tn{bottom:0}
-.vd .byp-bl:nth-child(1){height:100%;-webkit-backdrop-filter:blur(3px) saturate(1.25)!important;backdrop-filter:blur(3px) saturate(1.25)!important}
-.vd .byp-bl:nth-child(2){height:88%;-webkit-backdrop-filter:blur(6px) saturate(1.25)!important;backdrop-filter:blur(6px) saturate(1.25)!important}
-.vd .byp-bl:nth-child(3){height:76%;-webkit-backdrop-filter:blur(10px) saturate(1.25)!important;backdrop-filter:blur(10px) saturate(1.25)!important}
-.vd .byp-bl:nth-child(4){height:64%;-webkit-backdrop-filter:blur(14px) saturate(1.25)!important;backdrop-filter:blur(14px) saturate(1.25)!important}
-.vd .byp-bl:nth-child(5){height:52%;-webkit-backdrop-filter:blur(19px) saturate(1.25)!important;backdrop-filter:blur(19px) saturate(1.25)!important}
-.vd .byp-bl:nth-child(6){height:40%;-webkit-backdrop-filter:blur(25px) saturate(1.25)!important;backdrop-filter:blur(25px) saturate(1.25)!important}
-.vd .byp-bl:nth-child(7){height:28%;-webkit-backdrop-filter:blur(31px) saturate(1.25)!important;backdrop-filter:blur(31px) saturate(1.25)!important}
-.vd .byp-bl:nth-child(8){height:16%;-webkit-backdrop-filter:blur(38px) saturate(1.25)!important;backdrop-filter:blur(38px) saturate(1.25)!important}
-.vd .byp-tn{height:100%;z-index:3}
-.vd .byp-top .byp-tn{background:linear-gradient(#0b0a09c7 0,#0b0a09a6 22%,#0b0a0975 46%,#0b0a0942 68%,#0b0a091c 86%,#0b0a0900)}
-.vd .byp-lg .byp-tn{background:linear-gradient(#0b0a0900,#0b0a091c 14%,#0b0a0942 32%,#0b0a0975 54%,#0b0a09a6 78%,#0b0a09c7)}
-.vd .byp.byp-go:not(.end):not(.bad) .byp-bl,.vd .byp.byp-go:not(.end):not(.bad) .byp-tn{opacity:1}
-/* كبسولة الطالب فوق: مع أزرار الموقع */
-.vd .byp-top .byp-hud{z-index:4;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
+/* ===== v45: غطا واحد بلور على الفيديو كله (من غير شرايط ولا حواف) + سبينر "جاري الاتصال بالسيرفر" ===== */
+.amb{display:none!important}
+.vd .byp-cv{opacity:0!important}.vd .byp.bad .byp-cv{opacity:1!important}
+.vd .byp-ld{position:absolute;inset:0;z-index:1;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity 1s ease;-webkit-backdrop-filter:blur(16px) saturate(1.1);backdrop-filter:blur(16px) saturate(1.1);background:#0b0a0959}
+.vd .byp.byp-yui .byp-ld{opacity:1;transition:opacity .25s ease}
+.vd .byp-ldi{display:none;flex-direction:column;align-items:center;gap:12px;direction:rtl;color:#fff;font:700 13px/1.4 'Readex Pro',system-ui,sans-serif;text-shadow:0 1px 8px #000b}
+.vd .byp.byp-wait .byp-ldi{display:flex}
+.vd .byp-lds{width:38px;height:38px;border-radius:50%;border:4px solid #ffffff2e;border-top-color:var(--ac,#ff9f45);animation:a-spin .8s linear infinite}
+.vd .byp-sp{display:none}
+/* كبسولة اسم الطالب */
+.vd .byp-top{position:absolute;left:0;right:0;top:0;height:54px;z-index:2;pointer-events:none}
+.vd .byp-top .byp-hud{z-index:2;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
 .vd .byp.byp-yui .byp-hud,.stg:not(.hc):not(.mi) .vd .byp-hud{opacity:1;visibility:visible;transition:opacity .2s ease}
-/* شعار By Him تحت: بيظهر لما الأزرار تختفي */
-.vd .byp-lg .byp-brand{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);z-index:4;opacity:0;transition:opacity .3s ease;text-shadow:0 1px 8px #000b}
-.stg.hc .vd .byp.byp-go:not(.end):not(.bad) .byp-lg .byp-brand{opacity:.95}
-.stg.fs .vd .byp-lg .byp-brand{bottom:16px;font-size:15px}
-
-/* ===== v43: البلور مربوط بواجهة يوتيوب بس + شيل الشعار + الأزرار تظهر فوق البلور ===== */
-/* 1) البلور (فوق وتحت) ما يظهرش غير لما واجهة يوتيوب تظهر (.byp-yui = وقف مؤقت / أول ثواني تشغيل / بعد تغيير الجودة أو التقديم).
-      أول ما واجهة يوتيوب تختفي البلور بيتلاشى ويرجع الفيديو نضيف. */
-.vd .byp.byp-go:not(.end):not(.bad) .byp-bl,.vd .byp.byp-go:not(.end):not(.bad) .byp-tn{opacity:0}
-.vd .byp.byp-go.byp-yui:not(.end):not(.bad) .byp-bl,.vd .byp.byp-go.byp-yui:not(.end):not(.bad) .byp-tn{opacity:1}
-/* 2) شعار المنصة تحت: اتشال خالص */
-.vd .byp-lg .byp-brand,.stg.hc .vd .byp.byp-go:not(.end):not(.bad) .byp-lg .byp-brand,.stg.fs .vd .byp-lg .byp-brand{display:none!important;opacity:0!important}
-/* 3) طول ما البلور ظاهر (يعني واجهة يوتيوب ظاهرة) أزرار الموقع لازم تفضل ظاهرة وشغالة فوقه، حتى لو تايمر الإخفاء خلص.
-      (من غير ده الأزرار كانت بتختفي بعد 2.2 ثانية والبلور باقي = بلور فاضي). لما البلور يختفي بيرجع الإخفاء التلقائي عادي واللمس بيظهرها. */
+/* أزرار الموقع تفضل ظاهرة وشغالة وقت الغطا */
 .stg.hc:has(.byp.byp-yui):not(:has(.byp.byp-pnopen)) .ct{opacity:1;pointer-events:auto}
-/* 4) طبقات الفيديو (البلور والكبسولة) تحت الأزرار دايماً */
-.vd .byp-top .byp-hud{z-index:2}
-.vd .byp-bl{z-index:1}.vd .byp-tn{z-index:2}
+.stg.fs:not(.p):has(.byp.byp-yui) .tp>:not(.tt2),.stg.fs:not(.p):has(.byp.byp-yui) .bb{filter:none;opacity:1}
 </style>
 </head>
 <body>
@@ -2329,7 +2310,7 @@ function durFix(){if(!PL)return;const d=+PL.duration;if(isFinite(d)&&d>0){const 
 let AMBT=0,AMBY=null,AMBR=null;
 function ambLayout(){const a=$('#amb'),n=$('#pin');if(!a||!n)return;const top=Math.max(0,n.offsetTop-34);a.style.top=top+'px';a.style.bottom='auto';a.style.height=Math.max(0,n.offsetTop+n.offsetHeight+6-top)+'px';const W=a.clientWidth,H=a.clientHeight;if(!W||!H)return;const f=a.querySelector('iframe');if(f)f.style.cssText='position:absolute;left:50%;top:0;width:320px;height:180px;margin-left:-160px;border:0;pointer-events:none;transform-origin:50% 0;transform:scale('+Math.max(W/320,H/180)*1.1+');filter:blur(9px) saturate(1.5)'}
 function ambStop(){clearInterval(AMBT);AMBT=0;try{AMBR&&AMBR.disconnect()}catch(e){}AMBR=null;try{AMBY&&AMBY.destroy&&AMBY.destroy()}catch(e){}AMBY=null}
-function ambStart(pl,vid,live){
+function ambStart(pl,vid,live){return;
   ambStop();if(!vid)return;ambLayout();
   try{if(window.ResizeObserver){AMBR=new ResizeObserver(ambLayout);const w=$('.pw');w&&AMBR.observe(w);const pn=$('#pin');pn&&AMBR.observe(pn)}}catch(e){}
   const go=()=>{
