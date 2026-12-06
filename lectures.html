@@ -344,6 +344,14 @@
     /* ── غطا بلور بشعار By Him: بيظهر بس لما واجهة يوتيوب (العنوان فوق + اللوجو تحت يمين) تظهر، وبيختفي لما تختفي ──
        واجهة يوتيوب بترجع في: الإيقاف المؤقت، أول ثواني بعد التشغيل/الاستئناف، بعد تغيير الجودة (إعادة تحميل)، وبعد التقديم/التأخير. */
     var BRAND = '<span class="byp-brand"><span class="byp-mk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 7.2v9.6c0 .6.65.95 1.15.63l7.5-4.8a.75.75 0 0 0 0-1.26l-7.5-4.8c-.5-.32-1.15.03-1.15.63z" fill="#fff"/></svg></span><b>By <i>Him</i></b></span>';
+    var MARK = '<span class="byp-mk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 7.2v9.6c0 .6.65.95 1.15.63l7.5-4.8a.75.75 0 0 0 0-1.26l-7.5-4.8c-.5-.32-1.15.03-1.15.63z" fill="#fff"/></svg></span>';
+    var lsnHTML = function () {
+      var ln = o.lesson; if (!ln || !(ln.n > 0)) return '';
+      var n = ln.n, i = Math.max(0, Math.min(n - 1, ln.i | 0)), h = '', k;
+      if (n <= 8) { for (k = 0; k < n; k++) h += '<u class="' + (k < i ? 'd' : k === i ? 'c' : '') + '"></u>' }
+      else h = '<s><em style="width:' + Math.round((i + 1) / n * 100) + '%"></em></s>';
+      return '<div class="byp-lsn">' + MARK + '<span class="byp-sg">' + h + '</span><b>' + (i + 1) + '/' + n + '</b></div>';
+    };
     var cm = [], tkI = 0, tkT = 0, uiUntil = 0, uiOn = false;
     var usr = null, lastNon3 = -1, pnOpen = false, pnT = 0;
     var tkShow = function () {
@@ -386,7 +394,7 @@
     var ensureOv = function (host) {
       if (!host.querySelector('.byp-top')) {
         var t = document.createElement('div'); t.className = 'byp-top'; t.setAttribute('aria-hidden', 'true');
-        t.innerHTML = '<div class="byp-tk"></div>'; host.appendChild(t);
+        t.innerHTML = '<div class="byp-tk"></div>' + lsnHTML(); host.appendChild(t);
         if (uiOn) tkShow();
       }
       if (!host.querySelector('.byp-lg')) {
@@ -1760,7 +1768,7 @@ body::before{background:radial-gradient(circle at 1px 1px,#ffffff0f 1px,transpar
 .stg .tt2{visibility:hidden}
 .stg .br .tm{text-shadow:0 1px 6px #000c}
 .vd .byp-top,.vd .byp-lg{position:absolute;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}
-.vd .byp.byp-yui .byp-top,.vd .byp.byp-yui .byp-lg{opacity:1;visibility:visible;transition:opacity .2s ease}
+.vd .byp.byp-yui .byp-top{opacity:1;visibility:visible;transition:opacity .2s ease}
 .vd .byp-top{left:0;right:0;top:0;height:clamp(50px,21%,78px);display:flex;align-items:flex-start;gap:10px;direction:rtl;padding:7px clamp(52px,14%,66px) 0 clamp(78px,20%,100px);}
 
 .vd .byp-brand{flex:none;display:inline-flex;align-items:center;gap:6px;direction:ltr;color:#fff;font:800 13px/1 'Readex Pro',system-ui,sans-serif;letter-spacing:.2px}
@@ -1775,7 +1783,7 @@ body::before{background:radial-gradient(circle at 1px 1px,#ffffff0f 1px,transpar
 .vd .byp-av{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 11px/1 'Readex Pro',system-ui,sans-serif;font-style:normal;color:#fff;background:linear-gradient(135deg,#e8553d,#ff9f45) center/cover no-repeat}
 @keyframes bypTk{from{opacity:0;transform:translateY(8px)}}
 .stg.fs .vd .byp-top{padding:28px clamp(70px,9%,110px) 0 clamp(130px,16%,190px)}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.vd .byp-top,.vd .byp-lg{background-color:#0b0a09cc}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.vd .byp-lg{background-color:#0b0a09e6}.vd .byp-lsn{background:#0b0a09cc}}
 
 
 /* ===== v34: الدرس التالي فوق بدل التعليقات ===== */
@@ -1785,12 +1793,22 @@ body::before{background:radial-gradient(circle at 1px 1px,#ffffff0f 1px,transpar
 .vd .byp-nx small{font-size:10px;font-weight:600;opacity:.75;color:#ffb347}
 .vd .byp-nx b{margin:0;opacity:1;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* ===== v37: فريم لوجوهات By Him خفيف على الأطراف بس؛ بيظهر ويختفي مع واجهة التحكم، وتحت بيطول وقت الـ Pause ===== */
-.vd .byp{--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='120' viewBox='0 0 260 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e8553d'/%3E%3Cstop offset='1' stop-color='%23ff9f45'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(24 26)' opacity='.5'%3E%3Crect width='16' height='16' rx='5' fill='url(%23g)'/%3E%3Cpath d='M6.6 5v6c0 .4.45.62.76.4l4.6-3a.5.5 0 0 0 0-.8l-4.6-3c-.31-.22-.76 0-.76.4z' fill='%23fff'/%3E%3Ctext x='21' y='12' font-family='Readex Pro%2CArial%2Csans-serif' font-weight='700' font-size='11.5' fill='%23fff'%3EBy Him%3C/text%3E%3C/g%3E%3Cg transform='translate(154 78)' opacity='.5'%3E%3Crect width='16' height='16' rx='5' fill='url(%23g)'/%3E%3Cpath d='M6.6 5v6c0 .4.45.62.76.4l4.6-3a.5.5 0 0 0 0-.8l-4.6-3c-.31-.22-.76 0-.76.4z' fill='%23fff'/%3E%3Ctext x='21' y='12' font-family='Readex Pro%2CArial%2Csans-serif' font-weight='700' font-size='11.5' fill='%23fff'%3EBy Him%3C/text%3E%3C/g%3E%3C/svg%3E")}
-.vd .byp-top,.vd .byp-lg{z-index:2;border:0;background-image:var(--pat);background-size:260px 120px;background-color:#0b0a090d;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.vd .byp-top{height:clamp(46px,15%,70px);-webkit-mask-image:linear-gradient(#000 45%,#0000);mask-image:linear-gradient(#000 45%,#0000)}
-.vd .byp-lg{left:0;right:0;bottom:0;width:auto;height:clamp(40px,14%,58px);border-radius:0;-webkit-mask-image:linear-gradient(#0000,#000 55%);mask-image:linear-gradient(#0000,#000 55%);transition:opacity .2s ease,height .28s ease,visibility 0s}
-.vd .byp.byp-pzon .byp-lg{height:clamp(78px,27%,120px);-webkit-backdrop-filter:blur(22px) brightness(.7);backdrop-filter:blur(22px) brightness(.7)}
+/* ===== v38: فريم By Him بوظيفة: شارة موقع الدرس فوق النص (شريط تقدّم الدروس) + شريط بلور تحت وقت الـ Pause يغطي More videos ===== */
+.vd .byp-top{border:0;background:none;height:clamp(46px,15%,70px)}
+.vd .byp-lg{z-index:2;border:0;left:0;right:0;bottom:0;width:auto;height:clamp(78px,27%,120px);border-radius:0;background:#0b0a090d;-webkit-backdrop-filter:blur(22px) brightness(.7);backdrop-filter:blur(22px) brightness(.7);-webkit-mask-image:linear-gradient(#0000,#000 55%);mask-image:linear-gradient(#0000,#000 55%)}
+.vd .byp.byp-pzon .byp-lg{opacity:1;visibility:visible;transition:opacity .2s ease}
+.vd .byp-lsn{position:absolute;left:50%;top:11px;transform:translateX(-50%);display:flex;align-items:center;gap:9px;height:30px;padding:0 13px 0 6px;border-radius:99px;background:#0b0a0966;border:1px solid #ffffff24;-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);color:#fff;direction:ltr;white-space:nowrap;animation:bypTk .45s cubic-bezier(.2,.8,.2,1)}
+.stg.fs .vd .byp-lsn{top:32px}
+.vd .byp-lsn .byp-mk{width:20px;height:20px;border-radius:6px}
+.vd .byp-lsn .byp-mk svg{width:12px;height:12px}
+.vd .byp-sg{display:flex;align-items:center;gap:4px}
+.vd .byp-sg u{display:block;width:14px;height:4px;border-radius:3px;background:#ffffff33;text-decoration:none}
+.vd .byp-sg u.d{background:#ff9f45}
+.vd .byp-sg u.c{background:linear-gradient(135deg,#e8553d,#ff9f45);box-shadow:0 0 8px #ff9f45aa}
+.vd .byp-sg s{display:block;width:64px;height:4px;border-radius:3px;background:#ffffff33;overflow:hidden;text-decoration:none}
+.vd .byp-sg s em{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#e8553d,#ff9f45)}
+.vd .byp-lsn b{font:700 11.5px/1 'Readex Pro',system-ui,sans-serif;opacity:.85}
+@media(max-width:560px){.vd .byp-lsn{display:none}}
 .vd .byp-nx{background:#ffffff0f}
 
 /* ===== v36: شعار By Him = زر بيفتح لوحة ملخص الدرس (الوحدة + الحالي + الجاي + الواجب) + اسم وصورة الطالب فوق ===== */
@@ -2264,7 +2282,7 @@ function mountPL(auto){
   if(!l.vid){banner('الدرس ده مش متاح','الفيديو ده قديم. الأستاذ محتاج يضيفه من جديد برابط يوتيوب.',true);return}
   if(!window.BYPlayer){banner('المشغّل ما اتحمّلش','اتأكد من النت وحدّث الصفحة.',true);return}
   const tok=++PLt;S.rdy=0;S.want=!!auto;S.fin=0;
-  const pl=new BYPlayer(host,{id:l.vid,panel:pnHTML,speeds:SP,speed:SP.includes(S.sp)?S.sp:1,keys:'off',info:{}});
+  const pl=new BYPlayer(host,{id:l.vid,lesson:{i:S.l,n:U[S.u].ls.length},panel:pnHTML,speeds:SP,speed:SP.includes(S.sp)?S.sp:1,keys:'off',info:{}});
   PL=pl;cmFeed();
   const live=()=>tok===PLt&&PL===pl;
   pl.on('ready',()=>{if(!live())return;S.rdy=1;durFix();try{pl.speed=S.sp}catch(e){}setQ(1);if(S.t>0)try{pl.currentTime=Math.min(S.t,Math.max(0,(ls().d||1e9)-.5))}catch(e){}if(S.want)try{pl.play()}catch(e){}paint()});
