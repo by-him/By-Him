@@ -1873,18 +1873,21 @@ body::before{background:radial-gradient(circle at 1px 1px,#ffffff0f 1px,transpar
 /* ===== v45: غطا واحد بلور على الفيديو كله (من غير شرايط ولا حواف) + سبينر "جاري الاتصال بالسيرفر" ===== */
 .amb{display:none!important}
 .vd .byp-cv{opacity:0!important}.vd .byp.bad .byp-cv{opacity:1!important}
-.vd .byp-ld{position:absolute;inset:0;z-index:1;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity 1s ease;-webkit-backdrop-filter:blur(16px) saturate(1.1);backdrop-filter:blur(16px) saturate(1.1);background:#0b0a0959}
+.pv .vd .byp-ld{-webkit-backdrop-filter:blur(18px) saturate(1.1)!important;backdrop-filter:blur(18px) saturate(1.1)!important}
+.vd .byp-ld{position:absolute;inset:0;z-index:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:max(64px,19%);pointer-events:none;opacity:0;transition:opacity 1s ease;-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1);background:#0b0a0966}
 .vd .byp.byp-yui .byp-ld{opacity:1;transition:opacity .25s ease}
-.vd .byp-ldi{display:none;flex-direction:column;align-items:center;gap:12px;direction:rtl;color:#fff;font:700 13px/1.4 'Readex Pro',system-ui,sans-serif;text-shadow:0 1px 8px #000b}
-.vd .byp.byp-wait .byp-ldi{display:flex}
-.vd .byp-lds{width:38px;height:38px;border-radius:50%;border:4px solid #ffffff2e;border-top-color:var(--ac,#ff9f45);animation:a-spin .8s linear infinite}
+.vd .byp-yt iframe{transition:filter .9s ease}
+.vd .byp.byp-yui .byp-yt iframe{filter:blur(16px);transition:filter .25s ease}
+.vd .byp-ldi{display:none;align-items:center;gap:9px;direction:rtl;white-space:nowrap;padding:7px 14px 7px 12px;border-radius:99px;background:#0b0a098c;border:1px solid #ffffff26;color:#fff;font:700 12px/1 'Readex Pro',system-ui,sans-serif}
+.vd .byp.byp-wait .byp-ldi{display:inline-flex}
+.vd .byp-lds{flex:none;width:15px;height:15px;border-radius:50%;border:2.5px solid #ffffff33;border-top-color:var(--ac,#ff9f45);animation:a-spin .8s linear infinite}
+.vd .byp-ldi b{font-weight:700}
 .vd .byp-sp{display:none}
 /* كبسولة اسم الطالب */
 .vd .byp-top{position:absolute;left:0;right:0;top:0;height:54px;z-index:2;pointer-events:none}
 .vd .byp-top .byp-hud{z-index:2;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
 .vd .byp.byp-yui .byp-hud,.stg:not(.hc):not(.mi) .vd .byp-hud{opacity:1;visibility:visible;transition:opacity .2s ease}
 /* أزرار الموقع تفضل ظاهرة وشغالة وقت الغطا */
-.stg.hc:has(.byp.byp-yui):not(:has(.byp.byp-pnopen)) .ct{opacity:1;pointer-events:auto}
 .stg.fs:not(.p):has(.byp.byp-yui) .tp>:not(.tt2),.stg.fs:not(.p):has(.byp.byp-yui) .bb{filter:none;opacity:1}
 </style>
 </head>
@@ -2031,7 +2034,7 @@ const tx=fmt(S.t)+' / '+fmt(l.d),tm=q('#tm');if(tm.textContent!==tx)tm.textConte
 const pp=q('#pp'),st=[S.on,S.sp,S.au].join();
 if(S._el!==pp||S._st!==st){S._el=pp;S._st=st;const g=S.on?IPA:IP;pp.innerHTML=g;q('#mpp').innerHTML=g;q('#stg').classList.toggle('p',!!S.on);$$('#sb u').forEach(u=>u.classList.toggle('s',!!S.ans[key(u.dataset.t)]))}
 const b=q('#pn .vc.now .vpb i');b&&(b.style.width=f+'%')}
-const wake=()=>{const g=$('#stg');if(!g)return;g.classList.remove('hc');clearTimeout(hv);if(S.on&&!$('#mvt:not([hidden]),#stn:not([hidden])'))hv=setTimeout(()=>{const g=$('#stg');g&&g.classList.add('hc')},2200)};
+const wake=()=>{const g=$('#stg');if(!g)return;g.classList.remove('hc');clearTimeout(hv);if(S.on&&!$('#mvt:not([hidden]),#stn:not([hidden])')){const arm=()=>{hv=setTimeout(()=>{const g=$('#stg');if(!g)return;if(g.querySelector('.byp.byp-yui')){arm();return}g.classList.add('hc')},g&&g.querySelector('.byp.byp-yui')?500:2200)};arm()}};
 const ov=h=>{pv.scrollTo({top:0,behavior:'smooth'});const o=$('#ov');o.hidden=false;o.innerHTML='<div class="qb">'+h+'</div>'};
 function ended(){pv.scrollTo({top:0,behavior:'smooth'});const u=U[S.u];if(ls().hw&&!hwd(S.u,S.l)){hwEnd();return}if(S.l>=u.ls.length-1||!S.au){endCard();return}
 let c=5;const n=u.ls[S.l+1],g=GR[u.id],o=$('#un');o.hidden=false;o.style.cssText=`--c1:${g[0]};--c2:${g[1]}`;
@@ -2058,7 +2061,7 @@ pv.addEventListener('pointerup',e=>{const g=$('#stg');if(drag){drag=0;g&&g.class
 if(!g||!g.contains(e.target)||e.target.closest('button,#sb,.ov,.upn,.mvs,.stn,.byp-pn'))return;
 const now=Date.now(),r=g.getBoundingClientRect(),rot=g.classList.contains('rot'),x=rot?e.clientY:e.clientX,f=rot?(r.bottom-e.clientY)/r.height:(r.right-e.clientX)/r.width;
 if(now-lt<260&&Math.abs(x-lx)<90&&(f<.35||f>.65)){clearTimeout(tp);lt=0;const d=f<.35?-S.ks:S.ks;seek(S.t+d);flash(d);wake();return}
-lt=now;lx=x;clearTimeout(tp);tp=setTimeout(()=>{if(g.classList.contains('hc')||!S.on)wake();else g.classList.add('hc')},220)});
+lt=now;lx=x;clearTimeout(tp);tp=setTimeout(()=>{if(g.classList.contains('hc')||!S.on||g.querySelector('.byp.byp-yui'))wake();else g.classList.add('hc')},220)});
 pv.addEventListener('scroll',()=>{const g=$('#stg'),h=$('.sph');if(!g||!h||S.fs)return;const t=pv.scrollTop,H=h.offsetHeight;if(t>H*.6)g.classList.add('mi');else if(t<H*.4)g.classList.remove('mi')},{passive:true});
 pv.addEventListener('pointercancel',()=>{drag=0});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,d=b.dataset;
