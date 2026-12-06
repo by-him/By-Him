@@ -1975,6 +1975,43 @@ body::before{background:radial-gradient(circle at 1px 1px,#ffffff0f 1px,transpar
 .jv{font-weight:800;font-size:15px}.jxt{display:flex;gap:4px;padding:6px 2px}.jxt i{width:6px;height:6px;border-radius:50%;background:var(--mu);animation:jb 1s infinite}.jxt i:nth-child(2){animation-delay:.15s}.jxt i:nth-child(3){animation-delay:.3s}@keyframes jb{50%{transform:translateY(-4px);opacity:.4}}
 .jch{display:flex;gap:6px;flex-wrap:wrap}.jch button{padding:7px 14px;border-radius:99px;background:var(--cd);border:1px solid var(--bd);font-size:12.5px;font-weight:600}
 @media(prefers-reduced-motion:reduce){.jxt i{animation:none}}
+/* أفاتار الشات (كان بيطلع كبير) */
+.gma{overflow:hidden}.gma .av,.gma>*{width:100%;height:100%;font-size:13px;margin:0}
+/* تاب «معًا»: الـID + الدعوة */
+.tg{display:grid;gap:14px}
+.tgc{position:relative;overflow:hidden;isolation:isolate;padding:22px 18px 18px;border-radius:28px;background:linear-gradient(150deg,#e8553d,#ff9f45 70%,#ffc46b);color:#fff;text-align:center;display:grid;gap:10px;box-shadow:0 24px 40px -26px var(--ac)}
+.tgc::before{content:"";position:absolute;z-index:-1;left:-20%;right:-20%;bottom:-70%;height:100%;border-radius:50%;background:#ffffff40;filter:blur(30px)}
+.tgc small{font-size:12px;font-weight:700;opacity:.92}
+.tgc b{font-size:40px;font-weight:800;letter-spacing:.14em;direction:ltr;cursor:pointer}
+.tgr{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tgr button{padding:10px 20px;border-radius:99px;background:#00000030;color:#fff;font-weight:700;font-size:13.5px}
+.tgr button:active{transform:scale(.96)}
+.tgi{display:grid;gap:10px;padding:16px;border-radius:24px;background:var(--cd);border:1px solid var(--bd)}
+.tgi h3{font-size:15px;font-weight:800}
+.tgf{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--bd)}
+.tgf input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--tx);font:inherit;font-size:16px;font-weight:700;letter-spacing:.1em;padding:0 10px;text-align:center}
+.tgf .snd{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--g)}
+.tgf .snd:disabled{opacity:.5}
+/* الغرفة: لاي اوت جديد من غير sticky */
+.rmc{display:grid;gap:10px;align-content:start;height:min(50dvh,420px);overflow-y:auto;overscroll-behavior:contain;padding:4px 2px}
+.rmf{display:flex;align-items:center;gap:8px;margin-top:10px;padding:7px 8px 7px 7px;border-radius:99px;background:var(--cd);border:1px solid var(--bd)}
+.rmf input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--tx);font:inherit;font-size:14px;padding:0 6px}
+.rmf .snd{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--g)}
+/* شات عائم في ملء الشاشة */
+.fch{position:absolute;z-index:9;left:max(14px,env(safe-area-inset-left));bottom:84px;width:min(330px,44%);display:grid;gap:8px;justify-items:start;pointer-events:none}
+.fch[hidden]{display:none}.fch>.fcb,.fch>.fcf{pointer-events:auto}
+.fcl{display:grid;gap:5px;width:100%;transition:opacity .4s}.fcl.hide{opacity:0}
+.fcm{max-width:100%;padding:6px 12px;border-radius:15px;background:#000000b0;color:#fff;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.fcm b{color:#ffb347;font-size:11.5px;margin-inline-end:6px}.fcm.me b{color:#fff}
+.fcl .fcm:nth-last-child(n+3){opacity:.55}
+.fcf{display:flex;align-items:center;gap:6px;width:100%;padding:5px 6px 5px 12px;border-radius:99px;background:#000000c0;border:1px solid #ffffff30}
+.fcf[hidden]{display:none}
+.fcf input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:14px}
+.fcs{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--g)}
+.fcb{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#000000b0;border:1px solid #ffffff30}
+.fcb .ic,.fcs .ic{width:20px;height:20px}
+.fcb em{position:absolute;top:-5px;inset-inline-end:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--ac);font:700 11px/18px system-ui;font-style:normal;text-align:center}
+.fcb em[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -2059,6 +2096,7 @@ body::before{background:radial-gradient(circle at 1px 1px,#ffffff0f 1px,transpar
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const IC={gauge:'<path d="M4 18a8 8 0 1116 0"/><path d="M12 18l4-5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',doc:'<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/>',chat:'<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>',bm:'<path d="M6 4h12v17l-6-4-6 4z"/>',ls:'<rect x="2.5" y="6.5" width="19" height="11" rx="2.5"/><path d="M18.5 12h.01"/>',up:'<path d="M5 15l7-7 7 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',tap:'<path d="M22 14a8 8 0 01-8 8"/><path d="M18 11v-1a2 2 0 00-2-2 2 2 0 00-2 2"/><path d="M14 10V9a2 2 0 00-2-2 2 2 0 00-2 2v1"/><path d="M10 9.5V4a2 2 0 00-2-2 2 2 0 00-2 2v10"/><path d="M18 11a2 2 0 114 0v3a8 8 0 01-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 012.83-2.82L7 15"/>',list:'<path d="M4 7h16M4 12h16M4 17h16"/>',play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>',moon:'<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',chev:'<path d="M15 5l-7 7 7 7"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',bell:'<path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/>',redo:'<path d="M3 12a9 9 0 109-9 9 9 0 00-6.7 3L3 8M3 3v5h5"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/>',fs:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',fsx:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'};
 IC.heart='<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>';
+IC.chat='<path d="M4 5.5h16v10.5H9.5L5 20v-4H4z"/>';
 IC.grp='<circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5M16 14.2c2.8 0 5 1.6 5 4.3"/>';
 const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
 let _t;function toast(m){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.append(t)}t.textContent=m;t.classList.add('on');clearTimeout(_t);_t=setTimeout(()=>t.classList.remove('on'),2200)}
@@ -2103,7 +2141,7 @@ infoHTML=(u,l,li)=>`<div class="ti"><h1>${l.t}</h1><div class="mt"><span class="
 function play(ui,li,auto){stop();killPL();clearInterval(cdI);S.u=ui;S.l=li;const l=ls(),u=U[ui];S.t=lxRes(l.id);S.fin=0;S.on=0;S.tab='next';pv.hidden=false;document.documentElement.style.overflow='hidden';
 const g=$('#stg');
 if(g){g.classList.remove('sq','sk');g.setAttribute('style',gr(u.id));g.innerHTML=stgHTML(u,l,li);$('#pin').innerHTML=infoHTML(u,l,li);pv.scrollTop=0}
-else pv.innerHTML=`<div class="pw"><div class="sph"></div><div class="stg" id="stg" style="${gr(u.id)}">${stgHTML(u,l,li)}</div><div class="pin" id="pin">${infoHTML(u,l,li)}</div><div class="tb"><button data-a="tab" data-k="next">الدروس</button><button data-a="tab" data-k="lect">المحاضرات</button><button data-a="tab" data-k="chat">الشات</button><button data-a="tab" data-k="notes">ملاحظاتي</button><button data-a="tab" data-k="jin">JIN</button><button data-a="tab" data-k="room" id="trm" hidden>الغرفة</button></div><div class="pn" id="pn"></div></div>`;
+else pv.innerHTML=`<div class="pw"><div class="sph"></div><div class="stg" id="stg" style="${gr(u.id)}">${stgHTML(u,l,li)}</div><div class="pin" id="pin">${infoHTML(u,l,li)}</div><div class="tb"><button data-a="tab" data-k="tog">معًا</button><button data-a="tab" data-k="next">الدروس</button><button data-a="tab" data-k="lect">المحاضرات</button><button data-a="tab" data-k="chat">الشات</button><button data-a="tab" data-k="notes">ملاحظاتي</button><button data-a="tab" data-k="jin">JIN</button><button data-a="tab" data-k="room" id="trm" hidden>الغرفة</button></div><div class="pn" id="pn"></div></div>`;
 fsIcon();paint();panel();wake();cmWatch();mountPL(auto)}
 function vlist(u){const c=S.l,g=GR[u.id],card=(i,j)=>{const l=u.ls[i],rel=i<c?'prev':i===c?'now':i===c+1?'next':'late',lk=i!==c&&!ok(u,i);
 const bd=sch(l)?`<span class="vbd">${ic('clock')}قادمة</span>`:nwl(l)&&rel!=='now'?`<span class="vbd new">✦ جديد</span>`:rel==='now'?'<span class="vbd on"><span class="lv"><s></s><s></s><s></s></span>قيد التشغيل</span>':rel==='prev'?`<span class="vbd ok">${ic('check')}خلّصته</span>`:rel==='next'?`<span class="vbd">${lk?ic('lock'):''}الدرس القادم</span>`:`<span class="vbd">${lk?ic('lock')+'مقفول':'متاح'}</span>`;
@@ -2115,7 +2153,7 @@ if(S.tab!='chat')gcStop();
 if(S.tab=='next'){pn.innerHTML=vlist(u);return}
 if(S.tab=='lect'){pn.innerHTML=lectList();return}
 if(S.tab=='chat'){chatRender();return}
-  if(S.tab=='jin'){jinR();return}if(S.tab=='room'){roomR();return}
+  if(S.tab=='jin'){jinR();return}if(S.tab=='room'){roomR();return}if(S.tab=='tog'){togR();return}
 const ns=S.notes.filter(n=>n.k==ls().id);
 pn.innerHTML=`<div class="nt"><input id="ni" placeholder="ملاحظة عند اللحظة دي" aria-label="ملاحظة"><button class="btn" data-a="note">سجّل</button></div>`+(ns.length?ns.map(n=>`<button class="ntr" data-a="seek" data-t="${n.t}"><em>${fmt(n.t)}</em><span></span></button>`).join(''):'<p class="em">لسه مفيش ملاحظات على الدرس ده. اضغط «سجّل» عشان تحفظ اللحظة اللي واقف عندها.</p>');
 $$('.ntr span').forEach((s,i)=>s.textContent=ns[i].x)}
@@ -2570,34 +2608,52 @@ function wtInit(){
   const m=$('#me');if(m){m.setAttribute('role','button');m.tabIndex=0;m.onclick=()=>wprof('me')}
 }
 const wtMe=()=>{let t=0,dn=0,n=0;U.forEach(u=>u.ls.forEach(l=>{n++;t+=l.p;if(l.p>=100)dn++}));const u=U[S.u],c=u?u.ls.length||1:1;return{n:myName()||'طالب',p:myPh()||null,pid:WT.my||'',dn,pr:n?Math.round(t/n):0,up:u?Math.round(u.ls.reduce((a,l)=>a+l.p,0)/c):0,t:TS()}};
-function wtSheet(){
-  if(!WT.my){wsh('شاهد مع صاحبك','<div class="csl"><p class="em">بنجهّز الـID بتاعك. جرّب كمان ثواني.</p></div>');wtId(()=>{if(!ws.hidden)wtSheet()});return}
-  wsh('شاهد مع صاحبك','<div class="csl"><div class="wi"><small>الـID بتاعك</small><b>'+WT.my+'</b><button class="wc" data-a="wcopy">نسخ</button></div><p class="wp">ده مش كود دخولك، تقدر تشاركه براحتك. اكتب ID صاحبك تحت وابعتله دعوة تشوفوا «'+ls().t+'» مع بعض، والفيديو يشتغل عندكم في نفس اللحظة.</p><div class="wr" id="wst"></div></div>','<div class="csf"><input id="wid" dir="ltr" placeholder="ID صاحبك  BH-0000" maxlength="7" autocomplete="off" aria-label="ID صاحبك"><button class="snd" data-a="wsend" aria-label="ابعت دعوة">'+ic('chev','fl')+'</button></div>')}
+function wtSheet(){if(S.fs)fsOff();S.tab='tog';panel();const t=$('#pn');t&&t.scrollIntoView&&t.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function wtRenew(){
+  if(WT.rn)return;WT.rn=1;const ref=database.ref(R+'/users/'+uid+'/pubId'),old=WT.my;let n=0;
+  const t=()=>{const id='BH-'+(1000+Math.floor(Math.random()*9000));
+    database.ref(R+'/pubids/'+id).transaction(c=>c===null?uid:undefined,(e,ok)=>{
+      if(e){WT.rn=0;toast('مقدرتش أجدد الـID. جرّب تاني.');return}
+      if(ok){ref.set(id).catch(()=>{});if(old&&old!==id)database.ref(R+'/pubids/'+old).remove().catch(()=>{});WT.my=id;WT.rn=0;
+        if(WT.rr)WT.rr.child('m/'+uid+'/pid').set(id).catch(()=>{});if(S.tab=='tog')togR();toast('ID جديد: '+id)}
+      else if(++n<12)t();else{WT.rn=0;toast('جرّب تاني بعد شوية')}},false)};t()}
+function togR(){
+  const pn=$('#pn');if(!pn)return;const on=!!WT.rid,k=Object.keys(WT.mem);
+  pn.innerHTML='<div class="tg"><div class="tgc"><small>الـID بتاعك</small><b data-a="wcopy">'+(WT.my||'····')+'</b><div class="tgr"><button data-a="wcopy">نسخ</button><button data-a="wren">ID جديد</button></div></div>'
+  +'<div class="tgi"><h3>ادعي صاحبك</h3><p class="wp">اكتب ID صاحبك وابعتله دعوة تشوفوا «'+ls().t+'» مع بعض، والفيديو يشتغل عندكم في نفس اللحظة.</p><div class="tgf"><input id="wid" dir="ltr" placeholder="BH-0000" maxlength="7" autocomplete="off" aria-label="ID صاحبك"><button class="snd" data-a="wsend" aria-label="ابعت دعوة">'+ic('chev','fl')+'</button></div><div class="wr" id="wst"></div></div>'
+  +(on?'<div class="tgi"><h3>الغرفة شغالة ('+k.length+')</h3><div class="rmh">'+k.map(x=>{const m=WT.mem[x];return'<button class="rmm" data-a="wprof" data-k="'+eh(x)+'">'+avH(gph(m.p),m.n)+'<span>'+(x===uid?'أنا':eh(String(m.n||'طالب').split(' ')[0]))+'</span></button>'}).join('')+'</div><div class="wrow"><button class="btn" data-a="tab" data-k="room">افتح الشات</button><button class="gh2" data-a="wleave">خروج</button></div></div>':'')+'</div>';
+  if(!WT.my)wtId(()=>{if(S.tab=='tog')togR()})}
 function wtInv(){
-  const v=($('#wid').value||'').trim().toUpperCase(),st=$('#wst'),say=(t,k)=>{st.className='wr '+(k||'');st.textContent=t};
+  const inp=$('#wid'),st=$('#wst'),btn=$('[data-a=wsend]'),say=(t,k)=>{if(st){st.className='wr '+(k||'');st.textContent=t}};
+  const v=((inp&&inp.value)||'').trim().toUpperCase();
   if(!/^BH-\d{4}$/.test(v))return say('اكتب الـID بالشكل ده: BH-0000','bad');
   if(v===WT.my)return say('ده الـID بتاعك. اكتب ID صاحبك.','bad');
-  say('بندوّر على الطالب...');
-  database.ref(R+'/pubids/'+v).once('value',s=>{const to=s.val();if(!to)return say('الـID ده مش موجود. اتأكد منه مع صاحبك.','bad');
-    const rid=WT.rid||database.ref(R+'/wt_rooms').push().key,u=U[S.u],l=ls();
-    const go=()=>database.ref(R+'/wt_inv/'+to+'/'+rid).set({rid,from:uid,fn:myName()||'طالب',fp:myPh()||null,pid:WT.my,ui:u.id,li:l.id,t:TS()}).then(()=>say('الدعوة اتبعتت. هتدخلوا الغرفة أول ما صاحبك يوافق.','ok')).catch(()=>say('الدعوة ما اتبعتتش. جرّب تاني.','bad'));
-    WT.rid?go():wtJoin(rid,1,go)},()=>say('مشكلة في الاتصال. جرّب تاني.','bad'))}
+  if(WT.sending)return;WT.sending=1;btn&&(btn.disabled=true);say('بندوّر على الطالب...');
+  const end=()=>{WT.sending=0;const b2=$('[data-a=wsend]');b2&&(b2.disabled=false)};
+  const tm=setTimeout(()=>{if(WT.sending){end();say('الاتصال بطيء. جرّب تاني.','bad')}},10000);
+  const fail=t=>{clearTimeout(tm);end();say(t,'bad')};
+  database.ref(R+'/pubids/'+v).once('value',s=>{if(!WT.sending)return;const to=s.val();if(!to)return fail('الـID ده مش موجود. اتأكد منه مع صاحبك.');
+    const fresh=!WT.rid,rid=WT.rid||database.ref(R+'/wt_rooms').push().key,u=U[S.u],l=ls();
+    const go=()=>database.ref(R+'/wt_inv/'+to+'/'+rid).set({rid,from:uid,fn:myName()||'طالب',fp:myPh()||null,pid:WT.my,ui:u.id,li:l.id,t:TS()}).then(()=>{clearTimeout(tm);end();say('الدعوة اتبعتت. هتدخلوا الغرفة أول ما صاحبك يوافق.','ok')}).catch(()=>{if(fresh)wtLeave(1);fail('الدعوة ما اتبعتتش. جرّب تاني.')});
+    fresh?wtJoin(rid,1,go,()=>fail('ما قدرتش أفتح الغرفة. جرّب تاني.')):go()},()=>fail('مشكلة في الاتصال. جرّب تاني.'))}
 function wInvSheet(x){
   const ui=U.findIndex(u=>u.id===x.ui),li=ui<0?-1:U[ui].ls.findIndex(l=>l.id===x.li),t=li<0?'':U[ui].ls[li].t;
   wsh('دعوة مشاهدة','<div class="csl"><div class="wpf">'+avH(gph(x.fp),x.fn)+'<b>'+eh(x.fn||'طالب')+'</b><small dir="ltr">'+eh(x.pid||'')+'</small></div><p class="wp" style="text-align:center">'+(t?'بيدعوك تشوفوا مع بعض<br><b style="color:var(--tx)">'+t+'</b>':'الدرس ده مش من محاضرات صفّك فمش هتقدر تدخل.')+'</p><div class="wrow">'+(t?'<button class="btn" data-a="wacc">موافق والذهاب</button>':'')+'<button class="gh2" data-a="wdec">'+(t?'رفض':'تمام')+'</button></div></div>')}
-function wtJoin(rid,host,cb){
+function wtJoin(rid,host,cb,onFail){
   wtLeave(1);WT.rid=rid;WT.msgs=[];WT.mem={};WT.st=null;const r=database.ref(R+'/wt_rooms/'+rid);WT.rr=r;let f=1;
-  r.child('m/'+uid).set(wtMe()).then(()=>{cb&&cb()}).catch(()=>banner('الغرفة مش شغالة','اتأكد من النت وجرّب تاني.',true));
+  r.child('m/'+uid).set(wtMe()).then(()=>{cb&&cb()}).catch(()=>{wtLeave(1);onFail&&onFail();banner('الغرفة مش شغالة','اتأكد من النت وجرّب تاني.',true)});
+  /* لو النت فصل onDisconnect بيشيلك من الغرفة: نرجّع العضو أول ما الاتصال يرجع من غير ريفريش */
+  let cn=0;WT.cr=database.ref('.info/connected');WT.cr.on('value',s=>{if(s.val()&&WT.rr===r){if(cn){r.child('m/'+uid).set(wtMe()).catch(()=>{});r.child('m/'+uid).onDisconnect().remove()}cn=1}});WT.seen=sNow();
   r.child('m/'+uid).onDisconnect().remove();
-  r.child('m').on('value',s=>{const n=s.val()||{};if(!f)Object.keys(n).forEach(k=>{if(k!==uid&&!WT.mem[k])toast((n[k].n||'صاحبك')+' دخل الغرفة')});f=0;WT.mem=n;wtUI();if(S.tab=='room')roomR()});
+  r.child('m').on('value',s=>{const n=s.val()||{};if(!f)Object.keys(n).forEach(k=>{if(k!==uid&&!WT.mem[k])toast((n[k].n||'صاحبك')+' دخل الغرفة')});f=0;WT.mem=n;wtUI();if(S.tab=='room')roomR();else if(S.tab=='tog'&&!(document.activeElement&&document.activeElement.id=='wid'))togR()});
   r.child('s').on('value',s=>wtApply(s.val()));
-  r.child('c').limitToLast(60).on('value',s=>{const v=s.val()||{};WT.msgs=Object.keys(v).map(k=>v[k]).filter(m=>m&&m.x).sort((a,b)=>(a.t||0)-(b.t||0));if(S.tab=='room')roomL()});
+  r.child('c').limitToLast(60).on('value',s=>{const v=s.val()||{};WT.msgs=Object.keys(v).map(k=>v[k]).filter(m=>m&&m.x).sort((a,b)=>(a.t||0)-(b.t||0));if(S.tab=='room')roomL();fchL()});
   r.child('d').on('child_added',s=>{if(s.key!==uid)toast('صاحبك رفض الدعوة')});
   wtUI();if(host)wtPush(1)}
 function wtLeave(q){
-  const r=WT.rr;if(!r)return;['m','s','c','d'].forEach(k=>r.child(k).off());r.child('m/'+uid).onDisconnect().cancel();r.child('m/'+uid).remove().catch(()=>{});
+  const r=WT.rr;if(!r)return;try{WT.cr&&WT.cr.off()}catch(e){}WT.cr=null;['m','s','c','d'].forEach(k=>r.child(k).off());r.child('m/'+uid).onDisconnect().cancel();r.child('m/'+uid).remove().catch(()=>{});
   if(!Object.keys(WT.mem).some(k=>k!==uid))r.remove().catch(()=>{});
-  WT.rid=null;WT.rr=null;WT.mem={};WT.msgs=[];WT.st=null;wtUI();if(!q){toast('خرجت من الغرفة');if(S.tab=='room'){S.tab='next';panel()}}}
+  WT.rid=null;WT.rr=null;WT.mem={};WT.msgs=[];WT.st=null;WT.sending=0;wtUI();if(S.tab=='tog')togR();if(!q){toast('خرجت من الغرفة');if(S.tab=='room'){S.tab='next';panel()}}}
 function wtPush(force){
   if(!WT.rr||(WT.ap>Date.now()&&!force))return;const l=ls(),u=U[S.u],t=PL&&S.rdy?(+PL.currentTime||0):S.t;
   WT.rr.child('s').set({on:S.on?1:0,pos:Math.round(t*10)/10,ui:u.id,li:l.id,by:uid,t:TS()}).catch(()=>{})}
@@ -2612,13 +2668,33 @@ function wtSync(st){
   const tg=st.pos+(st.on?Math.max(0,(sNow()-(+st.t||sNow()))/1000):0),c=+PL.currentTime||0;WT.ap=Date.now()+1500;
   if(Math.abs(c-tg)>2.5){try{PL.currentTime=tg;S.t=tg}catch(e){}}
   if(st.on&&!S.on)run();else if(!st.on&&S.on)stop()}
-function wtUI(){
+function wtSay(i,fc){
+  const v=i&&i.value.trim();if(!v)return;if(!WT.rr){toast('إنت مش في غرفة دلوقتي');return}
+  i.value='';WT.rr.child('c').push({u:uid,n:myName()||'طالب',p:myPh()||null,x:v.slice(0,300),t:TS()}).catch(()=>{const e=$(fc?'#fci':'#rmi');if(e&&!e.value)e.value=v;banner('الرسالة ما اتبعتتش','اتأكد من النت وجرّب تاني. كلامك لسه مكتوب.',true)});
+  if(fc)WT.seen=sNow()}
+function fchUI(){
+  const g=$('#stg');if(!g)return;let o=g.querySelector('#fch');const on=!!(WT.rid&&S.fs);
+  if(!on){o&&(o.hidden=true);return}
+  if(!o){o=document.createElement('div');o.id='fch';o.className='fch';
+    o.innerHTML='<div class="fcl hide" id="fcl"></div><div class="fcf" id="fcf" hidden><input id="fci" placeholder="اكتب للغرفة..." maxlength="300" aria-label="رسالة للغرفة" autocomplete="off"><button class="fcs" data-a="fcs" aria-label="إرسال">'+ic('chev','fl')+'</button></div><button class="fcb" data-a="fct" aria-label="شات الغرفة">'+ic('chat')+'<em id="fcn" hidden></em></button>';
+    g.appendChild(o)}
+  o.hidden=false;fchL()}
+function fchTog(){const f=$('#fcf');if(!f)return;f.hidden=!f.hidden;WT.seen=sNow();fchL();if(!f.hidden){const i=$('#fci');i&&i.focus()}}
+function fchL(){
+  const l=$('#fcl'),f=$('#fcf'),n=$('#fcn');if(!l||!f)return;const open=!f.hidden,a=WT.msgs.slice(-4);
+  l.innerHTML=a.map(()=>'<div class="fcm"><b></b><span></span></div>').join('');
+  $$('.fcm',l).forEach((e,i)=>{const m=a[i];e.classList.toggle('me',m.u===uid);$('b',e).textContent=m.u===uid?'أنا':(m.n||'طالب');$('span',e).textContent=m.x});
+  const un=WT.msgs.filter(m=>m.u!==uid&&(+m.t||0)>(WT.seen||0)).length;n.hidden=open||!un;n.textContent=un;
+  clearTimeout(WT.ft);if(open)l.classList.remove('hide');else if(un&&a.length){l.classList.remove('hide');WT.ft=setTimeout(()=>l.classList.add('hide'),6000)}else l.classList.add('hide');
+  if(open)l.scrollTop=l.scrollHeight}
+const _fo=fsOn,_ff=fsOff;fsOn=async function(a,p){await _fo(a,p);fchUI()};fsOff=function(){_ff();fchUI()};
+function wtUI(){fchUI();
   const on=!!WT.rid,n=Object.keys(WT.mem).length,t=$('#trm');if(t){t.hidden=!on;t.textContent='الغرفة'+(on&&n>1?' ('+n+')':'')}
   $$('[data-a=wsh]').forEach(b=>b.classList.toggle('on',on))}
 const _play=play;play=function(a,b,c){_play(a,b,c);wtUI();if(WT.rr&&WT.ap<=Date.now())setTimeout(()=>wtPush(1),400)};
 function roomR(){
   const pn=$('#pn');if(!pn)return;
-  pn.innerHTML='<div class="rm"><div class="rmh">'+Object.keys(WT.mem).map(k=>{const m=WT.mem[k];return'<button class="rmm" data-a="wprof" data-k="'+eh(k)+'">'+avH(gph(m.p),m.n)+'<span>'+(k===uid?'أنا':eh(String(m.n||'طالب').split(' ')[0]))+'</span></button>'}).join('')+'<button class="rmi" data-a="wsh">ادعي صاحب</button><button class="rml" data-a="wleave">خروج</button></div><div class="gc"><div class="gcl" id="rml"></div><div class="gcf">'+avH(myPh(),myName())+'<input id="rmi" placeholder="اكتب للغرفة..." maxlength="300" aria-label="رسالة للغرفة"><button class="snd" data-a="wcs" aria-label="إرسال">'+ic('chev','fl')+'</button></div></div></div>';
+  pn.innerHTML='<div class="rm"><div class="rmh">'+Object.keys(WT.mem).map(k=>{const m=WT.mem[k];return'<button class="rmm" data-a="wprof" data-k="'+eh(k)+'">'+avH(gph(m.p),m.n)+'<span>'+(k===uid?'أنا':eh(String(m.n||'طالب').split(' ')[0]))+'</span></button>'}).join('')+'<button class="rmi" data-a="wsh">ادعي صاحب</button><button class="rml" data-a="wleave">خروج</button></div><div class="rmc" id="rml"></div><div class="rmf">'+avH(myPh(),myName())+'<input id="rmi" placeholder="اكتب للغرفة..." maxlength="300" aria-label="رسالة للغرفة" autocomplete="off"><button class="snd" data-a="wcs" aria-label="إرسال">'+ic('chev','fl')+'</button></div></div>';
   roomL()}
 function roomL(){
   const l=$('#rml');if(!l)return;if(!WT.msgs.length){l.innerHTML='<p class="em">الغرفة فاضية. ابدأ الكلام وصاحبك هيشوفه فورًا.</p>';return}
@@ -2674,12 +2750,12 @@ document.addEventListener('click',e=>{
     if(!pv.hidden){stop();save()}wtJoin(x.rid,0);play(ui,li,1);S.tab='room';panel()}
   else if(a=='wdec'){const x=WT.inv;ws.hidden=true;if(x){database.ref(R+'/wt_inv/'+uid+'/'+x.k).remove().catch(()=>{});database.ref(R+'/wt_rooms/'+x.rid+'/d/'+uid).set(1).catch(()=>{})}}
   else if(a=='wprof')wprof(d.k);else if(a=='wleave')wtLeave();
-  else if(a=='wcs'){const i=$('#rmi'),v=i&&i.value.trim();if(!v||!WT.rr)return;i.value='';WT.rr.child('c').push({u:uid,n:myName()||'طالب',p:myPh()||null,x:v.slice(0,300),t:TS()}).catch(()=>banner('الرسالة ما اتبعتتش','اتأكد من النت وجرّب تاني.',true))}
+  else if(a=='wcs')wtSay($('#rmi'));else if(a=='fcs')wtSay($('#fci'),1);else if(a=='fct')fchTog();else if(a=='wren')wtRenew();
   else if(a=='jq')jinAsk(d.q);
   else if(a=='jsend'){const i=$('#jni'),v=i&&i.value.trim();if(v){i.value='';jinAsk(v)}}
   else if(a=='jmode'){JN.mode=d.m;jinR()}
 });
-document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;const m={wid:'wsend',rmi:'wcs',jni:'jsend'}[e.target.id];if(m){e.preventDefault();const b=document.querySelector('[data-a='+m+']');b&&b.click()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;const m={wid:'wsend',rmi:'wcs',fci:'fcs',jni:'jsend'}[e.target.id];if(m){e.preventDefault();const b=document.querySelector('[data-a='+m+']');b&&b.click()}});
 
 /* ═══ التشغيل (الجلسة من الموقع الأول) ═══ */
 function start(id,nm){
