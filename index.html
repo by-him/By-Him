@@ -3578,9 +3578,9 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             const d = document.createElement('div');
             d.id = 'pgate';
             d.dir = 'rtl';
-            const inp = (k, t, b) => '<label class="pg-f"><span class="pg-b">' + b + '</span><span class="pg-t"><small>' + t + '</small><input data-k="' + k + '" type="tel" inputmode="numeric" dir="ltr" maxlength="11" autocomplete="off" placeholder="01XXXXXXXXX"></span></label>';
+            const inp = (k, t) => '<label class="pg-f"><small>' + t + '</small><span class="pg-w"><input data-k="' + k + '" type="tel" inputmode="numeric" dir="ltr" maxlength="11" autocomplete="off" placeholder="01XXXXXXXXX"></span></label>';
             d.addEventListener('input', e => e.target.closest('.pg-f').classList.toggle('ok', PHONE_RE.test(normPhone(e.target.value))));
-            d.innerHTML = '<h2>أرقام ولي الأمر</h2><p class="pg-s">أرقام عليها واتساب. لو رقم مش متاح سيبه فاضي.</p>' + inp('fatherPhone', 'رقم الأب', 'أب') + inp('motherPhone', 'رقم الأم', 'أم') + '<p role="alert"></p><button type="button">حفظ ودخول</button>';
+            d.innerHTML = '<div class="pg-ic"><i class="fa-brands fa-whatsapp"></i></div><h2>أرقام ولي الأمر</h2><p class="pg-s">عشان الأستاذ يقدر يتواصل معاهم على واتساب</p>' + inp('fatherPhone', 'رقم الأب') + inp('motherPhone', 'رقم الأم') + '<p role="alert"></p><button type="button">حفظ ودخول</button>';
             const kids = [...host.children], shown = kids.map(k => k.style.display), h0 = host.offsetHeight;
             const move = (el, from) => !RM() && el.animate([{ opacity: 0, transform: 'translateX(' + from + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
             const swap = () => {
@@ -4019,7 +4019,20 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           _su.classList.remove('suin', 'fw', 'bk');
           _su.classList.toggle('newsys', S._sys !== S.sys);
           S._sys = S.sys;
+          const old = $('.su-scroll', _su), keep = !_ch && old ? old.scrollTop : 0;
           _su.innerHTML = h;
+          const box_ = document.createElement('div');
+          box_.className = 'su-scroll';
+          const stop = $('#suerr', _su);
+          while (_su.firstChild !== stop) box_.appendChild(_su.firstChild);
+          _su.insertBefore(box_, stop);
+          const fit = () => {
+            const vh = window.visualViewport ? visualViewport.height : innerHeight;
+            box_.style.maxHeight = Math.max(200, vh - box_.getBoundingClientRect().top - 120) + 'px';
+          };
+          fit();
+          setTimeout(fit, 500);
+          box_.scrollTop = keep;
           if (_ch) {
             void _su.offsetWidth;
             _su.classList.add('suin');
@@ -11120,20 +11133,22 @@ html body .jrow .jhd{display:flex!important;align-items:center;gap:8px;margin-bo
 html body .jrow .jhd::before{content:"";width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#8b7bff 42%,#3d3be8)}
 </style>
 <style id="yearfix">
-html body #pgate h2{display:inline-block;margin:0 0 6px!important;font-size:23px!important;border-bottom:3px solid #ffc857;border-radius:2px}
-html body #pgate .pg-s{margin:6px 0 16px!important;font-size:13px!important;opacity:.7}
-html body #pgate .pg-f{display:flex!important;align-items:center;gap:12px;margin:0 0 12px!important;padding:10px 12px;border:1.5px solid #8a93bd44;border-radius:18px;background:#8a93bd14;transition:background .3s,transform .3s,border-color .3s;animation:pgIn .5s cubic-bezier(.2,.9,.25,1) backwards}
-html body #pgate .pg-f+.pg-f{animation-delay:.1s}
-html body #pgate .pg-f:focus-within{border-color:#4a6bff;transform:translateY(-2px)}
-html body #pgate .pg-f.ok{background:#fff;border-color:#fff;color:#141a33}
-html body #pgate .pg-b{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:13px;background:#4a6bff33;font-weight:700;transition:background .3s,color .3s}
-html body #pgate .ok .pg-b{background:#19c39a;color:#fff;font-size:0;animation:pgPop .4s}
-html body #pgate .ok .pg-b::after{content:"✓";font-size:22px}
-html body #pgate .pg-t{flex:1;min-width:0}
-html body #pgate .pg-t small{display:block;font-size:12px;opacity:.7}
-html body #pgate input{width:100%;height:30px!important;margin:0!important;padding:0!important;border:0!important;outline:0;background:transparent!important;box-shadow:none!important;color:inherit!important;font:inherit;font-size:19px!important;text-align:right;letter-spacing:1px}
+html body #pgate{text-align:center;animation:suUp .45s ease backwards}
+html body #pgate .pg-ic{width:60px;height:60px;margin:0 auto 12px;display:grid;place-items:center;border-radius:50%;background:#25d366;color:#fff;font-size:32px;box-shadow:0 0 0 8px #25d36626}
+html body #pgate h2{margin:0 0 4px!important;font-size:22px!important}
+html body #pgate .pg-s{margin:0 0 20px!important;font-size:13px!important;opacity:.65}
+html body #pgate .pg-f{display:block!important;margin:0 0 14px!important;padding:0!important;text-align:start}
+html body #pgate .pg-f>small{display:block;margin:0 6px 6px;font-size:13px;font-weight:700}
+html body #pgate .pg-w{direction:ltr;display:flex;align-items:center;gap:10px;height:60px;padding:0 18px;border-radius:30px;background:#0b102e;border:2px solid #313c6e;transition:border-color .25s,box-shadow .25s}
+html body #pgate .pg-f:focus-within .pg-w{border-color:#4a6bff;box-shadow:0 0 0 4px #4a6bff33}
+html body #pgate input{flex:1;min-width:0;height:100%!important;margin:0!important;padding:0!important;border:0!important;outline:0;background:transparent!important;box-shadow:none!important;color:#fff!important;font:inherit;font-size:20px!important;letter-spacing:2px;text-align:center}
+html body #pgate .pg-w::before{content:"🇪🇬";font-size:20px}
+html body #pgate .pg-w::after{content:"✓";width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:#19c39a;color:#fff;font-weight:700;opacity:0;transform:scale(.4);transition:.3s}
+html body #pgate .ok .pg-w{border-color:#19c39a}
+html body #pgate .ok .pg-w::after{opacity:1;transform:none}
 html body #pgate [role=alert]{margin:0 0 8px!important;min-height:20px;font-size:13px;color:#ff7b72}
-html body #pgate button{display:block!important;width:100%!important;height:56px;border:0;border-radius:18px;background:linear-gradient(100deg,#2d5bff,#5b4dff);color:#fff;font:inherit;font-weight:700;text-align:center!important}
+html body #pgate button{display:block!important;width:100%!important;height:58px;border:0;border-radius:30px;background:linear-gradient(100deg,#2d5bff,#5b4dff);color:#fff;font:inherit;font-size:17px;font-weight:700;text-align:center!important}
+html body #su .su-scroll{display:flex;flex-direction:column;gap:14px;overflow-y:auto;overscroll-behavior:contain;padding:3px}
 @keyframes pgIn{from{opacity:0;transform:translateX(-30px) rotate(-3deg)}}
 @keyframes pgPop{50%{transform:scale(1.18)}}
 html body #su .sc1{transition:transform .25s,border-color .25s,background .25s,box-shadow .25s}
