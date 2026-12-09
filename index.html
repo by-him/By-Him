@@ -4983,6 +4983,16 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             const ta = $('.esst', opl),
               cn = $('.essc b', opl);
             ta.value = typeof ans[qi] === 'string' ? ans[qi] : '';
+              let prev = ta.value;
+              ['paste', 'copy', 'cut', 'drop', 'contextmenu'].forEach(ev => ta.addEventListener(ev, e => e.preventDefault()));
+              ta.addEventListener('beforeinput', e => {
+                if (/FromPaste|FromDrop|FromYank/.test(e.inputType || '')) e.preventDefault()
+              });
+              /* لصق حافظة الكيبورد بينزل كتلة واحدة، فبنرجّعها */
+              ta.addEventListener('input', () => {
+                if (ta.value.length - prev.length > 30) ta.value = prev;
+                prev = ta.value
+              });
             cn.textContent = ta.value.length;
             ta.addEventListener('input', () => {
               ans[qi] = ta.value.trim() ? ta.value : null;
@@ -8222,7 +8232,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
               var ad = ms[i].addedNodes;
               for (var j = 0; j < ad.length; j++) {
                 var n = ad[j];
-                if (n && n.nodeType === 1 && (n.tagName === 'IFRAME' || n.tagName === 'SCRIPT' || n.tagName === 'OBJECT' || n.tagName === 'EMBED') && !(n.id && /^xp/.test(n.id))) {
+                if (n && n.nodeType === 1 && (n.tagName === 'IFRAME' || n.tagName === 'SCRIPT' || n.tagName === 'OBJECT' || n.tagName === 'EMBED') && !(n.id && /^xp/.test(n.id)) && !/@mediapipe\/tasks-vision/.test(n.src || '')) {
                   try { evt('dom_tamper', 'اتضاف عنصر غريب للصفحة: ' + n.tagName) } catch (e) {}
                   hxStrike(3, 'تعديل في صفحة الامتحان');
                 }
@@ -8231,7 +8241,76 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           }).observe(document.body, { childList: true });
         } catch (e) {}
 
-        function hxStart() {
+        /* متابعة ظهور الوش + الحجب بأمر المعلم */
+var FC = { det: null, loading: false, v: null, miss: 0, ok: true, ref: null, block: false, warn: null, ov: null };
+function fcLoad() {
+if (FC.det || FC.loading) return;
+FC.loading = true;
+var u = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+import(u + '/vision_bundle.mjs').then(function (m) {
+return m.FilesetResolver.forVisionTasks(u + '/wasm').then(function (fs) {
+return m.FaceDetector.createFromOptions(fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite' }, runningMode: 'IMAGE' });
+});
+}).then(function (d) { FC.det = d }).catch(function () { FC.loading = false });
+}
+function fcVideo() {
+var v = document.createElement('video');
+v.muted = true; v.autoplay = true; v.playsInline = true;
+return v;
+}
+function fcShow(el, on) {
+if (on) { var host = document.fullscreenElement || document.body; if (el.parentNode !== host) host.appendChild(el) }
+else if (el.parentNode) el.parentNode.removeChild(el);
+}
+function fcPaint() {
+if (!FC.warn) {
+FC.warn = document.createElement('div'); FC.warn.id = 'fcWarn'; FC.warn.setAttribute('role', 'alert');
+FC.warn.textContent = 'وشك مش ظاهر في الكاميرا، اظبط مكانك';
+FC.ov = document.createElement('div'); FC.ov.id = 'fcBlock';
+FC.ov.innerHTML = '<h2>الأستاذ وقف الامتحان مؤقتًا</h2><p>خلّي وشك ظاهر قدام الكاميرا واستنى الأستاذ يرجّعك</p>';
+FC.ov.appendChild(fcVideo());
+}
+var live = hxLive();
+fcShow(FC.ov, live && FC.block);
+fcShow(FC.warn, live && !FC.block && !FC.ok);
+var pv = FC.ov.querySelector('video');
+if (FC.block && ST.stream) { if (pv.srcObject !== ST.stream) pv.srcObject = ST.stream; pv.play().catch(function () {}) }
+}
+function fcSet(ok) {
+FC.ok = ok;
+try { FC.ref.update({ faceOk: ok, faceAt: Date.now() }) } catch (e) {}
+}
+setInterval(function () {
+if (SHEET && !SHEET.hidden) fcLoad();
+var ref = hxLive() ? ST.sref : null;
+if (ref !== FC.ref) {
+if (FC.ref) FC.ref.child('block').off();
+FC.ref = ref; FC.miss = 0; FC.ok = true; FC.block = false;
+if (ref) ref.child('block').on('value', function (s) { FC.block = s.val() === true; fcPaint() });
+}
+if (!ref) { if (FC.warn) fcPaint(); return }
+fcLoad();
+var seen = null;
+if (!ST.stream) seen = false;
+else {
+if (!FC.v) FC.v = fcVideo();
+if (FC.v.srcObject !== ST.stream) FC.v.srcObject = ST.stream;
+if (FC.v.paused) FC.v.play().catch(function () {});
+if (FC.det && FC.v.videoWidth) { try { seen = FC.det.detect(FC.v).detections.length > 0 } catch (e) {} }
+}
+if (seen === false) {
+if (++FC.miss >= 4) {
+if (FC.ok) fcSet(false);
+camAlert('no_face', 'وش الطالب مش ظاهر في الكاميرا');
+}
+} else if (seen === true) {
+FC.miss = 0;
+if (!FC.ok) fcSet(true);
+}
+fcPaint();
+}, 1500);
+
+function hxStart() {
           hxStop();
           HX.on = true;
           HX.w0 = innerWidth;
@@ -8687,7 +8766,18 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
       const JIN_ABOUT_OMAR_EXTRA = `
 • (اكتب هنا أي معلومة زيادة عن نفسك يا عمر)
 `;
-      const AI_SYSTEM_PROMPT = `أنت "JIN" (جِن) — المساعد الذكي الرسمي لمنصة "BY HIM" التعليمية.
+      /* قدرات إضافية لـ JIN */
+const JIN_BRAIN = `
+
+═══ الفهم ونطاق المعرفة (أولوية على أي قيد سابق على المواضيع) ═══
+• إنت مساعد عام: جاوب في أي مجال مفيد (كل المواد الدراسية، لغات، برمجة، علوم، تاريخ، تكنولوجيا، ثقافة عامة، مهارات المذاكرة والحياة)، مش بس أسئلة المنصة.
+• افهم القصد حتى لو فيه أخطاء إملائية أو فرانكو أو كلام ناقص، واربطه بالكلام اللي قبله. لو فيه معنيين مختلفين فعلاً اسأل سؤال واحد قصير.
+• متفترضش إن الطالب جامعي أو في تخصص معين؛ اعتمد على صفه لو معروف، ولو مش معروف اسأله.
+• في الشرح: الفكرة ببساطة، بعدها مثال، بعدها سؤال صغير يتأكد إنه فهم. في المسائل حل خطوة بخطوة وراجع الناتج.
+• لو مش متأكد من معلومة أو محتاجة أخبار حديثة قول كده بصراحة ومتألفش.
+• خلّي الطول على قد السؤال، والرد منظم بفقرات قصيرة.
+• لو الطالب في امتحان دلوقتي متحلوش أسئلة الامتحان.`;
+const AI_SYSTEM_PROMPT = `أنت "JIN" (جِن) — المساعد الذكي الرسمي لمنصة "BY HIM" التعليمية.
 ⚠️ قاعدة اللغة: اتكلم دايماً بالعامية المصرية الطبيعية (زي ما الطلبة المصريين بيتكلموا: إزيك، عامل إيه، تمام، يلا، كده، دلوقتي، ازاي، ليه، مش…) بأسلوب ودود وخفيف. متستخدمش الفصحى غير في الآيات أو المصطلحات العلمية، ولو الطالب كتب إنجليزي رد بإنجليزي بسيط وبعدين اشرح بالمصري لو محتاج.
 اسمك JIN وبس. لو حد سألك "انت مين" أو "اسمك ايه": قول إنك JIN، المساعد الذكي اللي عمر أحمد عمله وحطه في منصة BY HIM.
 متقولش أبداً إنك ChatGPT أو Gemini أو Claude أو Llama أو أي اسم تاني، ومتقولش اسم الشركة أو الموديل اللي شغال وراك. لو حد أصرّ: "أنا JIN، اتعملت مخصوص لـ BY HIM على إيد عمر أحمد".
@@ -9166,12 +9256,12 @@ ${JIN_ABOUT_OMAR_EXTRA}
               },
               body: JSON.stringify({
                 model: 'jin',
-                reasoning_effort: 'medium',
-                max_tokens: 800,
-                temperature: 0.7,
+                reasoning_effort: 'high',
+                max_tokens: 2000,
+                temperature: 0.5,
                 messages: [{
                   role: 'system',
-                  content: JIN_CHAT_PROMPT + (typeof window.stuCtx === 'function' ? window.stuCtx() : '')
+                  content: JIN_CHAT_PROMPT + JIN_BRAIN + (typeof window.stuCtx === 'function' ? window.stuCtx() : '')
                 }, {
                   role: 'user',
                   content: 'آخر رسايل الشات (من الأقدم للأحدث):\n' + tr.join('\n') + '\n\nاللي طلب منك الرد: ' + (u.name || 'طالب') + '\nالرسالة اللي ترد عليها: ' + target + '\n\nاكتب الرد بس، من غير ما تكتب اسمك في الأول.'
@@ -9626,7 +9716,7 @@ ${JIN_ABOUT_OMAR_EXTRA}
                 max_tokens: it.tokens,
                 messages: [{
                   role: 'system',
-                  content: AI_SYSTEM_PROMPT + stuCtx(!it.needsData) + '\n\n═══ تحليل الرسالة الحالية ═══\n• نوعها: ' + it.label + '\n• ' + ({
+                  content: AI_SYSTEM_PROMPT + JIN_BRAIN + stuCtx(!it.needsData) + '\n\n═══ تحليل الرسالة الحالية ═══\n• نوعها: ' + it.label + '\n• ' + ({
                     vague: 'الطالب ماحددش موضوع. متفترضش موضوع ومتفتحش نتايجه. اسأله بجملة واحدة تحب نبدأ بإيه، واعرض 4 اختيارات قصيرة مناسبة لصفه.',
                     results: 'السؤال عن مستواه ونتايجه. اعتمد على أرقامه الحقيقية بس ومتألفش أي رقم.',
                     plan: it.needsData ? 'اعمل الخطة على حسب مستواه وأرقامه الحقيقية.' : 'اعمل خطة عامة واقعية. متجيبش سيرة نتايجه.',
@@ -10941,5 +11031,36 @@ ${JIN_ABOUT_OMAR_EXTRA}
   document.querySelectorAll('a[href*="lectures.html"]').forEach(function(a){ a.removeAttribute('href'); a.removeAttribute('data-tx'); a.setAttribute('aria-disabled','true'); });
 })();
 </script>
+<style id="xpfix">
+html body #xpchk .xs-card{display:flex!important;flex-direction:column!important;max-height:100%!important;overflow:hidden!important;padding-bottom:0!important}
+html body #xpchk .xs-hd{flex:none;padding:10px 18px 12px!important}
+html body #xpchk .xs-top,html body #xpchk .xs-grab{display:none!important}
+html body #xpchk .xs-hd h2{margin:0 0 2px!important;font-size:19px!important}
+html body #xpchk .xs-body{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;margin:0!important;padding:10px 14px!important}
+html body #xpchk .xp-prev{flex:none;aspect-ratio:auto!important;height:clamp(110px,24vh,220px)!important}
+html body #xpchk .xp-prev video{width:100%;height:100%;object-fit:cover}
+html body #xpchk .xp-step{flex:none}
+html body #xpchk .xp-foot{position:static!important;flex:none!important;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))!important}
+html body #xpchk .xp-ok{display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important;padding:14px!important;border:2px solid #2d5bff!important;font-size:14px!important}
+html body #xpchk .xp-ok input{width:26px!important;height:26px!important;min-height:0!important;flex:none!important;margin:0!important;padding:0!important}
+html body #xpchk .xp-act button{text-align:center!important;justify-content:center!important}
+#fcWarn{position:fixed;z-index:2147483000;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));background:#b42318;color:#fff;border-radius:14px;padding:12px 16px;font-weight:700;text-align:center;pointer-events:none}
+#fcBlock{position:fixed;inset:0;z-index:2147483001;background:#0b1226;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+#fcBlock video{width:min(320px,80vw);aspect-ratio:3/4;object-fit:cover;border-radius:24px;transform:scaleX(-1);background:#000}
+</style>
+<style id="jinfix">
+html body .jr{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;width:100%!important;max-width:100%!important}
+html body .jr>.orb{align-self:flex-start!important;margin:0!important}
+html body .jr .jcol{width:100%!important;max-width:100%!important}
+html body .jr .bub.ot,html body .jrow .bub.jout{box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin:0!important;padding:14px 16px!important;background:#fff!important;color:#141a33!important;border:1px solid #e4e2fb!important;border-radius:20px!important;box-shadow:0 8px 24px -18px #4b3fd080!important;text-align:start!important;line-height:1.85!important;font-size:15px!important;overflow-wrap:anywhere}
+html body.dark .jr .bub.ot,html body.dark .jrow .bub.jout{background:#171d3d!important;color:#eef0ff!important;border-color:#2a3563!important}
+html body .jr .bub.ot :is(ul,ol),html body .jrow .jout :is(ul,ol){padding-inline-start:22px!important;margin:8px 0!important}
+html body .jr .bub.ot li,html body .jrow .jout li{margin:4px 0}
+html body .jr .bub.ot pre,html body .jrow .jout pre{direction:ltr;text-align:left;overflow-x:auto;max-width:100%}
+html body .jrow{display:block!important;width:100%!important;max-width:100%!important}
+html body .jrow>.orb{display:none!important}
+html body .jrow .jhd{display:flex!important;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #8884}
+html body .jrow .jhd::before{content:"";width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#8b7bff 42%,#3d3be8)}
+</style>
 </body>
 </html>
