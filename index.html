@@ -3585,7 +3585,6 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             const move = (el, from) => !RM() && el.animate([{ opacity: 0, transform: 'translateX(' + from + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
             const swap = () => {
               kids.forEach(k => k.style.setProperty('display', 'none', 'important'));
-              host.classList.add('sm');
               host.appendChild(d);
               if (!RM()) host.animate([{ height: h0 + 'px' }, { height: host.offsetHeight + 'px' }], { duration: 420, easing: 'ease' });
               move(d, -40);
@@ -11149,6 +11148,16 @@ html body #su .sact{position:static!important;display:flex!important;gap:8px!imp
 html body #su .sact .btn{flex:1!important;margin:0!important}
 @keyframes suUp{from{opacity:0;transform:translateY(14px)}}
 @media (prefers-reduced-motion:reduce){html body :is(#su,#pgate) *{animation:none!important;transition:none!important}}
+</style>
+<style id="pghero">
+#s-login:has(#pgate) .lh{min-height:0 !important}
+#s-login:has(#pgate) .lx{display:none !important}
+#s-login:has(#pgate) .lg{font-size:46px !important;line-height:1 !important;margin:6px 0 0 !important}
+#s-login:has(#pgate) .lc{margin-top:-44px !important}
+#s-login:has(#pgate) .lwm{width:72px !important;height:71px !important}
+#s-login:has(#pgate) .lh .tg{display:none !important}
+#s-login:has(#pgate) .lh{padding:20px 24px 66px !important}
+#s-login:has(#pgate) .lcr{display:none}
 </style>
 </body>
 </html>
