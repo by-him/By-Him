@@ -3558,7 +3558,35 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           }, () => ferr('مشكلة في الاتصال'))
         }
 
+        function parentsGate(id) {
+          if (id === 'OMAR' || document.getElementById('pgate')) return;
+          const ref = database.ref(R + '/users/' + id + '/profile');
+          ref.once('value', v => {
+            const p = v.val() || {};
+            if (p.fatherPhone || p.motherPhone) return;
+            const d = document.createElement('div');
+            d.id = 'pgate';
+            d.dir = 'rtl';
+            d.style.cssText = 'position:fixed;inset:0;z-index:2147482000;background:#2d5bff;display:flex;align-items:safe center;justify-content:center;overflow:auto;padding:18px';
+            const inp = (k, t) => '<label style="display:block;margin-top:14px;font-weight:700">' + t + '<input data-k="' + k + '" type="tel" inputmode="numeric" dir="ltr" maxlength="11" placeholder="01XXXXXXXXX" style="box-sizing:border-box;width:100%;margin-top:6px;padding:14px;border:2px solid #dfe5f5;border-radius:14px;font:inherit;background:#fff;color:#141a33"></label>';
+            d.innerHTML = '<div style="width:100%;max-width:400px;background:#fff;color:#141a33;border-radius:26px;padding:22px"><h2 style="margin:0">أرقام ولي الأمر</h2><p style="margin:6px 0 0">خطوة أخيرة. اكتب أرقام عليها واتساب، ولو رقم منهم مش متاح سيبه فاضي.</p>' + inp('fatherPhone', 'رقم الأب') + inp('motherPhone', 'رقم الأم') + '<p role="alert" style="color:#b42318;min-height:1.5em;margin:10px 0"></p><button type="button" style="width:100%;padding:15px;border:0;border-radius:14px;background:#2d5bff;color:#fff;font:inherit;font-weight:700">حفظ ودخول</button></div>';
+            document.body.appendChild(d);
+            const btn = d.querySelector('button'), msg = d.querySelector('[role=alert]');
+            btn.onclick = () => {
+              const o = {};
+              d.querySelectorAll('input').forEach(i => { const n = normPhone(i.value); if (i.value.trim()) o[i.dataset.k] = n });
+              const nums = Object.values(o);
+              if (!nums.length) return msg.textContent = 'اكتب رقم واحد على الأقل';
+              if (!nums.every(n => PHONE_RE.test(n))) return msg.textContent = 'فيه رقم مش صحيح';
+              if (nums.includes(p.phone) || (nums.length === 2 && nums[0] === nums[1])) return msg.textContent = 'لازم الأرقام تكون مختلفة عن بعض وعن رقمك';
+              btn.disabled = true;
+              ref.update(o).then(() => d.remove()).catch(() => { btn.disabled = false; msg.textContent = 'الحفظ ما تمش، جرّب تاني' });
+            };
+          });
+        }
+
         function start(id, nm, go1, phone, save) {
+          parentsGate(id);
           uid = id;
           name = nm;
           sessSave(uid, name);
