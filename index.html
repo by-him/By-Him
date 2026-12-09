@@ -3535,8 +3535,12 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
               const pr = p.val() || {};
               if (pr.phone && pr.phone !== phone) return ferr('رقم الموبايل غير مطابق لهذا الكود', ph);
               const done = pr.yearId && EDU.some(x => x.id === pr.system && x.years.some(y => y.id === pr.yearId));
+              const check = pr.phone || f.uid === 'OMAR' ? Promise.resolve(false) : usedByOther(f.uid, [phone], ['phone']);
+              check.then(used => {
+              if (used) return ferr('الرقم ده متسجل في حساب تاني', ph);
               after(2400, () => {
                 setBtn('ok');
+                parentsGate(f.uid, phone);
                 const lc = $('.lc', L);
                 setTimeout(() => {
                   if (done) {
@@ -3554,16 +3558,23 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
                   }, 320)
                 }, RM() ? 0 : 1100)
               })
+              }).catch(() => ferr('مشكلة في الاتصال'))
             }, () => ferr('مشكلة في الاتصال'))
           }, () => ferr('مشكلة في الاتصال'))
         }
 
-        function parentsGate(id) {
+        function usedByOther(id, nums, fields) {
+          return database.ref(R + '/users').once('value').then(s => Object.entries(s.val() || {}).some(([k, u]) =>
+            k !== id && u && u.profile && fields.some(f => nums.includes(u.profile[f]))));
+        }
+
+        function parentsGate(id, phone) {
           if (id === 'OMAR' || document.getElementById('pgate')) return;
           const ref = database.ref(R + '/users/' + id + '/profile');
           ref.once('value', v => {
             const p = v.val() || {};
             if (p.fatherPhone || p.motherPhone) return;
+            const own = p.phone || phone;
             const d = document.createElement('div');
             d.id = 'pgate';
             d.dir = 'rtl';
@@ -3578,15 +3589,18 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
               const nums = Object.values(o);
               if (!nums.length) return msg.textContent = 'اكتب رقم واحد على الأقل';
               if (!nums.every(n => PHONE_RE.test(n))) return msg.textContent = 'فيه رقم مش صحيح';
-              if (nums.includes(p.phone) || (nums.length === 2 && nums[0] === nums[1])) return msg.textContent = 'لازم الأرقام تكون مختلفة عن بعض وعن رقمك';
+              if (nums.includes(own) || (nums.length === 2 && nums[0] === nums[1])) return msg.textContent = 'لازم الأرقام تكون مختلفة عن بعض وعن رقمك';
               btn.disabled = true;
-              ref.update(o).then(() => d.remove()).catch(() => { btn.disabled = false; msg.textContent = 'الحفظ ما تمش، جرّب تاني' });
+              usedByOther(id, nums, ['phone', 'fatherPhone', 'motherPhone']).then(used => {
+                if (used) { btn.disabled = false; msg.textContent = 'الرقم ده متسجل في حساب تاني'; return }
+                return ref.update(o).then(() => d.remove());
+              }).catch(() => { btn.disabled = false; msg.textContent = 'الحفظ ما تمش، جرّب تاني' });
             };
           });
         }
 
         function start(id, nm, go1, phone, save) {
-          parentsGate(id);
+          parentsGate(id, phone);
           uid = id;
           name = nm;
           sessSave(uid, name);
