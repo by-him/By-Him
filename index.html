@@ -7340,6 +7340,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
         }];
 
         var DEF = {
+          camMode: 'off',
           requireCam: false,
           allowNoCam: true
         };
@@ -7389,8 +7390,10 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
         /* ───────────── إعدادات المعلم ───────────── */
         database.ref(BASE + '/settings').on('value', function (s) {
           var v = s.val() || {};
+          var cmode = (v.camMode === 'required' || v.camMode === 'optional' || v.camMode === 'off') ? v.camMode : (v.requireCam === true ? 'required' : 'off');
           SET = {
-            requireCam: v.requireCam === true,
+            camMode: cmode,
+            requireCam: cmode === 'required',
             allowNoCam: v.allowNoCam !== false
           };
         });
@@ -7661,6 +7664,19 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
         var PT = Q('#xpPT'), PS = Q('#xpPS'), PB = Q('#xpPB');
 
         function gatePaint() {
+          var camOff = SET.camMode === 'off';
+          var _hide = function (el, h) { if (!el) return; el.hidden = h; if (h) el.style.setProperty('display', 'none', 'important'); else el.style.removeProperty('display') };
+          _hide(PREV, camOff); _hide(STEPCAM, camOff); _hide(CAMB, camOff);
+          try { _hide(Q('.xp-note'), camOff) } catch (e) {}
+          if (camOff) {
+            var okr = CONSENT && CONSENT.closest('.xp-ok');
+            if (okr) { okr.hidden = true; okr.style.setProperty('display', 'none', 'important') }
+            if (PB) PB.hidden = true;
+            STARTB.disabled = false;
+            STARTB.textContent = 'ابدأ الامتحان';
+            netPaint();
+            return;
+          }
           var has = !!ST.stream;
           var needCam = SET.requireCam === true;
           STEPCAM.className = 'xp-step ' + (has ? 'ok' : needCam ? (ST.denied ? 'no' : '') : '');
@@ -7720,7 +7736,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           var m = exMeta(l);
           SHEET.style.setProperty('--g1', m.th[0]);
           SHEET.style.setProperty('--g2', m.th[1]);
-          SUB.textContent = 'امتحان «' + (l.title || '') + '» · ' + m.min + ' دقيقة. ' + (SET.requireCam === true ? 'وافق على إذن الكاميرا اللي هيظهرلك دلوقتي عشان تقدر تبدأ.' : 'الكاميرا مش مطلوبة في الامتحان ده، تقدر تبدأ على طول.');
+          SUB.textContent = 'امتحان «' + (l.title || '') + '» · ' + m.min + ' دقيقة. ' + (SET.camMode === 'off' ? 'اتأكد إن النت شغال وابدأ.' : SET.requireCam === true ? 'وافق على إذن الكاميرا اللي هيظهرلك دلوقتي عشان تقدر تبدأ.' : 'الكاميرا مش مطلوبة في الامتحان ده، تقدر تبدأ على طول.');
           ERR.textContent = '';
           front(SHEET);
           SHEET.hidden = false;
@@ -7751,6 +7767,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
         }
 
         function camOn() {
+          if (SET.camMode === 'off') return Promise.reject(new Error('cam_disabled'));
           if (ST.stream) return Promise.resolve(ST.stream);
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject(new Error('unsupported'));
           return navigator.mediaDevices.getUserMedia({
@@ -7839,7 +7856,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
         /* ───────────── المؤشر أثناء الامتحان ───────────── */
         function paintInd() {
           if (!IND) return;
-          var live = !!ST.sref;
+          var live = !!ST.sref && SET.camMode !== 'off';
           IND.hidden = !live;
           if (!live) { INDP.hidden = true; return }
           var camOn2 = !!ST.stream;
