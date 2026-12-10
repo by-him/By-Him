@@ -2421,6 +2421,8 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             </div>
             <div class="segs" role="progressbar" aria-label="تقدّم الامتحان" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1" style="--p:10%"></div>
             <div class="qh"><span class="tg">الامتحان</span><small class="qn">1 / 10</small>
+              <span class="qhead" hidden></span>
+              <p class="qins" hidden></p>
               <h2 class="qt">Manolin represents in Santiago’s life:</h2>
             </div>
           </header>
@@ -4265,7 +4267,9 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             t: 'fill',
             nb: Math.max(1, Math.min(20, +q.nb || 1)),
             ks: arr2(q.ks).map(String),
-            pts: Math.max(1, +q.pts || 1)
+            pts: Math.max(1, +q.pts || 1),
+            h: String(q.h || ''),
+            ins: String(q.ins || '')
           }) : q.t === 'tf' ? ({
             q: String(q.q),
             os: [],
@@ -4273,18 +4277,24 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             t: 'tf',
             k: q.k === 'T' || q.k === 'F' ? q.k : '',
             mj: String(q.mj || ''),
-            pts: Math.max(1, +q.pts || 1)
+            pts: Math.max(1, +q.pts || 1),
+            h: String(q.h || ''),
+            ins: String(q.ins || '')
           }) : q.t === 'essay' ? ({
             q: String(q.q),
             os: [],
             a: -1,
             t: 'essay',
-            pts: Math.max(1, +q.pts || 1)
+            pts: Math.max(1, +q.pts || 1),
+            h: String(q.h || ''),
+            ins: String(q.ins || '')
           }) : ({
             q: String(q.q),
             os: (Array.isArray(q.os) ? q.os : Object.values(q.os || {})).map(String),
             a: Math.max(0, +q.a || 0),
-            pts: Math.max(1, +q.pts || 1)
+            pts: Math.max(1, +q.pts || 1),
+            h: String(q.h || ''),
+            ins: String(q.ins || '')
           }))
         };
         function ensureQs(l) {
@@ -4320,7 +4330,16 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             th: (Array.isArray(m.theme) && m.theme.length > 1) ? m.theme : (THEME[l.id] || ['#5b82ff', '#2d5bff']),
             icon: EX_ICONS[m.icon] ? m.icon : '',
             desc: m.desc || l.poetry || '',
-            shuffle: !!m.shuffle
+            shuffle: !!m.shuffle,
+            heads: (Array.isArray(m.heads) ? m.heads : Object.values(m.heads || {})).map(x => ({
+              id: String(x && x.id || ''),
+              n: String(x && x.n || '')
+            })).filter(x => x.id && x.n),
+            ins: (Array.isArray(m.ins) ? m.ins : Object.values(m.ins || {})).map(x => ({
+              id: String(x && x.id || ''),
+              n: String(x && x.n || '')
+            })).filter(x => x.id && x.n),
+            style: m.style === 'card' ? 'card' : 'classic'
           }
         };
 
@@ -4410,6 +4429,34 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           }
         };
 
+        function qGroups(l) {
+          const qs = l.questions || [];
+          if (qs.some(q => q.ins)) {
+            const order = [],
+              map = {};
+            qs.forEach(q => {
+              const k = q.ins ? 'i:' + q.ins : 'h:' + (q.h || '');
+              if (!(k in map)) {
+                map[k] = [];
+                order.push(k)
+              }
+              map[k].push(q)
+            });
+            return order.map(k => map[k])
+          }
+          const H = exMeta(l).heads;
+          if (H.length) {
+            const ix = {};
+            H.forEach((h, i) => ix[h.id] = i);
+            const g = H.map(() => []).concat([[]]);
+            qs.forEach(q => {
+              const k = q.h && ix[q.h] !== undefined ? ix[q.h] : H.length;
+              g[k].push(q)
+            });
+            return g
+          }
+          return [qs]
+        }
         function shuf(l) {
           const sh = a => {
             a = a.slice();
@@ -4420,7 +4467,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             return a
           };
           return Object.assign({}, l, {
-            questions: sh(l.questions).map(q => {
+            questions: [].concat.apply([], qGroups(l).map(sh)).map(q => {
               const ix = sh(q.os.map((o, i) => i));
               return Object.assign({}, q, {
                 os: ix.map(i => q.os[i]),
@@ -5084,6 +5131,17 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
         });
 
         function startEx(l) {
+          {
+            const __hn = {};
+            exMeta(l).heads.forEach(h => __hn[h.id] = h.n);
+            window.__hn = __hn;
+            const __in = {};
+            exMeta(l).ins.forEach(x => __in[x.id] = x.n);
+            window.__in = __in;
+            l = Object.assign({}, l, {
+              questions: [].concat.apply([], qGroups(l))
+            })
+          }
           if (exMeta(l).shuffle) l = shuf(l);
           window.__t0 = Date.now();
           window.__gr = false;
@@ -5163,8 +5221,8 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           });
           opl.classList.add('es2');
           opl.innerHTML = '<div class="mpw"><span class="essh">أكمل · املا كل فراغ والتالي هيظهر بعده</span><div class="fpl">' +
-            vals.map((v, j) => '<label class="fpi' + (j < rv ? '' : ' lk') + '"><i>' + (j + 1) + '</i><input type="text" dir="auto" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="الفراغ ' + (j + 1) + '" value="' + esc(v) + '"></label>').join('') +
-            '</div><button type="button" class="fps" hidden>تخطّي الفراغ ده</button><small class="essc"><b>0</b> / ' + n + ' فراغ</small></div>';
+            vals.map((v, j) => '<label class="fpi' + (j < rv ? '' : ' lk') + '"><span class="fpn"><i>' + (j + 1) + '</i><u>الفراغ ' + (j + 1) + '</u></span><input type="text" dir="auto" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب الكلمة الناقصة…" value="' + esc(v) + '"></label>').join('') +
+            '</div><div class="mpf"><button type="button" class="fps" hidden>تخطّي الفراغ ده</button><small class="essc"><b>0</b> من <b>' + n + '</b></small></div></div>';
           const L = [...opl.querySelectorAll('.fpi')],
             sk = $('.fps', opl),
             cn = $('.essc b', opl);
@@ -5187,9 +5245,11 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           };
           L.forEach((el, j) => {
             const inp = $('input', el);
+            el.classList.toggle('ok', !!String(vals[j] || '').trim());
             mpGuard(inp);
             inp.addEventListener('input', () => {
               vals[j] = inp.value;
+              el.classList.toggle('ok', !!vals[j].trim());
               if (vals[j].trim() && j === rv - 1) reveal();
               sync()
             });
@@ -5243,6 +5303,35 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           sync()
         }
 
+        function insBar(S, ins) {
+          const sv = $('.sv', S);
+          if (sv && ins.parentElement !== sv) sv.insertBefore(ins, sv.firstChild);
+          ins.classList.add('ibar');
+          ins.setAttribute('role', 'button');
+          ins.setAttribute('tabindex', '0');
+          ins.setAttribute('aria-label', 'رأس السؤال');
+          if (!ins.__wired) {
+            ins.__wired = true;
+            const tg = () => {
+              clearTimeout(window.__inT);
+              const o = ins.classList.toggle('open');
+              ins.setAttribute('aria-expanded', o ? 'true' : 'false')
+            };
+            ins.addEventListener('click', tg);
+            ins.addEventListener('keydown', e => {
+              if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tg() }
+            })
+          }
+          clearTimeout(window.__inT);
+          if (!String(ins.textContent || '').trim()) { ins.classList.remove('open'); return }
+          ins.classList.add('open');
+          ins.setAttribute('aria-expanded', 'true');
+          window.__inT = setTimeout(() => {
+            ins.classList.remove('open');
+            ins.setAttribute('aria-expanded', 'false')
+          }, 3000)
+        }
+
         function showQ() {
           const S = $('#s-solve'),
             q = cur.questions[qi],
@@ -5254,8 +5343,32 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           else qt.textContent = q.q;
           qt.classList.toggle('fp', q.t === 'fill');
           qt.dir = dr;
+          {
+            const hd = $('.qhead', S),
+              nm = q.h && window.__hn ? window.__hn[q.h] : '';
+            if (hd) {
+              hd.textContent = nm || '';
+              hd.hidden = !nm
+            }
+            const ins = $('.qins', S),
+              itx = q.ins ? ((window.__in && window.__in[q.ins]) || (String(q.ins).indexOf(' ') > 0 ? q.ins : '')) : '';
+            if (ins) {
+              ins.textContent = itx;
+              ins.hidden = !itx
+            }
+          }
+          {
+            const qz = $('.qz', S),
+              th = (typeof META !== 'undefined' && META[cur.id] && META[cur.id].theme) || [];
+            if (Array.isArray(th) && th[0]) S.style.setProperty('--g1', th[0]);
+            if (Array.isArray(th) && th[1]) S.style.setProperty('--g2', th[1]);
+            qz.classList.toggle('long', String(q.q || '').length > 150);
+            qz.scrollTop = 0;
+            requestAnimationFrame(() => qz.classList.toggle('more', qz.scrollHeight > qz.clientHeight + 6))
+          }
           $('.opl', S).dir = dr;
           { const __m = (typeof META !== 'undefined' && META[cur.id]) || {}, __ly = __m.layout || cur.layout; $('.opl', S).dataset.lay = __ly === 'grid' ? 'grid' : __ly === 'list' ? 'list' : ''; }
+          { const __m2 = (typeof META !== 'undefined' && META[cur.id]) || {}; S.dataset.style = __m2.style === 'card' ? 'card' : 'classic'; }
           const sg = $('.segs', S);
           [...sg.children].forEach((c, i) => c.classList.toggle('f', i <= qi));
           sg.style.setProperty('--p', ((qi + 1) / n * 100) + '%');
@@ -5295,6 +5408,30 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           } else {
             $('.opl', S).classList.remove('es2');
             $('.opl', S).innerHTML = q.os.map((o, i) => `<button class="op${ans[qi]===i?' s':''}"><span class="lt">${'ABCDEF'[i]}</span><span class="opt">${esc(o)}</span></button>`).join('')
+          }
+          {
+            const opl = $('.opl', S),
+              qh = $('.qh', S),
+              qz = $('.qz', S),
+              ins2 = $('.qins', S);
+            if (qt.parentElement !== qh) qh.appendChild(qt);
+            if (ins2 && ins2.hidden) ins2.classList.remove('ibar', 'open');
+            if (S.dataset.style === 'card') {
+              if (ins2 && !ins2.hidden) insBar(S, ins2);
+              qz.classList.toggle('long', String(q.q || '').length > 150);
+              if (q.t !== 'fill' && q.t !== 'tf' && q.t !== 'essay') {
+                const ops = $$('.op', opl);
+                if (ops.length && !opl.querySelector('.opw')) {
+                  const w = document.createElement('div');
+                  w.className = 'opw';
+                  ops[0].before(w);
+                  ops.forEach(o => w.appendChild(o))
+                }
+              }
+            } else if (ins2 && ins2.parentElement !== qh) {
+              ins2.classList.remove('ibar', 'open');
+              qh.insertBefore(ins2, qt)
+            }
           }
           $('[data-next]', S).innerHTML = (window.__rvBack ? 'حفظ ورجوع للمراجعة' : qi === n - 1 ? 'مراجعة وتسليم' : 'التالي') + ' <svg class="ic"><use href="#i-arr"/></svg>';
           svSync()
@@ -11519,6 +11656,112 @@ html body.dark #s-login #pgate .px-h{color:#9aa5cf}
 html body.dark #s-login #pgate .px-h.ok{color:#5ff5cd}
 html body.dark #s-login #pgate .px-m{background:#3d2230;color:#ff9c8f}
 html body.dark #s-login #pgate .px-go:disabled{background:#3a4478!important}
+</style>
+<style id="mp-fix">
+/* ── fill + tf fix pass ───────────────────────────────────────────── */
+/* 1) .s is a full-screen helper class; on a chosen T/F button it stretched it over the screen */
+#s-solve .tfb.s{position:relative;inset:auto;display:flex;overflow:visible;contain:none}
+/* 2) long stems: more room, smaller text when long, fade when it still scrolls */
+#s-solve .qz{max-height:62%}
+#s-solve .qz.long .qt{font-size:clamp(15px,4.1vw,20px);line-height:1.6}
+#s-solve .qz.more::after{content:"";position:sticky;bottom:0;display:block;height:30px;margin-top:-30px;background:linear-gradient(to top,rgba(23,45,124,.92),rgba(23,45,124,0));pointer-events:none}
+/* 3) fill: a real field, the blank number attached to it, block centred */
+#s-solve .mpw{width:100%;margin:auto 0}
+#s-solve .fpi{display:flex;flex-direction:column;align-items:stretch;gap:10px;background:#fff;border:1.5px solid #e3e9f6;border-radius:22px;padding:13px 13px 14px;box-shadow:0 16px 34px -26px #1a2a80aa;transition:border-color .2s,box-shadow .2s}
+#s-solve .fpi.lk{display:none}
+#s-solve .fpi:focus-within{border-color:var(--g1,#19c39a);box-shadow:0 0 0 4px #19c39a26,0 16px 34px -26px #1a2a80aa}
+#s-solve .fpn{display:flex;align-items:center;gap:8px}
+#s-solve .fpn i{width:30px;height:30px;flex:none;border-radius:10px;background:#eef7f3;color:var(--g2,#0b7d63);font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center;transition:background .2s,color .2s}
+#s-solve .fpn u{font-style:normal;font-size:12.5px;font-weight:700;color:#6b778c;text-decoration:none}
+#s-solve .fpi input{width:100%;border:1.5px dashed #c9d5ea;border-radius:14px;background:#f7fafd;padding:13px 14px;font-family:inherit;font-size:17px;font-weight:700;line-height:1.5;color:#0e1a2b;outline:0;-webkit-appearance:none;appearance:none;transition:border-color .2s,background .2s,box-shadow .2s}
+#s-solve .fpi input::placeholder{color:#9aa6bd;font-weight:600;font-size:15px}
+#s-solve .fpi input:focus{border-style:solid;border-color:var(--g1,#19c39a);background:#fff;box-shadow:0 0 0 3px #19c39a1f}
+#s-solve .fpi.ok{border-color:#cdeee1;background:#fbfefd}
+#s-solve .fpi.ok .fpn i{background:var(--g1,#19c39a);color:#fff}
+#s-solve .mpf{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}
+#s-solve .mpf .fps{align-self:center}
+#s-solve .mpf .essc{align-self:center;font-size:12.5px;font-weight:800;color:#6b778c;display:inline-flex;align-items:baseline;gap:5px;direction:rtl}
+#s-solve .mpf .essc b{color:var(--g2,#0b7d63);font-weight:800;font-size:13px}
+body.dark #s-solve .fpi{background:#171d3d;border-color:#2a3563}
+body.dark #s-solve .fpi.ok{background:#14203a;border-color:#1f5c4c}
+body.dark #s-solve .fpi input{background:#111735;border-color:#33406e;color:#eef0ff}
+body.dark #s-solve .fpn u{color:#aab4dc}
+body.dark #s-solve .fpn i{background:#123c33;color:#5ff0c3}
+body.dark #s-solve .mpf .essc{color:#aab4dc}
+</style>
+<style id="mp-fix2">
+/* ── polish pass 2: composition + controls ───────────────────────── */
+/* fill: card anchored under the header, actions pinned to the bottom of the area */
+/* hint line reads as a label, not floating text */
+#s-solve .mpw>.essh{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:#7b86a0;letter-spacing:.01em}
+#s-solve .mpw>.essh::before{content:"";width:7px;height:7px;border-radius:99px;background:var(--g1,#19c39a);box-shadow:0 0 0 3px #19c39a26}
+/* the field itself: taller, easier to hit */
+#s-solve .fpi{border-radius:24px;padding:14px 14px 15px}
+#s-solve .fpn i{width:32px;height:32px;border-radius:11px;font-size:13.5px}
+#s-solve .fpi input{min-height:56px;font-size:18px;padding:14px 16px}
+/* tf: bigger targets, check badge on the chosen one */
+#s-solve .tfc{gap:14px}
+#s-solve .tfb{min-height:78px;border-radius:24px;gap:3px;position:relative}
+#s-solve .tfb b{font-size:32px}
+#s-solve .tfb.s::after{content:"\f00c";font-family:"Font Awesome 6 Free";font-weight:900;position:absolute;top:9px;inset-inline-end:10px;width:20px;height:20px;border-radius:99px;display:grid;place-items:center;font-size:10px;background:var(--g1,#12b886);color:#fff}
+/* justification + essay: label and character counter on one line, box under it */
+#s-solve .tfj{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 10px}
+#s-solve .tfj .essh{grid-area:1/1}
+#s-solve .tfj .essc{grid-area:1/2;align-self:center;font-size:12px;font-weight:700}
+#s-solve .tfj .esst{grid-column:1/-1;min-height:150px}
+#s-solve .essw{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 10px}
+#s-solve .essw .essh{grid-area:1/1}
+#s-solve .essw .essc{grid-area:1/2;align-self:center;font-size:12px;font-weight:700}
+#s-solve .essw .esst{grid-column:1/-1}
+body.dark #s-solve .mpw>.essh{color:#aab4dc}
+</style>
+<style id="mp-fix3">
+/* ── skill capsule + instruction line ─────────────────────────────── */
+#s-solve .qhead{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:7px;margin:14px 0 -6px;padding:5px 13px;border-radius:99px;background:#ffffff26;border:1px solid #ffffff33;color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.02em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#s-solve .qhead::before{content:"";width:6px;height:6px;flex:none;border-radius:99px;background:#ffd98f;box-shadow:0 0 0 3px #ffd98f2e}
+#s-solve .qz.long .qt{font-size:clamp(14.5px,3.85vw,19px);line-height:1.55}
+#s-solve .qhead[hidden],#s-solve .qins[hidden]{display:none}
+#s-solve .qins{grid-column:1/-1;margin:12px 0 0;padding:0 0 0 11px;border-left:3px solid var(--g1,#19c39a);color:#ffffffd9;font-size:13px;font-weight:700;line-height:1.65;direction:ltr;unicode-bidi:isolate;text-align:left;overflow-wrap:anywhere}
+</style>
+<style id="mp-card">
+/* ── card layout · exam style = card ─────────────────────────────── */
+/* header: capsule, then the instruction, then the whole stem - all inside the blue */
+#s-solve[data-style="card"] .qz{flex:0 1 auto;min-height:0;max-height:none;overflow-y:auto;scrollbar-width:none;padding-bottom:24px;border-radius:0 0 30px 30px}
+#s-solve[data-style="card"] .qz::-webkit-scrollbar{display:none}
+#s-solve[data-style="card"] .qz.more::after{display:none}
+#s-solve[data-style="card"] .qhead{margin:12px 0 0}
+#s-solve[data-style="card"] .qz{padding-top:calc(36px + max(18px, env(safe-area-inset-top, 0px)))}
+#s-solve[data-style="card"] .qins{position:absolute;top:0;left:50%;z-index:9;margin:0 0 0 -80px;width:160px;height:32px;max-height:32px;padding:0 30px 0 13px;line-height:32px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#172d7c66;border:0;border-bottom:1px solid #ffffff3d;border-radius:0 0 16px 16px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-size:11px;font-weight:800;direction:ltr;unicode-bidi:isolate;text-align:left;cursor:pointer;transition:width .26s cubic-bezier(.2,.8,.2,1),left .26s cubic-bezier(.2,.8,.2,1),margin .26s cubic-bezier(.2,.8,.2,1),max-height .26s ease,background .26s}
+#s-solve[data-style="card"] .qins::after{content:"";position:absolute;right:11px;top:50%;width:14px;height:14px;margin-top:-7px;background:currentColor;opacity:.9;transition:transform .26s;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat}
+#s-solve[data-style="card"] .qins.open{left:0;margin-left:0;width:100%;height:auto;max-height:36vh;padding:8px 42px 9px 16px;line-height:1.5;white-space:normal;overflow-x:hidden;overflow-y:auto;background:#172d7c99;border-radius:0 0 18px 18px;box-shadow:0 18px 30px -18px #0b1533aa}
+#s-solve[data-style="card"] .qins.open::after{right:14px;transform:rotate(180deg)}
+@media (prefers-reduced-motion: reduce){#s-solve[data-style="card"] .qins,#s-solve[data-style="card"] .qins::after{transition:none}}
+#s-solve[data-style="card"] .qt{margin-top:6px;font-size:clamp(17px,4.6vw,22px);line-height:1.62;font-weight:700}
+#s-solve[data-style="card"] .qz.long .qt{font-size:clamp(15.5px,4vw,19px);line-height:1.55}
+#s-solve[data-style="card"] .bln{background:#ffffff2e;border-color:#ffffff5c;color:#fff}
+/* card: the answer area only, hugging its content */
+#s-solve[data-style="card"] .opl{flex:0 0 auto;min-height:0;max-height:100%;width:auto;background:#fff;margin:12px 12px auto;border-radius:24px;padding:16px 14px 18px;box-shadow:0 18px 40px -28px #101d57cc;gap:12px}
+#s-solve[data-style="card"] .opl::before{content:"";display:block;flex:none;height:1px;margin:0 2px;background:#e8eefb}
+#s-solve[data-style="card"] .opl .mpw,#s-solve[data-style="card"] .opl .essw{margin-top:0}
+#s-solve[data-style="card"] .opl .opw{display:grid;gap:10px;grid-template-columns:1fr;margin-top:0}
+#s-solve[data-style="card"] .opl[data-lay="grid"] .opw{grid-template-columns:1fr 1fr}
+#s-solve[data-style="card"] .opl .op{background:#f7f9ff;border:2px solid #e4eaf6;box-shadow:none;border-radius:18px;min-height:60px}
+#s-solve[data-style="card"] .opl .op.s{background:#eafaf4;border-color:var(--g1,#19c39a)}
+#s-solve[data-style="card"] .opl .fpi{background:#f7f9ff;border-color:#e4eaf6;box-shadow:none}
+#s-solve[data-style="card"] .opl .fpi:focus-within{border-color:var(--g1,#19c39a);box-shadow:0 0 0 4px #19c39a26}
+#s-solve[data-style="card"] .opl .tfb{background:#f7f9ff;border-color:#e4eaf6;box-shadow:none}
+#s-solve[data-style="card"] .opl .tfb.s{background:#eafaf4;border-color:var(--g1,#19c39a)}
+#s-solve[data-style="card"] .opl .esst{background:#f7f9ff;border-color:#e4eaf6;box-shadow:none}
+#s-solve[data-style="card"] .opl .esst:focus{border-color:var(--g1,#19c39a);box-shadow:0 0 0 4px #19c39a26}
+/* the justification box stays hidden until T/F is chosen (base .tfj{display:grid} beat .tfj.lk) */
+#s-solve .tfj.lk{display:none}
+#s-solve[data-style="card"] .tfj .esst{min-height:112px;height:112px}
+#s-solve[data-style="card"] .opl .fps{background:#19c39a1f;color:#0b7d63}
+body.dark #s-solve[data-style="card"] .opl{background:#151a33;box-shadow:none}
+body.dark #s-solve[data-style="card"] .opl::before{background:#2a3563}
+body.dark #s-solve[data-style="card"] .opl .op,body.dark #s-solve[data-style="card"] .opl .fpi,body.dark #s-solve[data-style="card"] .opl .tfb,body.dark #s-solve[data-style="card"] .opl .esst{background:#1b2140;border-color:#2a3563;color:#eef0ff}
+body.dark #s-solve[data-style="card"] .qins{background:#ffffff12;border-bottom-color:#ffffff22;color:#dff9f1}
+body.dark #s-solve[data-style="card"] .qins.open{background:#ffffff1c}
 </style>
 </body>
 </html>
