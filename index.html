@@ -4658,7 +4658,8 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
         const xi = (k, c) => `<svg class="${c||'xi'}" viewBox="0 0 24 24" aria-hidden="true">${XI[k]||''}</svg>`;
         const exTone = a => a >= 70 ? 'good' : a >= 50 ? 'mid' : 'bad';
         const exMetaRow = (l, m) => `<p class="ec-m"><span>${xi('q')}${qn(l)} سؤال</span><span>${xi('t')}${m.min} د</span></p>`;
-        const exCard = (o) => `<article class="ec ${o.cls||''}" data-lvl="${o.id}" data-k="${o.k}" data-tone="${o.tone||''}" role="button" tabindex="0" aria-label="${esc(o.title)}، ${esc(o.aria)}" style="${o.style||''}"><span class="ec-st">${o.chip}</span><div class="ec-vis">${o.vis}</div><h3 class="ec-t" dir="auto">${esc(o.title)}</h3>${o.meta}<div class="ec-f">${o.foot}${xi('arr','xi xa')}</div></article>`;
+        const exX = o => { const m = (typeof META !== 'undefined' && META[o.id]) || {}, les = (Array.isArray(m.lessons) ? m.lessons : String(m.lessons || '').split(/[\n،,]+/)).map(x => String(x).trim()).filter(Boolean).slice(0, 4), d = String(m.desc || '').trim(); return '<div class="ec-x">' + (d ? '<p class="ec-d" dir="auto">' + esc(d) + '</p>' : '') + (les.length ? '<div class="ec-les"><small>الدروس</small>' + les.map(x => '<span dir="auto">' + esc(x) + '</span>').join('') + '</div>' : '') + '</div>' };
+        const exCard = (o) => `<article class="ec ${o.cls||''}" data-lvl="${o.id}" data-k="${o.k}" data-tone="${o.tone||''}" role="button" tabindex="0" aria-label="${esc(o.title)}، ${esc(o.aria)}" style="${o.style||''}"><span class="ec-st">${o.chip}</span><div class="ec-vis">${o.vis}</div><h3 class="ec-t" dir="auto">${esc(o.title)}</h3>${o.meta}${exX(o)}<div class="ec-f">${o.foot}${xi('arr','xi xa')}</div></article>`;
 
         function doneCard(l, a) {
           const rev = a === undefined,
@@ -11893,23 +11894,53 @@ html body #xpchk .xp-ok.xp-top:has(input:checked){background:#e7f8f1!important;b
 </style>
 <script>
 (function(){
-  const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  document.addEventListener('click',e=>{
+  const jinTxt=()=>{const r=document.getElementById('rzJin');if(!r)return'';const t=[...r.querySelectorAll('h2,h3,h4,p,.rz-q span')].map(x=>x.textContent.trim()).filter(x=>x.length>18&&!/JIN|بيفكر|جاهز يحلل/.test(x));return t.slice(0,3).join(' — ').slice(0,330)};
+  const praise=sc=>sc>=95?'أداء استثنائي يعكس فهمًا عميقًا والتزامًا حقيقيًا، ويستحق كل التقدير والفخر.':sc>=85?'أداء متميز يدل على اجتهاد واضح ومذاكرة منظمة، ونتمنى له مزيدًا من التفوق.':sc>=70?'مستوى جيد ومجهود مشكور، ومع شوية تركيز إضافي الطريق مفتوح للتميز.':sc>=50?'خطوة حقيقية في طريق التقدم، والمراجعة المنتظمة هتفرق كتير في الجاية.':'البداية دايمًا أصعب خطوة، والإصرار على المحاولة هو أول طريق النجاح.';
+  function wrap(c,t,x,y,mw,lh,max){const w=t.split(/\s+/);let l='',n=0;for(const k of w){const tt=l?l+' '+k:k;if(c.measureText(tt).width>mw&&l){c.fillText(l,x,y);y+=lh;l=k;if(++n>=max-1){l=w.slice(w.indexOf(k)).join(' ');while(c.measureText(l+'…').width>mw)l=l.slice(0,-1);c.fillText(l+(l.length<t.length?'…':''),x,y);return y+lh}}else l=tt}if(l)c.fillText(l,x,y);return y+lh}
+  function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+  async function draw(cd){
+    try{await document.fonts.ready}catch(e){}
+    const F=getComputedStyle(document.body).fontFamily,W=2000,H=1414,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+    const f=(w,sz)=>c.font=w+' '+sz+'px '+F;c.direction='rtl';
+    let g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#8a5cff');g.addColorStop(1,'#2d5bff');c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.fillStyle='#ffffff22';c.beginPath();c.arc(W-80,60,260,0,7);c.fill();c.beginPath();c.arc(120,H-40,200,0,7);c.fill();
+    c.fillStyle='#fff';rr(c,60,60,W-120,H-120,48);c.fill();
+    c.strokeStyle='#ffd98f';c.lineWidth=6;rr(c,90,90,W-180,H-180,36);c.stroke();
+    c.save();c.translate(W/2,H/2);c.rotate(-.3);f('900',300);c.textAlign='center';c.direction='ltr';c.fillStyle='#2d5bff0d';c.fillText('BY HIM',0,100);c.restore();
+    c.direction='ltr';c.textAlign='right';f('900',64);g=c.createLinearGradient(W-500,0,W-150,0);g.addColorStop(0,'#8a5cff');g.addColorStop(1,'#2d5bff');c.fillStyle=g;c.fillText('BY HIM',W-160,210);
+    c.direction='rtl';f('600',26);c.fillStyle='#6b778c';c.fillText('منصة BY HIM التعليمية',W-160,252);
+    const id='BH-'+new Date(cd.tm||Date.now()).getTime().toString(36).toUpperCase().slice(-6)+'-'+cd.sc;
+    c.textAlign='left';c.direction='ltr';f('700',26);c.fillStyle='#16213e';c.fillText(id,160,250);c.direction='rtl';f('600',22);c.fillStyle='#6b778c';c.fillText('رقم الشهادة',160+170,210);
+    c.textAlign='center';f('900',78);c.fillStyle='#2d5bff';c.fillText('شهادة تقدير',W/2,300);
+    f('600',32);c.fillStyle='#6b778c';c.fillText('تشهد منصة BY HIM بأن الطالب/ة',W/2,370);
+    f('900',72);c.fillStyle='#16213e';c.fillText(cd.n,W/2,460);c.fillStyle='#ffd98f';const nw=Math.min(900,c.measureText(cd.n).width+120);c.fillRect(W/2-nw/2,488,nw,6);
+    f('600',32);c.fillStyle='#6b778c';c.fillText('قد أتمّ امتحان «'+cd.t+'» وحصل على',W/2,560);
+    // big score ring
+    const cx=W/2,cy=760,R=150;c.lineWidth=30;c.strokeStyle='#e8edff';c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();
+    g=c.createLinearGradient(cx-R,cy,cx+R,cy);g.addColorStop(0,'#8a5cff');g.addColorStop(1,'#2d5bff');c.strokeStyle=g;c.lineCap='round';c.beginPath();c.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(.01,cd.sc/100));c.stroke();
+    c.direction='ltr';f('900',120);c.fillStyle='#2d5bff';c.fillText(cd.sc+'%',cx,cy+40);c.direction='rtl';
+    // side stats
+    const st=[['التقدير',cd.g],[ 'التاريخ',new Date(cd.tm||Date.now()).toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'})]];if(cd.tot)st.unshift(['إجابات صحيحة',cd.ok+' من '+cd.tot]);
+    const pos=[[W/2+420,690],[W/2-420,760],[W/2+420,840]];if(st.length===2)pos.splice(0,3,[W/2+420,760],[W/2-420,760]);
+    st.forEach((x,k)=>{const[px,py]=pos[k]||[W/2-420,840];c.fillStyle='#f3f6ff';rr(c,px-170,py-62,340,112,26);c.fill();f('800',38);c.fillStyle='#2d5bff';c.fillText(x[1],px,py);f('600',22);c.fillStyle='#6b778c';c.fillText(x[0],px,py+36)});
+    // praise
+    f('700',30);c.fillStyle='#16213e';c.fillText(praise(cd.sc),W/2,990);
+    // JIN box
+    const jt=jinTxt();if(jt){c.fillStyle='#f5f2ff';rr(c,260,1025,W-520,170,30);c.fill();c.textAlign='right';f('800',28);c.fillStyle='#8a5cff';c.fillText('تحليل JIN',W-300,1072);f('600',24);c.fillStyle='#38425e';wrap(c,jt,W-300,1112,W-600,36,3);c.textAlign='center'}
+    // footer
+    [[420,'توقيع المعلم'],[W-420,'إدارة المنصة']].forEach(([x,t])=>{c.fillStyle='#16213e';c.fillRect(x-150,1268,300,3);f('600',22);c.fillStyle='#6b778c';c.fillText(t,x,1302)});
+    c.save();c.translate(W/2,1262);c.rotate(-.2);g=c.createRadialGradient(0,0,10,0,0,90);g.addColorStop(0,'#ffd98f');g.addColorStop(.7,'#ffd98f');g.addColorStop(.72,'#f0a800');g.addColorStop(1,'#e8920c');c.fillStyle=g;c.beginPath();c.arc(0,0,90,0,7);c.fill();c.strokeStyle='#fff3d6';c.lineWidth=8;c.stroke();c.direction='ltr';f('900',34);c.fillStyle='#4a3000';c.fillText('BY',0,-6);c.fillText('HIM',0,32);c.restore();
+    return cv.toDataURL('image/png');
+  }
+  document.addEventListener('click',async e=>{
     if(!e.target.closest('#s-results .certb'))return;
-    const c=window.__cert;if(!c)return;
-    let n=c.n;
-    if(!n){n=(prompt('اكتب اسمك زي ما عايزه يظهر في الشهادة')||'').trim();if(!n)return;c.n=n}
-    const d=new Date(c.tm||Date.now()),ds=d.toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
-    const id='BH-'+(d.getTime()).toString(36).toUpperCase().slice(-6)+'-'+c.sc;
-    let p=document.getElementById('certP');if(!p){p=document.createElement('div');p.id='certP';document.body.appendChild(p)}
-    p.innerHTML='<div class="cf"><div class="cwm">BY HIM</div><div class="cin">'+
-      '<div class="ctop"><div class="clogo"><b>BY HIM</b><small>منصة BY HIM التعليمية</small></div><div class="cid">رقم الشهادة<br><b dir="ltr">'+id+'</b></div></div>'+
-      '<h1>شهادة نتيجة امتحان</h1><p class="cl">تشهد منصة BY HIM بأن الطالب/ة</p>'+
-      '<h2>'+E(n)+'</h2><p class="cl">أتمّ امتحان</p><h3 dir="auto">'+E(c.t)+'</h3>'+
-      '<div class="crow"><div><b dir="ltr">'+c.sc+'%</b><small>النتيجة</small></div><div><b>'+E(c.g)+'</b><small>التقدير</small></div>'+(c.tot?'<div><b dir="ltr">'+c.ok+' / '+c.tot+'</b><small>إجابات صحيحة</small></div>':'')+'<div><b>'+ds+'</b><small>التاريخ</small></div></div>'+
-      '<div class="cfoot"><div class="csig"><i></i><small>إدارة المنصة</small></div><div class="cseal"><span>BY<br>HIM</span></div><div class="csig"><i></i><small>توقيع المعلم</small></div></div>'+
-      '</div></div>';
-    setTimeout(()=>window.print(),60);
+    const cd=window.__cert;if(!cd)return;
+    if(!cd.n){const n=(prompt('اكتب اسمك زي ما عايزه يظهر في الشهادة')||'').trim();if(!n)return;cd.n=n}
+    const url=await draw(cd);
+    let ov=document.getElementById('certOv');if(!ov){ov=document.createElement('div');ov.id='certOv';document.body.appendChild(ov)}
+    ov.innerHTML='<div class="co-c"><img alt="شهادة BY HIM" src="'+url+'"><div class="co-a"><button type="button" data-cp>اطبع</button><a download="BY-HIM-certificate.png" href="'+url+'">حمّل الصورة</a><button type="button" data-cx>إغلاق</button></div></div>';
+    ov.hidden=false;
+    ov.onclick=ev=>{if(ev.target.closest('[data-cx]')||ev.target===ov)ov.hidden=true;if(ev.target.closest('[data-cp]')){let p=document.getElementById('certP');if(!p){p=document.createElement('div');p.id='certP';document.body.appendChild(p)}p.innerHTML='<img src="'+url+'">';setTimeout(()=>window.print(),80)}};
   });
 })();
 </script>
@@ -11966,14 +11997,28 @@ html body #xpchk .xp-ok.xp-top:has(input:checked){background:#e7f8f1!important;b
 #s-exams .ec-m{padding:0 10px;gap:5px}
 #s-exams .ec-m span{padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--tc) 9%,transparent);color:color-mix(in srgb,var(--tc) 60%,var(--x-mu))}
 #s-exams .ec-f{margin:4px 10px 0!important;align-self:stretch;padding:9px 6px;border:0;border-radius:14px;background:color-mix(in srgb,var(--tc) 13%,transparent)}
-/* lone card: wide row */
-#s-exams .ec:only-of-type{display:grid!important;grid-template-columns:104px minmax(0,1fr);grid-template-areas:"vis st" "vis t" "vis m" "vis f";align-items:center;justify-items:start;column-gap:14px;row-gap:6px;padding:10px!important;text-align:start}
-#s-exams .ec:only-of-type .ec-vis{grid-area:vis;width:104px;height:auto;min-height:118px;border-radius:18px}
-#s-exams .ec:only-of-type .ec-ring,#s-exams .ec:only-of-type .ec-ic{margin:0}
-#s-exams .ec:only-of-type .ec-st{grid-area:st;position:static;align-self:end;padding:4px 10px;font-size:10.5px;background:color-mix(in srgb,var(--tc) 14%,transparent);color:var(--tc)!important;border:1px solid color-mix(in srgb,var(--tc) 28%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none}
-#s-exams .ec:only-of-type .ec-t{grid-area:t;padding:0;font-size:16px;min-height:0;text-align:start}
-#s-exams .ec:only-of-type .ec-m{grid-area:m;padding:0;justify-content:flex-start}
-#s-exams .ec:only-of-type .ec-f{grid-area:f;margin:2px 0 0!important;justify-self:stretch;justify-content:space-between;padding:9px 12px}
+#s-exams .ec-x{display:none}
+/* lone card: tall, full width, with details */
+#s-exams .ec:only-of-type{padding-bottom:14px!important;gap:10px}
+#s-exams .ec:only-of-type .ec-vis{height:170px;border-radius:0 0 30px 30px;background:radial-gradient(circle at 50% 120%,#ffffff30 0 30%,transparent 31%),repeating-linear-gradient(135deg,#ffffff0f 0 10px,transparent 10px 22px),linear-gradient(140deg,color-mix(in srgb,var(--tc) 92%,#fff),color-mix(in srgb,var(--tc) 66%,#1a1240))}
+#s-exams .ec:only-of-type .ec-vis::before{width:200px;height:200px;top:-110px;inset-inline-end:-60px}
+#s-exams .ec:only-of-type .ec-vis::after{width:120px;height:120px;bottom:-60px;inset-inline-start:-30px;border-width:2px;box-shadow:0 0 0 18px #ffffff12}
+#s-exams .ec:only-of-type .ec-ring{width:92px;height:92px;margin-top:14px}
+#s-exams .ec:only-of-type .ec-ring::before{inset:8px}
+#s-exams .ec:only-of-type .ec-ring span{font-size:21px}
+#s-exams .ec:only-of-type .ec-ic{width:76px;height:76px;border-radius:24px;margin-top:14px}
+#s-exams .ec:only-of-type .ec-ic svg{width:34px;height:34px}
+#s-exams .ec:only-of-type .ec-st{top:12px;inset-inline-start:12px;font-size:11.5px;padding:5px 12px}
+#s-exams .ec:only-of-type .ec-t{font-size:19px;padding:4px 18px 0;min-height:0}
+#s-exams .ec:only-of-type .ec-m{gap:8px}
+#s-exams .ec:only-of-type .ec-m span{font-size:12.5px;padding:5px 12px}
+#s-exams .ec:only-of-type .ec-x{display:grid;gap:10px;align-self:stretch;margin:2px 14px 0;padding:12px;border-radius:18px;background:color-mix(in srgb,var(--tc) 6%,var(--x-card));border:1px dashed color-mix(in srgb,var(--tc) 30%,transparent);text-align:start}
+#s-exams .ec:only-of-type .ec-x:empty{display:none}
+#s-exams .ec-d{margin:0;font-size:12.5px;line-height:1.8;color:var(--x-mu)}
+#s-exams .ec-les{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#s-exams .ec-les small{font-size:11px;font-weight:800;color:var(--tc);margin-inline-end:2px}
+#s-exams .ec-les span{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--x-card);border:1px solid color-mix(in srgb,var(--tc) 22%,var(--x-ln));color:var(--x-ink)}
+#s-exams .ec:only-of-type .ec-f{margin:2px 14px 0!important;padding:12px;font-size:13.5px;background:var(--tc);color:#fff}
 #s-exams .ec.perfect .ec-vis{background:linear-gradient(140deg,#ffd76a,#e8920c)}
 #s-exams .ec[data-tone=off]{filter:saturate(.6)}
 @media(hover:hover){#s-exams .ec:hover{transform:translateY(-4px);box-shadow:0 24px 38px -22px color-mix(in srgb,var(--tc) 85%,#0e1d4a)}#s-exams .ec:hover .ec-f{background:var(--tc);color:#fff}}
@@ -11990,6 +12035,17 @@ html body #xpchk .xp-ok.xp-top:has(input:checked){background:#e7f8f1!important;b
 #s-results .rz .rzsi svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 #s-results .rz .st4 b{padding:0!important;font-size:22px!important;color:var(--rt)}
 #s-results .rz .st4 small{font-size:11.5px;font-weight:700;color:color-mix(in srgb,var(--k) 55%,var(--rm))}
+</style>
+<style id="cert-img">
+#certOv{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:16px;background:#0b1533cc;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#certOv[hidden]{display:none}
+#certOv .co-c{width:min(100%,900px);display:grid;gap:12px}
+#certOv img{width:100%;border-radius:14px;box-shadow:0 24px 60px -20px #000}
+#certOv .co-a{display:flex;gap:8px}
+#certOv .co-a>*{flex:1;min-height:46px;display:grid;place-items:center;border:0;border-radius:14px;font:inherit;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer;background:#ffffff22;color:#fff}
+#certOv .co-a [data-cp]{background:linear-gradient(135deg,#8a5cff,#2d5bff)}
+#certOv .co-a a{background:#fff;color:#2d5bff}
+@media print{#certP img{display:block;width:297mm;height:210mm;object-fit:contain}body>#certOv{display:none!important}}
 </style>
 </body>
 </html>
