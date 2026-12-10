@@ -12295,5 +12295,79 @@ html body #s-solve#s-solve .sv{margin:0!important;padding:0!important}
 html body #s-solve#s-solve .sv>.qz{max-height:none!important;height:auto!important;padding:8px 14px!important;width:auto!important}
 }
 </style>
+<style id="jin-v5">
+/* ═══ JIN v5: الأورب قلب الشاشة، كل حالة (قبل الإرسال / بيفكر / الشات) ليها شكلها، فاتح وغامق ═══ */
+html body #s-jin{--ji:#101233;--jm:#6b6f93;--jl:#e6e6f5;--js:#ffffffcc;--jb:#f7f7fd;--ja:#4f46e5;--ja2:#8a5cff;--jas:#efeeff;
+ --jag:linear-gradient(135deg,#2d5bff,#8a5cff);--jgl:rgba(91,75,255,.28);--jsh:0 18px 40px -26px rgba(40,30,120,.45)}
+html body.dark #s-jin{--ji:#f3f2ff;--jm:#9a98ba;--jl:#1f1f33;--js:#0f0f1acc;--jb:#000;--ja:#a99cff;--ja2:#c28bff;--jas:#15142a;
+ --jag:linear-gradient(135deg,#5b7cff,#b07bff);--jgl:rgba(150,130,255,.35);--jsh:0 18px 40px -26px #000}
+html body #s-jin .jbg{background:radial-gradient(90% 46% at 50% -6%,var(--jgl),transparent 70%),radial-gradient(60% 30% at 100% 100%,rgba(45,91,255,.08),transparent 70%)}
+/* الأورب */
+@keyframes j5spin{to{transform:rotate(1turn)}}
+@keyframes j5breath{50%{transform:scale(1.05);filter:saturate(1.25)}}
+html body #s-jin .orb{background:var(--jag);box-shadow:0 0 0 1px rgba(255,255,255,.25) inset,0 6px 18px -6px var(--jgl)}
+html body #s-jin .orb.spin,html body #s-jin.jth .jtop .orb{animation:j5breath 1.6s ease-in-out infinite}
+html body #s-jin .jr .orb.sm{width:28px;height:28px;overflow:visible}
+html body #s-jin .jr .orb.sm.spin::before{content:"";position:absolute;inset:-4px!important;border-radius:50%;
+ background:conic-gradient(from 0deg,transparent 0 60%,var(--ja2),var(--ja) 95%,transparent)!important;
+ -webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%);animation:j5spin 1.1s linear infinite!important}
+/* الهيدر */
+html body #s-jin .jtop{background:linear-gradient(var(--jb) 70%,transparent);padding:14px 0}
+html body #s-jin .jid b{letter-spacing:.08em;font-size:18px}
+html body #s-jin .jai{background:var(--jag);color:#fff;border:0}
+html body #s-jin .ond{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+html body #s-jin.jth .ond{background:var(--ja);box-shadow:0 0 0 3px var(--jgl);animation:j5breath 1s infinite}
+html body #s-jin .jnew{background:var(--js);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+/* ── 1) قبل الإرسال ── */
+html body #s-jin .jorb{display:grid!important;width:132px;height:132px;margin-bottom:22px}
+html body #s-jin .jorb .orb{width:84px;height:84px;animation:j5breath 4s ease-in-out infinite;box-shadow:0 0 0 1px rgba(255,255,255,.3) inset,0 20px 50px -10px var(--jgl)}
+html body #s-jin .jorb::before{inset:8px;opacity:1;border:0;background:conic-gradient(from 90deg,transparent,var(--ja) 25%,transparent 50%,var(--ja2) 75%,transparent);
+ -webkit-mask:radial-gradient(circle,transparent 63%,#000 64.5%);mask:radial-gradient(circle,transparent 63%,#000 64.5%);animation:j5spin 7s linear infinite}
+html body #s-jin .jorb::after{inset:-6px;opacity:1;border:1px dashed var(--jl);animation:j5spin 40s linear infinite reverse}
+html body #s-jin .jhero h2{font-size:27px;margin-bottom:8px}
+html body #s-jin .jhero h2 em{background:var(--jag);-webkit-background-clip:text;background-clip:text;color:transparent}
+html body #s-jin .jhero p{max-width:300px;font-size:13px;line-height:1.95;margin:0 0 26px}
+html body #s-jin .chs{grid-template-columns:1fr 1fr;gap:10px;max-width:400px;margin-inline:auto}
+html body #s-jin .chs span,html body #s-jin .chs span:first-child{justify-content:flex-start;gap:9px;min-height:56px;padding:12px 14px;border-radius:18px;
+ white-space:normal;text-align:start;font-size:12.5px;font-weight:700;color:var(--ji);background:var(--js);border:1px solid var(--jl);
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--jsh)}
+html body #s-jin .chs span::after{content:"";order:-1;flex:none;width:9px;height:9px;border-radius:3px;background:var(--jag);transform:rotate(45deg)}
+html body #s-jin .chs span:first-child{background:var(--jag);color:#fff;border-color:transparent}
+html body #s-jin .chs span:first-child::after{background:#fff}
+/* ── 2) بيفكر ── */
+html body #s-jin .jr.jthink .jcol,html body #s-jin .jr.done .jrail.show{background:var(--js);border:1px solid var(--jl);border-radius:20px;padding:14px 14px 2px;
+ backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--jsh)}
+html body #s-jin .jr.jthink .jcol::before{content:"بيفكر معاك";display:block;font-size:11px;font-weight:700;color:var(--jm);margin-bottom:10px}
+html body #s-jin .jstp::before{inset-inline-start:6px;width:2px;border-radius:2px;background:linear-gradient(var(--ja),var(--jl))}
+html body #s-jin .jstp .jd{border-color:var(--ja);background:var(--js)}
+html body #s-jin .jstp .jd::after{background:var(--jag)}
+html body #s-jin .jstp.live .jd{box-shadow:0 0 0 4px var(--jgl);animation:j5breath 1.2s infinite}
+html body #s-jin .jstp.live .jstx b{background:linear-gradient(90deg,var(--ja),var(--ja2),var(--ji),var(--ja));background-size:250% 100%;
+ -webkit-background-clip:text;background-clip:text;color:transparent;animation:j5sh 1.8s linear infinite}
+@keyframes j5sh{to{background-position:-250% 0}}
+html body #s-jin .jstp .jstx em{color:var(--jm)}
+html body #s-jin .jstp .jdt{border-top:1px dashed var(--jl)}
+html body #s-jin .jstp .jp{height:3px;background:var(--jas)}
+html body #s-jin .jsum{color:var(--ja);background:var(--jas);border-color:transparent;font-weight:700;padding:7px 12px}
+html body #s-jin .jsum::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--jag)}
+/* ── 3) الشات ── */
+html body #s-jin .msgs{gap:20px}
+html body #s-jin .bub.me{background:var(--jag);color:#fff;border-radius:20px 20px 6px 20px;padding:11px 15px;font-size:14px;max-width:80%;
+ box-shadow:0 12px 26px -16px var(--jgl)}
+html body #s-jin .bub.ot{font-size:14.5px;line-height:2;color:var(--ji)}
+html body #s-jin .bub.ot b{color:var(--ji);background:linear-gradient(transparent 62%,var(--jas) 62%)}
+html body #s-jin .bub.ot pre{background:var(--jas);border:1px solid var(--jl);border-radius:16px}
+html body #s-jin .bub.ot code{background:var(--jas);color:var(--ja)}
+html body #s-jin .jac button{background:var(--js);border:1px solid var(--jl);color:var(--jm);padding:6px 13px}
+html body #s-jin .jac button:active{transform:scale(.95)}
+html body #s-jin .jtx.cr::after{width:8px;height:8px;border-radius:50%;background:var(--jag);vertical-align:0;animation:j5breath .8s infinite}
+/* الكومبوزر */
+html body #s-jin .ib.dkb{background:var(--js);border:1px solid var(--jl);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--jsh);transition:box-shadow .25s,border-color .25s}
+html body #s-jin .ib.dkb:focus-within{border-color:var(--ja);box-shadow:0 0 0 4px var(--jgl),var(--jsh)}
+html body #s-jin .sb{background:var(--jag);opacity:.4}
+html body #s-jin .ib:has(input:not(:placeholder-shown)) .sb{opacity:1;box-shadow:0 8px 18px -8px var(--jgl)}
+html body #s-jin.jth .ib.dkb{border-color:var(--ja)}
+@media (prefers-reduced-motion:reduce){html body #s-jin *,html body #s-jin *::before,html body #s-jin *::after{animation-duration:.01s!important;animation-iteration-count:1!important}}
+</style>
 </body>
 </html>
