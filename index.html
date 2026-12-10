@@ -3710,6 +3710,11 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             lv.onDisconnect().remove();
             ref.child('lastSeen').onDisconnect().set(firebase.database.ServerValue.TIMESTAMP)
           } catch (e) {}
+          /* الحضور: بيبدأ بعد ما الحساب يتأكد من فايربيز، مش بمجرد وجود نت */
+          try {
+            window.__byLiveCtx = function () { return { uid: uid, name: name, cur: cur, qi: qi } };
+            window.__byLiveStart && window.__byLiveStart(uid, name)
+          } catch (e) {}
           if (window.__am) window.__am.off();
           window.__am = database.ref(R + '/adm_msg/' + uid);
           window.__am.on('value', s => {
@@ -3751,6 +3756,9 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
         function logout() {
           try {
             if (uid) database.ref(R + '/users/' + uid + '/live').remove()
+          } catch (e) {}
+          try {
+            window.__byLiveStop && window.__byLiveStop()
           } catch (e) {}
           if (window.__am) {
             window.__am.off();
@@ -7654,9 +7662,10 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
 
         function gatePaint() {
           var has = !!ST.stream;
-          STEPCAM.className = 'xp-step ' + (has ? 'ok' : ST.denied ? 'no' : '');
-          CAMTXT.textContent = has ? 'شغالة وبتبث للأستاذ وقت الامتحان بس' : ST.denied ? 'الإذن مرفوض — تقدر تفتح الإعدادات وتسمح بالكاميرا' : 'مقفولة — محتاجين إذنك';
-          CAMPILL.textContent = has ? 'جاهزة' : ST.denied ? 'مرفوضة' : 'لسه';
+          var needCam = SET.requireCam !== false;
+          STEPCAM.className = 'xp-step ' + (has ? 'ok' : needCam ? (ST.denied ? 'no' : '') : '');
+          CAMTXT.textContent = has ? 'شغالة وبتبث للأستاذ وقت الامتحان بس' : !needCam ? 'مش مطلوبة في الامتحان ده — تقدر تشغّلها لو حبيت' : ST.denied ? 'الإذن مرفوض — تقدر تفتح الإعدادات وتسمح بالكاميرا' : 'مقفولة — محتاجين إذنك';
+          CAMPILL.textContent = has ? 'جاهزة' : !needCam ? 'اختياري' : ST.denied ? 'مرفوضة' : 'لسه';
           if (CAMB) { CAMB.hidden = true; }
           PREV.classList.toggle('on', has);
           LIVE.hidden = !has;
@@ -7670,13 +7679,22 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
               PT.textContent = 'الكاميرا متحجوبة';
               PS.textContent = 'دوس على أيقونة القفل أو الكاميرا جنب عنوان الموقع واختار «سماح»، وبعدين دوس «حاول تاني». لو ظهرتلك الإعدادات، الكاميرا هتشتغل لوحدها بعد ما تسمح.';
               PB.hidden = false; PB.textContent = 'حاول تاني';
+            } else if (!has && !needCam) {
+              PT.textContent = 'الكاميرا مقفولة';
+              PS.textContent = 'الامتحان ده مش محتاج كاميرا، تقدر تبدأ على طول. ولو شغّلتها الأستاذ يقدر يشوفك.';
+              PB.hidden = false; PB.textContent = 'شغّل الكاميرا';
             } else if (!has) {
               PT.textContent = 'الكاميرا مقفولة';
               PS.textContent = 'لازم تشغّل الكاميرا عشان تقدر تبدأ الامتحان.';
               PB.hidden = false; PB.textContent = 'شغّل الكاميرا';
             }
           }
-          STARTB.disabled = !CONSENT.checked || !has;
+          if (CONSENT && CONSENT.closest('.xp-ok')) {
+            var okRow = CONSENT.closest('.xp-ok');
+            if (needCam) { okRow.style.removeProperty('display'); okRow.hidden = false }
+            else { okRow.hidden = true; okRow.style.setProperty('display', 'none', 'important') }
+          }
+          STARTB.disabled = needCam ? (!CONSENT.checked || !has) : false;
           STARTB.textContent = 'ابدأ الامتحان';
           netPaint();
         }
@@ -7702,7 +7720,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           var m = exMeta(l);
           SHEET.style.setProperty('--g1', m.th[0]);
           SHEET.style.setProperty('--g2', m.th[1]);
-          SUB.textContent = 'امتحان «' + (l.title || '') + '» · ' + m.min + ' دقيقة. وافق على إذن الكاميرا اللي هيظهرلك دلوقتي عشان تقدر تبدأ.';
+          SUB.textContent = 'امتحان «' + (l.title || '') + '» · ' + m.min + ' دقيقة. ' + (SET.requireCam !== false ? 'وافق على إذن الكاميرا اللي هيظهرلك دلوقتي عشان تقدر تبدأ.' : 'الكاميرا مش مطلوبة في الامتحان ده، تقدر تبدأ على طول.');
           ERR.textContent = '';
           front(SHEET);
           SHEET.hidden = false;
@@ -7718,7 +7736,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
               }).catch(function () {});
             }
           } catch (e) {}
-          setTimeout(tryCam, 350);
+          if (SET.requireCam !== false) setTimeout(tryCam, 350);
         }
 
         function closeGate(cb) {
@@ -7791,7 +7809,8 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             if (e.target.closest('#xpStart')) {
               if (STARTB.disabled) return;
               ST.consentAt = Date.now();
-              evt('cam_on', 'وافق على تشغيل الكاميرا وبدأ الامتحان');
+              if (ST.stream) evt('cam_on', 'وافق على تشغيل الكاميرا وبدأ الامتحان');
+              else evt('cam_off', 'بدأ الامتحان من غير كاميرا (الكاميرا مش مطلوبة)');
               closeGate(function () { goStart() });
             }
           });
@@ -7830,7 +7849,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           INDS.textContent = watching ? 'الأستاذ بيشاهد' : camOn2 ? 'مراقبة' : 'اضغط';
           INDM.textContent = camOn2
             ? (watching ? 'الأستاذ فاتح البث بتاعك دلوقتي. الفيديو مش بيتسجّل.' : 'الكاميرا شغالة. الأستاذ يقدر يفتح البث في أي وقت لحد ما تسلّم.')
-            : 'الكاميرا مقفولة. شغّلها تاني عشان المحاولة متتسجلش كحدث للمراجعة.';
+            : (SET.requireCam === false ? 'الكاميرا مش مطلوبة في الامتحان ده.' : 'الكاميرا مقفولة. شغّلها تاني عشان المحاولة متتسجلش كحدث للمراجعة.');
         }
 
         if (INDB) {
@@ -7943,7 +7962,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             ST.sref.update({
               uid: uid, name: name || uid, exId: ST.ex, title: ST.title,
               startedAt: now, lastSeen: now, state: 'live',
-              cam: 'on', consentAt: ST.consentAt || now,
+              cam: ST.stream ? 'on' : 'off', consentAt: ST.consentAt || now,
               alerts: 0, net: navigator.onLine ? 'ok' : 'offline'
             });
             ST.sref.child('state').onDisconnect().set('offline');
@@ -7956,11 +7975,15 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           watchKick();
           watchChat();
           beat();
-          camOn().then(function () {
-            if (!ST.sref) return;
-            try { ST.sref.update({ cam: 'on', lastSeen: Date.now() }) } catch (e) {}
-            paintInd();
-          }).catch(function () { camAlert('cam_lost', 'الكاميرا مش شغالة وقت بدء الامتحان') });
+          if (ST.stream || SET.requireCam !== false) {
+            camOn().then(function () {
+              if (!ST.sref) return;
+              try { ST.sref.update({ cam: 'on', lastSeen: Date.now() }) } catch (e) {}
+              paintInd();
+            }).catch(function () { camAlert('cam_lost', 'الكاميرا مش شغالة وقت بدء الامتحان') });
+          } else {
+            try { ST.sref.update({ cam: 'off', lastSeen: Date.now() }) } catch (e) {}
+          }
           paintInd();
           try { wmShow() } catch (e) {}
           try { fsAsk() } catch (e) {}
@@ -8591,6 +8614,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           CAMBAD = 0;
           CAMW = setInterval(function () {
             if (!ST.sref) return;
+            if (SET.requireCam === false && !ST.stream) { CAMBAD = 0; return }
             var t = null;
             try { t = ST.stream && ST.stream.getVideoTracks ? ST.stream.getVideoTracks()[0] : null } catch (e) {}
             var bad = false;
@@ -9216,6 +9240,223 @@ function hxStart() {
             dress()
           }, 500);
         }
+
+        /* ══════════════════════════════════════════════════════════════════
+           التسجيل السريع
+           ──────────────────────────────────────────────────────────────────
+           مسارات جديدة بس، ومفيش أي تعديل في مسار قديم:
+             settings/studentLogin            وضع تسجيل الطالب (full | quick)
+             users/<uid>/loginMode            علامة إن الحساب اتسجل سريع
+             users/<uid>/profile/name3        الاسم الثلاثي
+             users/<uid>/profile/fatherPhone  رقم ولي الأمر (الحقل موجود أصلاً)
+           ══════════════════════════════════════════════════════════════════ */
+        var QK = 'byhim_quick',
+          QMODE = 'full',
+          QREADY = 0,
+          QAUTO = 0,
+          QCARD = null;
+
+        const qNorm = v => String(v || '')
+          .replace(/[\u064B-\u0652\u0640]/g, '')
+          .replace(/[إأآا]/g, 'ا').replace(/[ىي]/g, 'ي').replace(/ة/g, 'ه')
+          .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+          .replace(/\s+/g, ' ').trim().toLowerCase();
+        const qNameOk = (a, b) => !!a && !!b && (a === b || a.indexOf(b + ' ') === 0 || b.indexOf(a + ' ') === 0);
+        const qSaved = () => {
+          try { return JSON.parse(localStorage.getItem(QK) || 'null') } catch (e) { return null }
+        };
+        const qStore = (u, p, n) => {
+          try { localStorage.setItem(QK, JSON.stringify({ uid: u, phone: p, name: n, at: Date.now() })) } catch (e) {}
+        };
+        const qForget = () => {
+          try { localStorage.removeItem(QK) } catch (e) {}
+        };
+        const qCode = used => {
+          const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+          let c = '';
+          do {
+            c = '';
+            for (let i = 0; i < 6; i++) c += A[Math.floor(Math.random() * A.length)];
+          } while (Object.keys(used || {}).some(k => used[k] && used[k].code === c));
+          return c
+        };
+
+        /* ── كارت التسجيل السريع ── */
+        function qBuild() {
+          if (QCARD) return QCARD;
+          const L0 = $('#s-login'),
+            lc0 = L0 && $('.lc:not(.qlc)', L0);
+          if (!lc0) return null;
+          const d = document.createElement('div');
+          d.className = 'lc qlc';
+          d.id = 'qlc';
+          d.innerHTML = '<b>تسجيل سريع</b>' +
+            '<label>رقم الموبايل<input id="qph" type="tel" inputmode="numeric" maxlength="14" dir="ltr" autocomplete="tel" placeholder="01X XXXX XXXX"></label>' +
+            '<label>الاسم الثلاثي<input id="qnm" type="text" autocomplete="name" placeholder="اسمك واسم الأب والجد"></label>' +
+            '<label>رقم ولي الأمر<input id="qgp" type="tel" inputmode="numeric" maxlength="14" dir="ltr" autocomplete="tel" placeholder="01X XXXX XXXX"></label>' +
+            '<button type="button" class="btn" id="qgo" data-snext>دخول</button>' +
+            '<div id="qerr" style="color:#ff6a55;font-size:13px;min-height:18px;text-align:center"></div>';
+          lc0.parentNode.insertBefore(d, lc0.nextSibling);
+          QCARD = d;
+          const pe = $('#qph', d), ge = $('#qgp', d), ne = $('#qnm', d), er = $('#qerr', d);
+          pe.addEventListener('input', () => { pe.value = fmtPhone(normPhone(pe.value)); er.textContent = '' });
+          ge.addEventListener('input', () => { ge.value = fmtPhone(normPhone(ge.value)); er.textContent = '' });
+          ne.addEventListener('input', () => { er.textContent = '' });
+          $('#qgo', d).addEventListener('click', qLogin);
+          d.addEventListener('keydown', e => {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            qLogin()
+          });
+          return d
+        }
+
+        function qApply() {
+          const L0 = $('#s-login'),
+            lc0 = L0 && $('.lc:not(.qlc)', L0);
+          if (!lc0) return;
+          if (QMODE !== 'quick') {
+            if (QCARD) QCARD.style.display = 'none';
+            lc0.style.display = '';
+            return
+          }
+          const d = qBuild();
+          if (!d) return;
+          lc0.style.display = 'none';
+          d.style.display = '';
+          if (!QAUTO) { QAUTO = 1; qAuto() }
+        }
+
+        function qAuto() {
+          const sv = qSaved();
+          if (!sv || !sv.uid || !sv.phone) return;
+          database.ref(R + '/users/' + sv.uid).once('value', sn => {
+            const u = sn.val();
+            if (!u || u.removed || u.kicked) return qForget();
+            const p = u.profile || {};
+            if (p.phone !== sv.phone) return qForget();
+            start(sv.uid, u.name || sv.name || '', true, sv.phone, false);
+          }, () => {});
+        }
+
+        function qLogin() {
+          const pe = $('#qph'), ne = $('#qnm'), ge = $('#qgp'), btn = $('#qgo'), er = $('#qerr');
+          if (!pe || !ne || !ge || !btn) return;
+          const phone = normPhone(pe.value),
+            nm3 = String(ne.value || '').replace(/\s+/g, ' ').trim(),
+            gp = normPhone(ge.value);
+          const done = (m, el) => {
+            btn.disabled = false;
+            btn.textContent = 'دخول';
+            er.textContent = m || '';
+            if (el) {
+              el.classList.remove('shk');
+              void el.offsetWidth;
+              el.classList.add('shk');
+              el.focus()
+            }
+          };
+          if (!PHONE_RE.test(phone)) return done('اكتب رقم موبايل صحيح (01XXXXXXXXX)', pe);
+          if (qNorm(nm3).split(' ').filter(Boolean).length < 3) return done('اكتب اسمك الثلاثي كامل', ne);
+          btn.disabled = true;
+          btn.textContent = 'بندوّر على حسابك...';
+          er.textContent = '';
+          Promise.all([
+            database.ref(R + '/users').once('value'),
+            database.ref(R + '/students').once('value')
+          ]).then(res => {
+            const all = res[0].val() || {},
+              sts = res[1].val() || {};
+            let hit = null,
+              key = '';
+            Object.keys(all).forEach(k => {
+              const u = all[k];
+              if (!u || u.removed) return;
+              const p = u.profile || {};
+              if (p.phone && p.phone === phone) { hit = u; key = k }
+            });
+            if (hit) {
+              if (hit.kicked) return done(hit.kicked.reason || 'حسابك موقوف، راجع الأستاذ');
+              const p = hit.profile || {};
+              if (!qNameOk(qNorm(p.name3 || hit.name || ''), qNorm(nm3)))
+                return done('الاسم مش مطابق للرقم ده. راجع الاسم، أو كلّم الأستاذ', ne);
+              qStore(key, phone, hit.name || nm3);
+              btn.textContent = 'جاري الدخول...';
+              return start(key, hit.name || nm3, true, phone, !p.phone);
+            }
+            if (!PHONE_RE.test(gp)) return done('اكتب رقم ولي أمر صحيح (01XXXXXXXXX)', ge);
+            const cand = Object.keys(all).filter(k => {
+              const u = all[k];
+              if (!u || u.removed || u.kicked) return false;
+              const p = u.profile || {};
+              return !p.phone && qNorm(p.name3 || u.name || '') === qNorm(nm3)
+            });
+            if (cand.length > 1) return done('فيه أكتر من طالب بالاسم ده. كلّم الأستاذ يضيف رقمك', ne);
+            const now = Date.now();
+            if (cand.length === 1) {
+              const id0 = cand[0],
+                up = {};
+              up['users/' + id0 + '/profile/phone'] = phone;
+              up['users/' + id0 + '/profile/fatherPhone'] = gp;
+              up['users/' + id0 + '/profile/name3'] = nm3;
+              up['users/' + id0 + '/profile/updatedAt'] = now;
+              btn.textContent = 'بنجهّز حسابك...';
+              return database.ref(R).update(up).then(() => {
+                qStore(id0, phone, all[id0].name || nm3);
+                start(id0, all[id0].name || nm3, true, phone, false)
+              }).catch(() => done('مش عارفين نحفظ دلوقتي، جرّب تاني', ne));
+            }
+            const id = 'q' + phone,
+              up = {};
+            if (all[id]) {
+              up['users/' + id + '/name'] = nm3;
+              up['users/' + id + '/removed'] = null;
+              up['users/' + id + '/loginMode'] = 'quick';
+              up['users/' + id + '/profile/phone'] = phone;
+              up['users/' + id + '/profile/fatherPhone'] = gp;
+              up['users/' + id + '/profile/name3'] = nm3;
+              up['users/' + id + '/profile/updatedAt'] = now;
+            } else {
+              up['users/' + id] = {
+                name: nm3,
+                approved: {},
+                pending: {},
+                loginMode: 'quick',
+                profile: { phone: phone, fatherPhone: gp, name3: nm3, createdAt: now, updatedAt: now }
+              };
+            }
+            up['students/' + id] = { name: nm3, code: qCode(sts) };
+            btn.textContent = 'بنعملك حساب...';
+            return database.ref(R).update(up).then(() => {
+              qStore(id, phone, nm3);
+              start(id, nm3, true, phone, false)
+            }).catch(() => done('مش عارفين نحفظ دلوقتي، جرّب تاني', ne));
+          }).catch(() => done('مشكلة في الاتصال، جرّب تاني'));
+        }
+
+        /* ── إعداد المعلم: وضع التسجيل ── */
+        database.ref(R + '/settings/studentLogin').on('value', sn => {
+          const v = sn.val() || {};
+          QMODE = v.mode === 'quick' ? 'quick' : 'full';
+          QREADY = 1;
+          if (CUR === 'login') qApply()
+        });
+
+        /* ── ربط: كل ما شاشة الدخول تظهر ── */
+        (() => {
+          const og = window.onGo;
+          window.onGo = id => {
+            og && og(id);
+            if (id === 'login') qApply();
+          };
+          const lo = logout;
+          logout = function () {
+            qForget();
+            return lo.apply(this, arguments)
+          };
+          setTimeout(() => { if (CUR === 'login') qApply() }, 60);
+          setTimeout(() => { if (CUR === 'login') qApply() }, 1200);
+        })();
       })();
 
     </script>
@@ -12317,5 +12558,195 @@ html body .ph .s:not(#s-login,#s-solve,#s-voice,#s-video){right:76px!important;l
 /* أثناء الحركة بس: وقف الزجاج والبلور الحي عشان كارت الشاشة يلحق */
 html.is-anim .ph *,html.is-anim .ph *::before,html.is-anim .ph *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 </style>
+
+<script id="by-presence-js">
+/* ── الحضور المباشر: متصل/غير متصل + مكان الطالب دلوقتي ─────────────────
+   • بيبدأ بعد الدخول الحقيقي بالحساب (start)، مش بمجرد وجود إنترنت.
+   • مابيلمسش أي مسار قديم: بيضيف users/<uid>/presence بس، وبيحدّث
+     live و lastSeen اللي موجودين أصلاً عشان باقي اللوحة تفضل شغالة.
+   • مش بيستخدم navigator.onLine. الاتصال بيتعرف من فايربيز نفسه،
+     وأي قطعة نت بترجع بتصلّح الحالة لوحدها.
+   ─────────────────────────────────────────────────────────────────────── */
+(function () {
+  var R = 'omar_data';
+  var BEAT = 15000;   /* نبضة كل ١٥ ثانية */
+  var POLL = 600;     /* فحص تغيّر المكان */
+  var uid = null, tmr = null, poll = null, lastSig = '', lastBeat = 0, over = null, gone = false;
+
+  function db() { try { return database } catch (e) { return null } }
+
+  var SCREENS = {
+    login: 'في شاشة الدخول',
+    exams: 'في الشاشة الرئيسية',
+    results: 'بيتفرج على النتايج',
+    curve: 'بيتفرج على تحليل مستواه',
+    chat: 'في الشات',
+    jin: 'بيكلم JIN',
+    profile: 'في حسابه',
+    calls: 'في المكالمات',
+    voice: 'في مكالمة صوت',
+    video: 'في مكالمة فيديو',
+    solve: 'بيحل امتحان'
+  };
+
+  function lectTab() {
+    var s = document.getElementById('s-exams');
+    return !!(s && s.dataset && s.dataset.mt === 'lect');
+  }
+
+  function state() {
+    if (!uid) return null;
+    if (over) return over;
+    var scr = (document.body && document.body.dataset ? document.body.dataset.s : '') || 'exams';
+    var c = null;
+    try { c = window.__byLiveCtx ? window.__byLiveCtx() : null } catch (e) { c = null }
+    if (scr === 'solve' && c && c.cur && c.cur.questions && c.cur.questions.length) {
+      var n = c.cur.questions.length;
+      var i = Math.min(n, Math.max(1, (+c.qi || 0) + 1));
+      var t = String(c.cur.title || 'امتحان');
+      return {
+        screen: 'solve', kind: 'exam',
+        examId: String(c.cur.id == null ? '' : c.cur.id),
+        examTitle: t, q: i, qTotal: n,
+        text: 'بيحل امتحان ' + String(t).replace(/^امتحان\s+/, '') + ' · سؤال ' + i + ' من ' + n
+      };
+    }
+    if (scr === 'exams' && lectTab()) {
+      return { screen: 'lectures', kind: 'lectures', text: 'بيتفرج على المحاضرات' };
+    }
+    return { screen: scr, kind: 'screen', text: SCREENS[scr] || 'في التطبيق' };
+  }
+
+  function write(st, force) {
+    var d = db();
+    if (!d || !uid || !st || gone) return;
+    var sig = st.kind + '|' + st.screen + '|' + st.text;
+    var now = Date.now();
+    if (!force && sig === lastSig && (now - lastBeat) < BEAT) return;
+    lastSig = sig;
+    lastBeat = now;
+    var p = R + '/presence/' + uid + '/';
+    var up = {};
+    up[p + 'on'] = true;
+    up[p + 'at'] = now;
+    up[p + 'screen'] = st.screen;
+    up[p + 'kind'] = st.kind;
+    up[p + 'text'] = st.text;
+    up[p + 'examId'] = st.examId || null;
+    up[p + 'examTitle'] = st.examTitle || null;
+    up[p + 'q'] = st.q || null;
+    up[p + 'qTotal'] = st.qTotal || null;
+    up[p + 'bye'] = null;
+    try { d.ref().update(up) } catch (e) {}
+  }
+
+  function tick() { write(state(), false) }
+
+  function arm() {
+    var d = db();
+    if (!d || !uid) return;
+    try {
+      var r = d.ref(R + '/users/' + uid);
+      r.child('live').onDisconnect().remove();
+      r.child('lastSeen').onDisconnect().set(firebase.database.ServerValue.TIMESTAMP);
+    } catch (e) {}
+  }
+
+  window.__byLiveStart = function (id, nm) {
+    if (!id) return;
+    if (uid && uid !== String(id)) window.__byLiveStop();
+    uid = String(id);
+    over = null; lastSig = ''; lastBeat = 0; gone = false;
+    arm();
+    write(state(), true);
+    if (!tmr) tmr = setInterval(tick, BEAT);
+    if (!poll) poll = setInterval(tick, POLL);
+    try {
+      database.ref('.info/connected').on('value', function (s) {
+        if (!s.val() || !uid) return;
+        arm();
+        try { database.ref(R + '/users/' + uid + '/live').set('متصل الآن') } catch (e) {}
+        write(state(), true);
+      })
+    } catch (e) {}
+  };
+
+  window.__byLiveStop = function () {
+    var id = uid;
+    uid = null;
+    over = null;
+    if (tmr) { clearInterval(tmr); tmr = null }
+    if (poll) { clearInterval(poll); poll = null }
+    var d = db();
+    if (!d || !id) return;
+    var p = R + '/presence/' + id + '/';
+    var now = Date.now();
+    var up = {};
+    up[p + 'on'] = false;
+    up[p + 'bye'] = now;
+    up[p + 'at'] = now;
+    try { d.ref().update(up) } catch (e) {}
+    try { d.ref(R + '/users/' + id + '/live').remove() } catch (e) {}
+  };
+
+  /* أي صفحة تانية (زي المحاضرات) تقدر تقول مكانها من غير ما تتعدل */
+  window.BYPresence = {
+    lesson: function (title) {
+      over = { screen: 'lesson', kind: 'lesson', text: 'بيتفرج على درس «' + String(title || '') + '»' };
+      write(over, true)
+    },
+    at: function (text, kind) {
+      over = { screen: kind || 'other', kind: kind || 'other', text: String(text || '') };
+      write(over, true)
+    },
+    clear: function () { over = null; write(state(), true) },
+    stop: function () { window.__byLiveStop() }
+  };
+
+  /* قفل التطبيق: بينزل على طول. قطعة النت مابتكتبش bye فمابتنزّلوش */
+  addEventListener('pagehide', function () {
+    if (!uid) return;
+    gone = true;
+    if (tmr) { clearInterval(tmr); tmr = null }
+    if (poll) { clearInterval(poll); poll = null }
+    var d = db();
+    if (!d) return;
+    var p = R + '/presence/' + uid + '/';
+    var now = Date.now();
+    var up = {};
+    up[p + 'on'] = false;
+    up[p + 'bye'] = now;
+    up[p + 'at'] = now;
+    try { d.ref().update(up) } catch (e) {}
+  });
+
+  /* أي تنقّل بين الشاشات بيكتب مكانه على طول من غير انتظار */
+  try {
+    if (typeof go === 'function' && !go.__byLive) {
+      var __go = go;
+      go = function () {
+        var r = __go.apply(this, arguments);
+        try { write(state(), true) } catch (e) {}
+        return r
+      };
+      go.__byLive = 1;
+    }
+  } catch (e) {}
+
+  /* رجع للتطبيق أو رجعت الصفحة: نبضة فوراً والمؤقتات ترجع */
+  function back() {
+    if (!uid) return;
+    gone = false;
+    if (!tmr) tmr = setInterval(tick, BEAT);
+    if (!poll) poll = setInterval(tick, POLL);
+    arm();
+    write(state(), true);
+  }
+  addEventListener('pageshow', back);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') back();
+  });
+})();
+</script>
 </body>
 </html>
