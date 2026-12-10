@@ -2602,6 +2602,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             <div class="f1"><span class="pill pg">ممتاز</span><b class="rht">—</b><small>أمس</small>
               <div class="fx" style="margin-top:10px;flex-wrap:wrap"><span class="pill pg">8 صحيحة</span><span class="pill pr">2 خاطئة</span></div>
             </div>
+            <button type="button" class="certb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v7H6z"/></svg>اطبع النتيجة كشهادة</button>
           </div>
           <div class="sp" data-go="curve">
             <div class="f1"><b>منحنى التطور</b><small>أول محاولة ← آخر محاولة</small><span class="pill pg" style="margin-top:8px;display:inline-block"><bdi dir="ltr">+55</bdi> نقطة</span></div><svg class="spk" viewBox="0 0 120 44">
@@ -5307,32 +5308,97 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           const sv = $('.sv', S);
           if (sv && ins.parentElement !== sv) sv.insertBefore(ins, sv.firstChild);
           ins.classList.add('ibar');
+          S.classList.add('hasins');
           ins.setAttribute('role', 'button');
           ins.setAttribute('tabindex', '0');
-          ins.setAttribute('aria-label', 'رأس السؤال');
+          ins.setAttribute('aria-label', 'تعليمات السؤال');
+          const put = () => {
+            const qt = $('.qt', S);
+            if (!sv || !qt) return;
+            const t = qt.getBoundingClientRect().top - sv.getBoundingClientRect().top;
+            ins.style.setProperty('--it', Math.max(8, t - 6) + 'px')
+          };
+          put();
+          requestAnimationFrame(put);
           if (!ins.__wired) {
             ins.__wired = true;
-            const tg = () => {
+            const set = o => {
               clearTimeout(window.__inT);
-              const o = ins.classList.toggle('open');
+              ins.classList.toggle('open', o);
               ins.setAttribute('aria-expanded', o ? 'true' : 'false')
             };
-            ins.addEventListener('click', tg);
+            ins.addEventListener('click', e => { e.stopPropagation(); set(!ins.classList.contains('open')) });
             ins.addEventListener('keydown', e => {
-              if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tg() }
-            })
+              if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(!ins.classList.contains('open')) }
+            });
+            document.addEventListener('click', () => { if (ins.classList.contains('open')) set(false) });
+            addEventListener('resize', put)
           }
           clearTimeout(window.__inT);
-          if (!String(ins.textContent || '').trim()) { ins.classList.remove('open'); return }
-          ins.classList.add('open');
+          const tx = String(ins.textContent || '').trim();
+          if (!tx) { ins.classList.remove('open'); return }
+          if (ins.__last === tx) { ins.classList.remove('open'); return }
+          ins.__last = tx;
+          ins.classList.remove('open');
+          setTimeout(() => ins.classList.add('open'), 260);
           ins.setAttribute('aria-expanded', 'true');
           window.__inT = setTimeout(() => {
             ins.classList.remove('open');
             ins.setAttribute('aria-expanded', 'false')
-          }, 3000)
+          }, 3200)
+        }
+
+        function fillChunk(i) {
+          const Q = cur && cur.questions || [];
+          const same = (a, b) => Q[a] && Q[b] && Q[a].t === 'fill' && Q[b].t === 'fill' && String(Q[a].ins || '') === String(Q[b].ins || '') && String(Q[a].h || '') === String(Q[b].h || '');
+          if (!Q[i] || Q[i].t !== 'fill') return null;
+          let a = i, e = i;
+          while (a > 0 && same(a - 1, i)) a--;
+          while (same(e + 1, i)) e++;
+          const s0 = a + Math.floor((i - a) / 5) * 5, s1 = Math.min(e, s0 + 4);
+          return s1 > s0 ? { a: s0, b: s1 } : null
+        }
+
+        function mpFillSet(S, fc) {
+          const opl = $('.opl', S), Q = cur.questions, n = Q.length, qt = $('.qt', S);
+          qt.classList.remove('fp');
+          qt.textContent = qt.dir === 'rtl' ? 'أكمل الجمل التالية:' : 'Complete the following sentences:';
+          $('.qn', S).textContent = (fc.a + 1) + '–' + (fc.b + 1) + ' / ' + n;
+          const sg = $('.segs', S);
+          [...sg.children].forEach((c, i) => c.classList.toggle('f', i <= fc.b));
+          sg.style.setProperty('--p', ((fc.b + 1) / n * 100) + '%');
+          opl.classList.add('es2');
+          let h = '<div class="fset">';
+          for (let k = fc.a; k <= fc.b; k++) {
+            const m = fillN(Q[k]), v = fillAns(ans[k], m);
+            h += '<div class="fsi" data-k="' + k + '"><div class="fsh"><i>' + (k + 1) + '</i><div class="fsq" dir="auto">' + fillHTML(Q[k].q) + '</div></div><div class="fsb">' +
+              v.map((x, j) => '<input type="text" dir="auto" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (m > 1 ? 'الفراغ ' + (j + 1) : 'اكتب الكلمة الناقصة…') + '" value="' + esc(x) + '">').join('') + '</div></div>'
+          }
+          opl.innerHTML = h + '</div>';
+          const all = $$('input', opl);
+          $$('.fsi', opl).forEach(el => {
+            const k = +el.dataset.k, v = fillAns(ans[k], fillN(Q[k]));
+            el.classList.toggle('ok', v.every(x => x.trim()));
+            $$('input', el).forEach((inp, j) => {
+              mpGuard(inp);
+              inp.addEventListener('input', () => {
+                v[j] = inp.value;
+                ans[k] = v.some(x => x.trim()) ? { b: v.slice() } : null;
+                el.classList.toggle('ok', v.every(x => x.trim()));
+                svSync()
+              });
+              inp.addEventListener('keydown', e => {
+                if (e.key !== 'Enter') return;
+                e.preventDefault();
+                const p = all.indexOf(inp);
+                if (all[p + 1]) all[p + 1].focus()
+              })
+            })
+          })
         }
 
         function showQ() {
+          { const __fc = fillChunk(qi); if (__fc) qi = __fc.a }
           const S = $('#s-solve'),
             q = cur.questions[qi],
             n = cur.questions.length;
@@ -5346,7 +5412,9 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           {
             const hd = $('.qhead', S),
               nm = q.h && window.__hn ? window.__hn[q.h] : '';
+            S.dataset.qdir = dr;
             if (hd) {
+              hd.dir = dr;
               hd.textContent = nm || '';
               hd.hidden = !nm
             }
@@ -5379,7 +5447,8 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           void qhd.offsetWidth;
           qhd.classList.add('qin');
           if (q.t === 'fill') {
-            mpFill(S, q)
+            const __fc = fillChunk(qi);
+            __fc ? mpFillSet(S, __fc) : mpFill(S, q)
           } else if (q.t === 'tf') {
             mpTf(S, q)
           } else if (q.t === 'essay') {
@@ -5415,7 +5484,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
               qz = $('.qz', S),
               ins2 = $('.qins', S);
             if (qt.parentElement !== qh) qh.appendChild(qt);
-            if (ins2 && ins2.hidden) ins2.classList.remove('ibar', 'open');
+            if (ins2 && ins2.hidden) { ins2.classList.remove('ibar', 'open'); S.classList.remove('hasins') }
             if (S.dataset.style === 'card') {
               if (ins2 && !ins2.hidden) insBar(S, ins2);
               qz.classList.toggle('long', String(q.q || '').length > 150);
@@ -5433,7 +5502,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
               qh.insertBefore(ins2, qt)
             }
           }
-          $('[data-next]', S).innerHTML = (window.__rvBack ? 'حفظ ورجوع للمراجعة' : qi === n - 1 ? 'مراجعة وتسليم' : 'التالي') + ' <svg class="ic"><use href="#i-arr"/></svg>';
+          $('[data-next]', S).innerHTML = (window.__rvBack ? 'حفظ ورجوع للمراجعة' : (fillChunk(qi) || { b: qi }).b === n - 1 ? 'مراجعة وتسليم' : 'التالي') + ' <svg class="ic"><use href="#i-arr"/></svg>';
           svSync()
         }
         window.nxt = () => {
@@ -5445,6 +5514,23 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           if (window.__rvBack) {
             openReview();
             return
+          }
+          {
+            const fc = fillChunk(qi);
+            if (fc) {
+              const ok = cur.questions.slice(fc.a, fc.b + 1).every((_, j) => ans[fc.a + j] != null),
+                lst = fc.b === cur.questions.length - 1;
+              if (!ok && !lst) {
+                const o = $('.opl', S);
+                o.classList.remove('shk');
+                void o.offsetWidth;
+                o.classList.add('shk');
+                return
+              }
+              if (!lst) { qi = fc.b + 1; showQ(); return }
+              openReview();
+              return
+            }
           }
           if (!(isMan(cur.questions[qi]) ? ans[qi] != null : i >= 0) && !last) {
             const o = $('.opl', S);
@@ -5772,9 +5858,13 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             $('.spl', S).setAttribute('points', '10,34 110,34');
             $('.spk circle', S).setAttribute('cy', '34');
             rl.innerHTML = '';
+            window.__cert = null;
+            $('.certb', S) && ($('.certb', S).hidden = true);
             return
           }
           f.style.display = '';
+          window.__cert = { t: l.title, sc: l.score, ok: l.ok, tot: l.total, tm: l.time, g: lab(l.score), n: (typeof name === 'string' && name) || '' };
+          $('.certb', S) && ($('.certb', S).hidden = false);
           $('.rhn b', S).textContent = l.score + '%';
           $('.rf', S).setAttribute('stroke-dasharray', (l.score * 1.131).toFixed(1) + ' 113.1');
           $('.rht', S).textContent = l.title;
@@ -7487,7 +7577,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           STEPNET = Q('#xpStepNet'),
           NETTXT = Q('#xpNetTxt'),
           NETPILL = Q('#xpNetPill'),
-          CONSENT = Q('#xpConsent'),
+          CONSENT = (() => { const c = Q('#xpConsent'), l = c && c.closest('.xp-ok'), b = Q('#xpchk .xs-body'); if (l && b) { l.classList.add('xp-top'); b.insertBefore(l, b.firstChild) } return c })(),
           STARTB = Q('#xpStart'),
           CAMB = Q('#xpCam2'),
           ERR = Q('#xpErr'),
@@ -11731,11 +11821,6 @@ body.dark #s-solve .mpw>.essh{color:#aab4dc}
 #s-solve[data-style="card"] .qz.more::after{display:none}
 #s-solve[data-style="card"] .qhead{margin:12px 0 0}
 #s-solve[data-style="card"] .qz{padding-top:calc(36px + max(18px, env(safe-area-inset-top, 0px)))}
-#s-solve[data-style="card"] .qins{position:absolute;top:0;left:50%;z-index:9;margin:0 0 0 -80px;width:160px;height:32px;max-height:32px;padding:0 30px 0 13px;line-height:32px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#172d7c66;border:0;border-bottom:1px solid #ffffff3d;border-radius:0 0 16px 16px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-size:11px;font-weight:800;direction:ltr;unicode-bidi:isolate;text-align:left;cursor:pointer;transition:width .26s cubic-bezier(.2,.8,.2,1),left .26s cubic-bezier(.2,.8,.2,1),margin .26s cubic-bezier(.2,.8,.2,1),max-height .26s ease,background .26s}
-#s-solve[data-style="card"] .qins::after{content:"";position:absolute;right:11px;top:50%;width:14px;height:14px;margin-top:-7px;background:currentColor;opacity:.9;transition:transform .26s;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat}
-#s-solve[data-style="card"] .qins.open{left:0;margin-left:0;width:100%;height:auto;max-height:36vh;padding:8px 42px 9px 16px;line-height:1.5;white-space:normal;overflow-x:hidden;overflow-y:auto;background:#172d7c99;border-radius:0 0 18px 18px;box-shadow:0 18px 30px -18px #0b1533aa}
-#s-solve[data-style="card"] .qins.open::after{right:14px;transform:rotate(180deg)}
-@media (prefers-reduced-motion: reduce){#s-solve[data-style="card"] .qins,#s-solve[data-style="card"] .qins::after{transition:none}}
 #s-solve[data-style="card"] .qt{margin-top:6px;font-size:clamp(17px,4.6vw,22px);line-height:1.62;font-weight:700}
 #s-solve[data-style="card"] .qz.long .qt{font-size:clamp(15.5px,4vw,19px);line-height:1.55}
 #s-solve[data-style="card"] .bln{background:#ffffff2e;border-color:#ffffff5c;color:#fff}
@@ -11760,8 +11845,123 @@ body.dark #s-solve .mpw>.essh{color:#aab4dc}
 body.dark #s-solve[data-style="card"] .opl{background:#151a33;box-shadow:none}
 body.dark #s-solve[data-style="card"] .opl::before{background:#2a3563}
 body.dark #s-solve[data-style="card"] .opl .op,body.dark #s-solve[data-style="card"] .opl .fpi,body.dark #s-solve[data-style="card"] .opl .tfb,body.dark #s-solve[data-style="card"] .opl .esst{background:#1b2140;border-color:#2a3563;color:#eef0ff}
-body.dark #s-solve[data-style="card"] .qins{background:#ffffff12;border-bottom-color:#ffffff22;color:#dff9f1}
-body.dark #s-solve[data-style="card"] .qins.open{background:#ffffff1c}
+</style>
+<style id="mp-fix4">
+/* instructions: side drawer; only the thread-end tab stays visible */
+#s-solve .sv{position:relative}
+#s-solve .qins.ibar{position:absolute;left:0;top:var(--it,40%);z-index:20;margin:0;width:min(86vw,340px);max-height:46px;padding:12px 36px 12px 16px;border:0;border-radius:0 20px 20px 0;background:#14256ee6;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 14px 34px -14px #0b1533cc;color:#fff;font-size:13px;font-weight:700;line-height:1.6;direction:ltr;text-align:left;overflow:hidden;cursor:pointer;transform:translateX(calc(-100% + 20px));transition:transform .45s cubic-bezier(.22,1,.36,1),max-height .45s cubic-bezier(.22,1,.36,1),box-shadow .3s}
+#s-solve .qins.ibar::before{content:"";position:absolute;right:0;top:0;bottom:0;width:20px;border-radius:0 20px 20px 0;background:linear-gradient(180deg,#ffd98f,#ffb84d)}
+#s-solve .qins.ibar::after{content:"";position:absolute;right:8px;top:50%;width:4px;height:18px;margin-top:-9px;border-radius:9px;background:#5a3b00;opacity:.55}
+#s-solve .qins.ibar.open{transform:translateX(0);max-height:42vh;overflow-y:auto;box-shadow:0 22px 44px -16px #0b1533ee}
+#s-solve .qins.ibar.open::after{opacity:.3}
+#s-solve.hasins .qh{padding-left:16px}
+@media (prefers-reduced-motion:reduce){#s-solve .qins.ibar{transition:none}}
+/* answers: calm blue selection, natural hover (no theme color that can look like "wrong") */
+#s-solve[data-style="card"] .opl .op{transition:border-color .18s,background .18s,transform .12s}
+#s-solve[data-style="card"] .opl .op.s,#s-solve[data-style="card"] .opl .tfb.s{background:#eef2ff;border-color:#2d5bff;box-shadow:0 10px 24px -16px #2d5bffaa}
+@media (hover:hover){#s-solve .opl .op:not(.s):hover,#s-solve .opl .tfb:not(.s):hover{border-color:#c7d3fb;background:#fbfcff}}
+#s-solve .opl .op:active{transform:scale(.985)}
+#s-solve .opl .op:focus{outline:none}
+body.dark #s-solve[data-style="card"] .opl .op.s,body.dark #s-solve[data-style="card"] .opl .tfb.s{background:#242f70;border-color:#7d8cff}
+/* tags row */
+#s-solve .qh .tg{max-width:62vw;display:inline-flex;align-items:center;gap:7px;padding:7px 14px;font-size:12.5px;font-weight:800;border:1px solid #ffffff2e}
+#s-solve .qh .tg::before{content:"";width:7px;height:7px;flex:none;border-radius:3px;background:#fff;opacity:.85}
+#s-solve .qn{border:1px solid #ffffff2e;font-weight:800}
+#s-solve .qhead{margin:10px 0 -4px!important;font-size:11px;padding:5px 12px 5px 10px;background:#ffd98f;color:#4a3000;border:0}
+#s-solve .qhead::before{background:#4a3000;box-shadow:none;opacity:.7}
+#s-solve[data-qdir="ltr"] .qhead{justify-self:end}
+/* fill set: up to five sentences on one screen */
+#s-solve .fset{display:grid;gap:12px}
+#s-solve .fsi{padding:12px;border-radius:18px;background:#f7f9ff;border:2px solid #e4eaf6;transition:border-color .2s,background .2s}
+#s-solve .fsi.ok{border-color:#2d5bff55;background:#f3f6ff}
+#s-solve .fsh{display:flex;gap:10px;align-items:flex-start}
+#s-solve .fsh i{flex:none;width:28px;height:28px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;background:#e8edff;color:#2d5bff}
+#s-solve .fsi.ok .fsh i{background:#2d5bff;color:#fff}
+#s-solve .fsq{flex:1;font-size:15px;font-weight:700;line-height:1.7;color:#16213e}
+#s-solve .fset .bln{background:#e8edff;border-color:#2d5bff66;color:#2d5bff}
+#s-solve .fsb{display:grid;gap:8px;margin-top:10px}
+#s-solve .fsb input{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;border:2px solid #e4eaf6;background:#fff;font:inherit;font-size:16px;color:#16213e;outline:none}
+#s-solve .fsb input:focus{border-color:#2d5bff;box-shadow:0 0 0 4px #2d5bff1f}
+body.dark #s-solve .fsi{background:#1b2140;border-color:#2a3563}
+body.dark #s-solve .fsq{color:#eef0ff}
+body.dark #s-solve .fsb input{background:#151a33;border-color:#2a3563;color:#eef0ff}
+/* consent first and clearly visible */
+html body #xpchk .xp-ok.xp-top{margin:0 0 14px!important;background:#eef2ff!important;border-radius:18px!important;font-weight:700!important;box-shadow:0 12px 28px -18px #2d5bffaa!important}
+html body #xpchk .xp-ok.xp-top:has(input:checked){background:#e7f8f1!important;border-color:#12b886!important}
+#xpchk:has(#xpReady[hidden]) .xp-ok.xp-top{display:none!important}
+</style>
+<script>
+(function(){
+  const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('#s-results .certb'))return;
+    const c=window.__cert;if(!c)return;
+    let n=c.n;
+    if(!n){n=(prompt('اكتب اسمك زي ما عايزه يظهر في الشهادة')||'').trim();if(!n)return;c.n=n}
+    const d=new Date(c.tm||Date.now()),ds=d.toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
+    const id='BH-'+(d.getTime()).toString(36).toUpperCase().slice(-6)+'-'+c.sc;
+    let p=document.getElementById('certP');if(!p){p=document.createElement('div');p.id='certP';document.body.appendChild(p)}
+    p.innerHTML='<div class="cf"><div class="cwm">BY HIM</div><div class="cin">'+
+      '<div class="ctop"><div class="clogo"><b>BY HIM</b><small>منصة BY HIM التعليمية</small></div><div class="cid">رقم الشهادة<br><b dir="ltr">'+id+'</b></div></div>'+
+      '<h1>شهادة نتيجة امتحان</h1><p class="cl">تشهد منصة BY HIM بأن الطالب/ة</p>'+
+      '<h2>'+E(n)+'</h2><p class="cl">أتمّ امتحان</p><h3 dir="auto">'+E(c.t)+'</h3>'+
+      '<div class="crow"><div><b dir="ltr">'+c.sc+'%</b><small>النتيجة</small></div><div><b>'+E(c.g)+'</b><small>التقدير</small></div>'+(c.tot?'<div><b dir="ltr">'+c.ok+' / '+c.tot+'</b><small>إجابات صحيحة</small></div>':'')+'<div><b>'+ds+'</b><small>التاريخ</small></div></div>'+
+      '<div class="cfoot"><div class="csig"><i></i><small>إدارة المنصة</small></div><div class="cseal"><span>BY<br>HIM</span></div><div class="csig"><i></i><small>توقيع المعلم</small></div></div>'+
+      '</div></div>';
+    setTimeout(()=>window.print(),60);
+  });
+})();
+</script>
+<style id="cert-print">
+#s-results .certb{grid-column:1/-1;flex:1 0 100%;margin-top:12px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:0;border-radius:16px;background:linear-gradient(135deg,#8a5cff,#2d5bff);color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 12px 26px -14px #2d5bffcc}
+#s-results .certb[hidden]{display:none}
+#s-results .certb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#s-results .rh{flex-wrap:wrap}
+#certP{display:none}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  body>*:not(#certP){display:none!important}
+  html,body{background:#fff!important}
+  #certP{display:block;direction:rtl;-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#16213e;font-family:inherit}
+  #certP .cf{position:relative;width:297mm;height:210mm;padding:12mm;box-sizing:border-box;background:linear-gradient(135deg,#8a5cff,#2d5bff);overflow:hidden}
+  #certP .cin{position:relative;z-index:1;height:100%;box-sizing:border-box;background:#fff;border-radius:6mm;padding:12mm 18mm;display:flex;flex-direction:column;align-items:center;text-align:center;outline:1.2mm solid #ffd98f;outline-offset:-4mm}
+  #certP .cwm{position:absolute;z-index:2;inset:0;display:grid;place-items:center;font-size:150px;font-weight:900;letter-spacing:.06em;color:#2d5bff;opacity:.06;transform:rotate(-18deg);pointer-events:none;direction:ltr}
+  #certP .ctop{align-self:stretch;display:flex;justify-content:space-between;align-items:flex-start}
+  #certP .clogo b{display:block;font-size:26px;font-weight:900;letter-spacing:.08em;direction:ltr;background:linear-gradient(135deg,#8a5cff,#2d5bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #certP .clogo small,#certP .cid{font-size:11px;color:#6b778c;text-align:start}
+  #certP .cid b{color:#16213e;font-size:12px}
+  #certP h1{margin:5mm 0 2mm;font-size:34px;font-weight:900;color:#2d5bff}
+  #certP .cl{margin:2mm 0;font-size:15px;color:#6b778c}
+  #certP h2{margin:1mm 0;font-size:40px;font-weight:900;border-bottom:2px solid #ffd98f;padding:0 12mm 2mm}
+  #certP h3{margin:1mm 0 6mm;font-size:22px;font-weight:800}
+  #certP .crow{display:flex;gap:6mm}
+  #certP .crow div{min-width:34mm;padding:4mm 5mm;border-radius:4mm;background:#f3f6ff;border:1px solid #dfe6ff}
+  #certP .crow b{display:block;font-size:20px;font-weight:900;color:#2d5bff}
+  #certP .crow small{font-size:11px;color:#6b778c}
+  #certP .cfoot{margin-top:auto;align-self:stretch;display:flex;justify-content:space-between;align-items:flex-end}
+  #certP .csig{width:55mm;text-align:center}
+  #certP .csig i{display:block;border-top:1.5px solid #16213e;margin-bottom:2mm}
+  #certP .csig small{font-size:11px;color:#6b778c}
+  #certP .cseal{width:30mm;height:30mm;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#ffd98f 0 58%,#f0a800 60% 100%);box-shadow:0 0 0 2mm #fff3d6;transform:rotate(-12deg)}
+  #certP .cseal span{font-size:16px;font-weight:900;line-height:1;color:#4a3000;letter-spacing:.08em;direction:ltr}
+}
+</style>
+<style id="ec-polish">
+#s-exams .ec{border-radius:24px;padding:14px 12px 0;gap:9px;isolation:isolate;transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s}
+#s-exams .ec::before{content:"";position:absolute;z-index:-1;width:130px;height:130px;top:-62px;inset-inline-start:-40px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--tc) 30%,transparent),transparent 70%)}
+#s-exams .ec::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:linear-gradient(180deg,#ffffff40,transparent 40%);pointer-events:none}
+#s-exams .ec-st{align-self:stretch;text-align:center;padding:6px 10px;font-size:11px;letter-spacing:.01em;background:color-mix(in srgb,var(--tc) 14%,transparent);color:var(--tc);border:1px solid color-mix(in srgb,var(--tc) 28%,transparent)}
+body.dark #s-exams .ec-st{color:var(--tc)}
+#s-exams .ec-vis{height:66px}
+#s-exams .ec-ring{width:64px;height:64px;box-shadow:0 8px 20px -10px var(--tc)}
+#s-exams .ec-ring::before{inset:7px}
+#s-exams .ec-ring span{font-size:14.5px}
+#s-exams .ec-ic{width:58px;height:58px;border-radius:19px;transform:rotate(-6deg);box-shadow:0 10px 22px -12px var(--tc)}
+#s-exams .ec-ic svg{transform:rotate(6deg)}
+#s-exams .ec-t{font-size:14.5px}
+#s-exams .ec-m span{padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--tc) 8%,transparent)}
+#s-exams .ec-f{margin:4px -12px 0;padding:11px 6px;background:color-mix(in srgb,var(--tc) 12%,transparent);border-top:0}
+@media(hover:hover){#s-exams .ec:hover{transform:translateY(-4px);box-shadow:0 22px 36px -20px color-mix(in srgb,var(--tc) 70%,#0e1d4a)}}
 </style>
 </body>
 </html>
