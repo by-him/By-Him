@@ -3618,7 +3618,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
               '<div class="px-fields">' + FIELDS.map(f => '<label class="px-f" data-k="' + f[0] + '"><span class="px-cap">' + f[1] + '</span><input type="tel" inputmode="numeric" dir="ltr" maxlength="14" autocomplete="off" placeholder="01X XXXX XXXX"><i class="px-mt">' + '<s></s>'.repeat(11) + '</i><small class="px-e"></small></label>').join('') + '</div>' +
               '<p class="px-h">اكتب رقم واحد على الأقل، والتاني اختياري</p>' +
               '<p class="px-m"></p>' +
-              '<button type="button" class="btn px-go" disabled>' + GO + '</button>';
+              '<button type="button" class="btn px-go" data-snext disabled>' + GO + '</button>';
             const kids = [...host.children], shown = kids.map(k => k.style.display), h0 = host.offsetHeight;
             const swap = () => {
               kids.forEach(k => k.style.setProperty('display', 'none', 'important'));
