@@ -6768,13 +6768,14 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
               hero.className = 'rz-hero ' + rzTone(l.score);
               let hh = '<div class="rz-ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="rb"/><circle cx="22" cy="22" r="18" class="rf" stroke-dasharray="' + (Math.min(100, l.score) * 1.131).toFixed(1) + ' 113.1" transform="rotate(-90 22 22)"/></svg><div class="rz-num"><b>' + l.score + '<i>%</i></b><small>' + (foc ? 'الامتحان ده' : 'آخر نتيجة') + '</small></div></div>';
               hh += '<div class="rz-hi"><span class="rz-lab">' + rzLab(l.score) + '</span><h2>' + esc(l.title) + '</h2><p>' + ago(l.time) + (l.dur ? ' · ' + rzMM(l.dur) + ' دقيقة' : '') + '</p><div class="rz-pills">' + (l.total ? '<span>' + l.ok + ' صحيحة</span><span>' + (l.total - l.ok) + ' خاطئة</span>' : '') + (d !== null ? '<span>' + (d > 0 ? '▲ +' + d : d < 0 ? '▼ ' + d : '= ' + d) + ' عن اللي قبله</span>' : '') + (n > 1 ? '<span>' + (l.score >= A.avg ? 'فوق' : 'تحت') + ' متوسطك بـ ' + Math.abs(l.score - A.avg) + '</span>' : '') + (l.timeout ? '<span>الوقت خلص</span>' : '') + (l.needsReview ? '<span>فيه مقالي مستني تصحيح</span>' : '') + '</div></div>';
-              hh += '<div class="rz-act">' + (foc ? '<button type="button" data-rz="reset">رجوع لآخر نتيجة</button>' : '') + (n > 1 ? '<button type="button" class="g" data-go="curve">منحنى التطور</button>' : '') + '</div>';
+              window.__cert = { t: l.title, sc: l.score, ok: l.ok, tot: l.total, tm: l.time, g: rzLab(l.score), n: (typeof name === 'string' && name) || '' };
+              hh += '<div class="rz-act"><button type="button" class="certb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v7H6z"/></svg>اطبع الشهادة</button>' + (foc ? '<button type="button" data-rz="reset">رجوع لآخر نتيجة</button>' : '') + (n > 1 ? '<button type="button" class="g" data-go="curve">منحنى التطور</button>' : '') + '</div>';
               setH(hero, hh)
             }
             /* stats */
             const durs = h.filter(x => x.dur > 0).map(x => x.dur),
               ad = durs.length ? Math.round(durs.reduce((a, b) => a + b, 0) / durs.length) : 0;
-            setH(el('rzStats'), '<div><b>' + n + '</b><small>محاولات</small></div><div><b>' + s.best + '%</b><small>أعلى نتيجة</small></div><div><b>' + (ad ? rzMM(ad) : '—') + '</b><small>متوسط الوقت</small></div><div><b>' + (n ? A.avg + '%' : '—') + '</b><small>متوسط درجاتك</small></div>');
+            setH(el('rzStats'), '<div><i class="rzsi"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></i><b>' + n + '</b><small>محاولات</small></div><div><i class="rzsi"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 6h3v2a3 3 0 01-3 3M7 6H4v2a3 3 0 003 3"/></svg></i><b>' + s.best + '%</b><small>أعلى نتيجة</small></div><div><i class="rzsi"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M12 21a9 9 0 100-18 9 9 0 000 18z"/></svg></i><b>' + (ad ? rzMM(ad) : '—') + '</b><small>متوسط الوقت</small></div><div><i class="rzsi"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg></i><b>' + (n ? A.avg + '%' : '—') + '</b><small>متوسط درجاتك</small></div>');
             /* JIN */
             put('rzJin', rzJinHtml(s, A, Z, l), !n);
             /* chart */
@@ -11947,21 +11948,48 @@ html body #xpchk .xp-ok.xp-top:has(input:checked){background:#e7f8f1!important;b
 }
 </style>
 <style id="ec-polish">
-#s-exams .ec{border-radius:24px;padding:14px 12px 0;gap:9px;isolation:isolate;transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s}
-#s-exams .ec::before{content:"";position:absolute;z-index:-1;width:130px;height:130px;top:-62px;inset-inline-start:-40px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--tc) 30%,transparent),transparent 70%)}
-#s-exams .ec::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:linear-gradient(180deg,#ffffff40,transparent 40%);pointer-events:none}
-#s-exams .ec-st{align-self:stretch;text-align:center;padding:6px 10px;font-size:11px;letter-spacing:.01em;background:color-mix(in srgb,var(--tc) 14%,transparent);color:var(--tc);border:1px solid color-mix(in srgb,var(--tc) 28%,transparent)}
-body.dark #s-exams .ec-st{color:var(--tc)}
-#s-exams .ec-vis{height:66px}
-#s-exams .ec-ring{width:64px;height:64px;box-shadow:0 8px 20px -10px var(--tc)}
-#s-exams .ec-ring::before{inset:7px}
-#s-exams .ec-ring span{font-size:14.5px}
-#s-exams .ec-ic{width:58px;height:58px;border-radius:19px;transform:rotate(-6deg);box-shadow:0 10px 22px -12px var(--tc)}
-#s-exams .ec-ic svg{transform:rotate(6deg)}
-#s-exams .ec-t{font-size:14.5px}
-#s-exams .ec-m span{padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--tc) 8%,transparent)}
-#s-exams .ec-f{margin:4px -12px 0;padding:11px 6px;background:color-mix(in srgb,var(--tc) 12%,transparent);border-top:0}
-@media(hover:hover){#s-exams .ec:hover{transform:translateY(-4px);box-shadow:0 22px 36px -20px color-mix(in srgb,var(--tc) 70%,#0e1d4a)}}
+/* exam cards: two per row; a lone card takes the full width as a wide row */
+#s-exams .eg{--cols:2!important;gap:12px!important}
+@media(min-width:700px){#s-exams .eg{--cols:3!important}}
+#s-exams .eg:has(> .ec:only-of-type){--cols:1!important}
+#s-exams .ec{padding:0 0 12px!important;gap:8px;border-radius:24px;isolation:isolate;border:1px solid color-mix(in srgb,var(--tc) 18%,var(--x-ln));background:var(--x-card);box-shadow:0 16px 30px -24px color-mix(in srgb,var(--tc) 80%,#0e1d4a);transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s}
+#s-exams .ec-vis{position:relative;align-self:stretch;height:92px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(140deg,color-mix(in srgb,var(--tc) 92%,#fff),color-mix(in srgb,var(--tc) 70%,#1a1240));border-radius:0 0 22px 22px}
+#s-exams .ec-vis::before{content:"";position:absolute;width:120px;height:120px;top:-60px;inset-inline-end:-36px;border-radius:50%;background:#ffffff26}
+#s-exams .ec-vis::after{content:"";position:absolute;width:70px;height:70px;bottom:-38px;inset-inline-start:-18px;border-radius:50%;border:1.5px solid #ffffff38}
+#s-exams .ec-st{position:absolute;z-index:2;top:9px;inset-inline-start:9px;max-width:calc(100% - 18px);padding:4px 9px;font-size:10px;background:#ffffff33;color:#fff!important;border:1px solid #ffffff4d;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#s-exams .ec-ring{position:relative;z-index:1;width:60px;height:60px;margin-top:12px;background:conic-gradient(#fff calc(var(--p)*1%),#ffffff40 0);box-shadow:0 10px 22px -10px #0006}
+#s-exams .ec-ring::before{inset:6px;background:color-mix(in srgb,var(--tc) 80%,#1a1240)}
+#s-exams .ec-ring span{color:#fff;font-size:14px}
+#s-exams .ec-ic{position:relative;z-index:1;width:54px;height:54px;margin-top:12px;border-radius:18px;color:#fff;background:#ffffff2e;border:1.5px solid #ffffff59;box-shadow:0 10px 22px -12px #0007;transform:none}
+#s-exams .ec-ic svg{transform:none;width:26px;height:26px}
+#s-exams .ec-t{padding:2px 12px 0;font-size:14.5px;min-height:2.8em}
+#s-exams .ec-m{padding:0 10px;gap:5px}
+#s-exams .ec-m span{padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--tc) 9%,transparent);color:color-mix(in srgb,var(--tc) 60%,var(--x-mu))}
+#s-exams .ec-f{margin:4px 10px 0!important;align-self:stretch;padding:9px 6px;border:0;border-radius:14px;background:color-mix(in srgb,var(--tc) 13%,transparent)}
+/* lone card: wide row */
+#s-exams .ec:only-of-type{display:grid!important;grid-template-columns:104px minmax(0,1fr);grid-template-areas:"vis st" "vis t" "vis m" "vis f";align-items:center;justify-items:start;column-gap:14px;row-gap:6px;padding:10px!important;text-align:start}
+#s-exams .ec:only-of-type .ec-vis{grid-area:vis;width:104px;height:auto;min-height:118px;border-radius:18px}
+#s-exams .ec:only-of-type .ec-ring,#s-exams .ec:only-of-type .ec-ic{margin:0}
+#s-exams .ec:only-of-type .ec-st{grid-area:st;position:static;align-self:end;padding:4px 10px;font-size:10.5px;background:color-mix(in srgb,var(--tc) 14%,transparent);color:var(--tc)!important;border:1px solid color-mix(in srgb,var(--tc) 28%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none}
+#s-exams .ec:only-of-type .ec-t{grid-area:t;padding:0;font-size:16px;min-height:0;text-align:start}
+#s-exams .ec:only-of-type .ec-m{grid-area:m;padding:0;justify-content:flex-start}
+#s-exams .ec:only-of-type .ec-f{grid-area:f;margin:2px 0 0!important;justify-self:stretch;justify-content:space-between;padding:9px 12px}
+#s-exams .ec.perfect .ec-vis{background:linear-gradient(140deg,#ffd76a,#e8920c)}
+#s-exams .ec[data-tone=off]{filter:saturate(.6)}
+@media(hover:hover){#s-exams .ec:hover{transform:translateY(-4px);box-shadow:0 24px 38px -22px color-mix(in srgb,var(--tc) 85%,#0e1d4a)}#s-exams .ec:hover .ec-f{background:var(--tc);color:#fff}}
+#s-exams .ec:active{transform:scale(.97)}
+</style>
+<style id="rz-stats2">
+#s-results .rz-hero .rz-act button.certb{display:inline-flex;align-items:center;gap:7px;background:#fff;color:#243056}
+#s-results .rz-hero .rz-act button.certb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#s-results .rz .st4{gap:12px}
+#s-results .rz .st4>div{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:14px!important;border-radius:22px;border:1px solid color-mix(in srgb,var(--k) 22%,var(--rl));background:linear-gradient(150deg,color-mix(in srgb,var(--k) 13%,var(--rc)),var(--rc) 70%);box-shadow:0 14px 28px -22px var(--k)}
+#s-results .rz .st4>div::before{display:none}
+#s-results .rz .st4>div::after{content:"";position:absolute;width:90px;height:90px;inset-inline-end:-34px;bottom:-40px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--k) 22%,transparent),transparent 70%)}
+#s-results .rz .rzsi{grid-row:1/3;width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:var(--k);color:#fff;box-shadow:0 10px 18px -10px var(--k)}
+#s-results .rz .rzsi svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+#s-results .rz .st4 b{padding:0!important;font-size:22px!important;color:var(--rt)}
+#s-results .rz .st4 small{font-size:11.5px;font-weight:700;color:color-mix(in srgb,var(--k) 55%,var(--rm))}
 </style>
 </body>
 </html>
