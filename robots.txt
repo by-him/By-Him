@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://by-him.github.io/sitemap.xml
+Sitemap: https://by-him.github.io/By-Him/sitemap.xml
