@@ -4549,6 +4549,99 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           ref.child('paused/' + cur.id).update(pzData())
         }
 
+        /* ═══ ورقة الإجابة على الجهاز: تنجّي المحاولة لو الموبايل مات أو النت وقع ═══ */
+        var SH = { last: '', warn: 0 };
+        function shKey(id) { return 'byhim_sheet_' + String(id || '') + '_' + String(uid || '') }
+        function shSig(qs) { return (qs || []).map(function (q) { return String((q && q.q) || '') }).join('|').slice(0, 6000) }
+        function shSave() {
+          if (!cur || !uid || window.__gr) return;
+          try {
+            var body = JSON.stringify({
+              v: 1, ex: String(cur.id), uid: String(uid), at: Date.now(),
+              sig: shSig(cur.questions), qi: qi, left: Math.max(0, Math.round(XT)),
+              ans: ans
+            });
+            if (body === SH.last) return;
+            localStorage.setItem(shKey(cur.id), body);
+            SH.last = body;
+            SH.warn = 0;
+          } catch (e) { shWarn() }
+        }
+        function shLoad(id) {
+          try {
+            var raw = localStorage.getItem(shKey(id));
+            if (!raw) return null;
+            var o = JSON.parse(raw);
+            if (!o || o.v !== 1) return null;
+            if (String(o.ex) !== String(id)) return null;
+            if (String(o.uid) !== String(uid)) return null;
+            return o;
+          } catch (e) { return null }
+        }
+        function shClear(id) { try { localStorage.removeItem(shKey(id)) } catch (e) {} }
+        function shRestore(l, newerThan) {
+          if (!l) return false;
+          var o = shLoad(l.id);
+          if (!o) return false;
+          if (newerThan && +o.at <= +newerThan) return false;
+          if (o.sig !== shSig(l.questions)) return false;
+          if (!Array.isArray(o.ans) || o.ans.length !== (l.questions || []).length) return false;
+          ans = o.ans.map(function (v) { return v === undefined ? null : v });
+          qi = Math.min(Math.max(0, +o.qi || 0), l.questions.length - 1);
+          if (+o.left > 0) XT = +o.left;
+          window.__shRestored = true;
+          return true;
+        }
+        function shWarn() {
+          if (SH.warn) return;
+          SH.warn = 1;
+          try { sendPaint('warn', 0) } catch (e) {}
+        }
+        setInterval(function () { if (cur && CUR === 'solve') shSave() }, 1200);
+        addEventListener('pagehide', function () { try { shSave() } catch (e) {} });
+        document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { try { shSave() } catch (e) {} } });
+
+        /* ═══ حالة التسليم: بنبعت / بنحاول تاني / اتسلّمت ═══ */
+        var SEND = { el: null, again: null };
+        function sendPaint(state, n) {
+          if (!SEND.el) {
+            SEND.el = document.createElement('div');
+            SEND.el.id = 'svsend';
+            var host = document.querySelector('#s-solve .sv') || document.querySelector('#s-solve');
+            if (host) host.appendChild(SEND.el);
+          }
+          var txt = state === 'sent' ? 'اتسلّمت إجاباتك ✓'
+            : state === 'retry' ? ('النت واقع — بنحاول نبعت تاني' + (n > 1 ? ' (' + n + ')' : ''))
+            : state === 'warn' ? 'مش قادرين نحفظ على الجهاز — سيب الصفحة مفتوحة'
+            : state === 'restored' ? 'رجّعنا إجاباتك اللي كانت محفوظة'
+            : 'بنبعت إجاباتك…';
+          SEND.el.textContent = txt;
+          SEND.el.className = 'on ' + state;
+        }
+        function sendHide() { if (SEND.el) SEND.el.className = '' }
+        addEventListener('online', function () { if (SEND.again) { var f = SEND.again; SEND.again = null; f() } });
+        function deliver(up, id, done) {
+          var tries = 0, r = database.ref(R + '/users/' + uid);
+          window.__sending = 1;
+          sendPaint('sending', 0);
+          function attempt() {
+            tries++;
+            if (tries > 1) sendPaint('retry', tries - 1);
+            r.update(up).then(function () {
+              window.__sending = 0; SEND.again = null;
+              sendPaint('sent', 0);
+              shClear(id);
+              setTimeout(sendHide, 2000);
+              done && done();
+            }).catch(function () {
+              sendPaint('retry', tries);
+              SEND.again = attempt;
+              setTimeout(attempt, Math.min(20000, 700 * Math.pow(1.7, Math.min(tries, 6))));
+            });
+          }
+          attempt();
+        }
+
         function pzMark(id, why) {
           if (ref) ref.child('paused/' + id).update({
             status: 'waiting',
@@ -4649,6 +4742,8 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           });
           qi = Math.min(+p.qi || 0, cur.questions.length - 1);
           XT = Math.max(1, +p.left || 0);
+          window.__shRestored = false;
+          shRestore(l, p.seen);
           window.__t0 = Date.now() - (+p.used || 0) * 1000;
           window.__gr = false;
           window.__rvBack = false;
@@ -4658,6 +4753,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           $('.qtop .tg', S).textContent = cur.title;
           showQ();
           go('solve');
+          if (window.__shRestored) { sendPaint('restored', 0); setTimeout(sendHide, 4500) }
           ref.child('paused/' + l.id).update({
             status: 'active',
             seen: Date.now()
@@ -5199,11 +5295,18 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           cur = l;
           qi = 0;
           ans = new Array(l.questions.length).fill(null);
+          window.__shRestored = false;
+          if (shRestore(l)) {
+            $$('#s-solve .xt').forEach(e => {
+              e.textContent = String(Math.floor(XT / 60)).padStart(2, '0') + ':' + String(Math.floor(XT % 60)).padStart(2, '0')
+            })
+          }
           const S = $('#s-solve');
           $('.segs', S).innerHTML = l.questions.map(() => '<span></span>').join('');
           $('.qtop .tg', S).textContent = l.title;
           showQ();
           go('solve');
+          if (window.__shRestored) { sendPaint('restored', 0); setTimeout(sendHide, 4500) }
           ref.child('paused/' + l.id).set(Object.assign(pzData(), {
             title: l.title,
             qs: l.questions,
@@ -5806,22 +5909,27 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             up['pending/' + exId] = Date.now();
             up['approved/' + exId] = null;
             up['paused/' + exId] = null;
-            r.update(up).catch(() => banner('التسليم ما وصلش', 'اتأكد من النت وافتح الامتحان تاني.', true));
-            window.__resEx = null;
-            cur = null;
-            go('exams');
-            setTimeout(() => {
-              try {
-                exams()
-              } catch (e) {}
-            }, 60);
-            banner(timeout ? 'الوقت خلص واتسلّم الامتحان' : 'اتسلّم الامتحان', 'جاري تصحيح المقالي عند الأستاذ، والدرجة هتظهر لك أول ما يخلّص.');
+            const __exE = exId;
+            deliver(up, __exE, () => {
+              window.__resEx = null;
+              cur = null;
+              go('exams');
+              setTimeout(() => {
+                try {
+                  exams()
+                } catch (e) {}
+              }, 60);
+              banner(timeout ? 'الوقت خلص واتسلّم الامتحان' : 'اتسلّم الامتحان', 'جاري تصحيح المقالي عند الأستاذ، والدرجة هتظهر لك أول ما يخلّص.');
+            });
             return
           }
-          r.child('approved/' + cur.id).set(p);
-          r.child('pending/' + cur.id).remove();
-          r.child('paused/' + cur.id).remove();
-          r.child('history').push({
+          const __hid = cur.id,
+            __hk = r.child('history').push().key,
+            __up2 = {};
+          __up2['approved/' + __hid] = p;
+          __up2['pending/' + __hid] = null;
+          __up2['paused/' + __hid] = null;
+          __up2['history/' + __hk] = {
             exId: cur.id,
             title: cur.title,
             score: p,
@@ -5844,17 +5952,19 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
               right: q.os[q.a],
               cat: /ترجم|translat|[\u0600-\u06FF]/i.test(q.q + q.os.join('')) ? 'الترجمة' : /_{2,}|\.{3,}/.test(q.q) ? 'القواعد والمفردات' : 'القصة والفهم'
             }).filter(Boolean)
+          };
+          deliver(__up2, __hid, () => {
+            window.__resEx = __hid;
+            cur = null;
+            results();
+            go('results');
+            if (timeout) banner('الوقت خلص', 'الامتحان اتسلّم لوحده بالإجابات اللي حلّيتها.');
           });
-          window.__resEx = cur.id;
-          cur = null;
-          results();
-          go('results');
-          if (timeout) banner('الوقت خلص', 'الامتحان اتسلّم لوحده بالإجابات اللي حلّيتها.')
         }
         setInterval(() => {
           if (!cur || CUR !== 'solve') return;
           $$('#s-solve .xt').forEach(e => e.classList.toggle('warn', XT <= 60));
-          if (XT <= 0 && !window.__gr) submitFlow(true)
+          if (XT <= 0 && !window.__gr && !window.__sending) submitFlow(true)
         }, 500);
         const RMo = () => false;
         const mm = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
@@ -7810,7 +7920,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           if (!STEPNET) return;
           var on = navigator.onLine;
           STEPNET.className = 'xp-step ' + (on ? 'ok' : 'no');
-          NETTXT.textContent = on ? 'النت شغال' : 'النت واقف — الامتحان محفوظ محليًا وهيتابع أول ما يرجع';
+          NETTXT.textContent = on ? 'النت شغال' : 'النت واقف — إجاباتك محفوظة على الجهاز وهنحاول نبعت أول ما يرجع';
           NETPILL.textContent = on ? 'متصل' : 'منقطع';
         }
 
@@ -13716,6 +13826,23 @@ body.dark #xpchk .xp-act .xs-no{color:#9aa6c6!important}
   font-size:24px!important;font-weight:800!important;letter-spacing:.04em!important;
   box-shadow:0 12px 24px -12px #2d5bffcc!important;opacity:1!important
 }
+</style>
+
+<style>
+/* ── حالة التسليم: بنبعت / بنحاول تاني / اتسلّمت / رجّعنا ورقتك ── */
+#s-solve #svsend{
+  position:absolute;left:50%;transform:translateX(-50%);
+  bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:60;display:none;
+  align-items:center;gap:8px;padding:9px 16px;border-radius:99px;
+  font-size:12.5px;font-weight:700;white-space:nowrap;
+  box-shadow:0 14px 28px -16px #000000cc
+}
+#s-solve #svsend.on{display:inline-flex}
+#s-solve #svsend.sending{background:#172d7c;color:#fff}
+#s-solve #svsend.retry{background:#ffb020;color:#3a2400}
+#s-solve #svsend.sent{background:#0f9d6e;color:#fff}
+#s-solve #svsend.warn{background:#ffe9e5;color:#c23a28}
+#s-solve #svsend.restored{background:#2d5bff;color:#fff}
 </style>
 
 </body>
