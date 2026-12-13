@@ -1,4 +1,4 @@
-             th: (Array.isArray(m.theme) && m.theme.length > 1) ? m.theme : (THEME[l.id] || ['#5b82ff', '#2d5bff']),
+2d5bff']),
 @@ -4359,7 +4372,7 @@
                custom: true
              } : null
@@ -48,3 +48,9 @@
 +            });
 +          examSl.forEach(x => out.push(x));
            Object.keys(pz).forEach(id => {
+             const q = pz[id] || {};
+             if (q.status !== 'waiting' && q.status !== 'approved') return;
+@@ -4937,7 +4963,24 @@
+             cta: ''
+           }));
+           if (!out.some(x => x.k === 'ann')) out
