@@ -1,0 +1,17 @@
+--- a/By-Him/index.html
++++ b/By-Him/index.html
+@@ -10457,6 +10457,14 @@
+             '#vsx .vsst b{color:#ffd15c}' +
+             '#vsx .vscd{margin:6px 0 0;text-align:center;font-size:34px;font-weight:900;color:#ffd15c;letter-spacing:.02em}' +
+             '#vsx .vscd[hidden]{display:none}' +
++            /* شبكة ٢×٢: الكارت عمودي في النص، والعلامة في الركن — كانت الكروت
++               بتترص أفقي جوه عمودين فالنص بيلف حرف حرف والكلام يدخل في بعضه */
++            '#s-solve .amcq[data-cols="2"]{gap:10px!important;align-items:stretch!important}' +
++            '#s-solve .amcq[data-cols="2"]>button.op{flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:6px!important;padding:14px 10px!important;min-height:104px!important;height:100%!important;overflow:hidden!important}' +
++            '#s-solve .amcq[data-cols="2"]>button.op .lt{position:static!important;inset:auto!important;order:-1!important;margin:0!important;transform:none!important;width:30px!important;height:30px!important;font-size:12px!important;border-radius:10px!important}' +
++            '#s-solve .amcq[data-cols="2"]>button.op .opt{flex:0 0 auto!important;width:100%!important;padding:0!important;text-align:center!important;font-size:14px!important;line-height:1.45!important;overflow-wrap:anywhere!important;white-space:normal!important;text-overflow:clip!important;unicode-bidi:plaintext}' +
++            '#s-solve .amcq[data-cols="2"]>button.op .mk{position:absolute!important;top:8px!important;inset-inline-start:8px!important;margin:0!important;flex:none!important}' +
++            '@media (max-width:360px){#s-solve .amcq[data-cols="2"]>button.op{min-height:96px!important;padding:12px 8px!important}#s-solve .amcq[data-cols="2"]>button.op .opt{font-size:13.5px!important}}' +
+             /* شريط الخصم جوّه الامتحان */
+             '#s-solve .chx{display:flex;align-items:center;gap:9px;margin-top:9px;padding:8px 10px;border-radius:17px;background:linear-gradient(180deg,#ffffff26,#ffffff12);border:1px solid #ffffff2e;box-shadow:0 6px 16px -14px #000}' +
+             '#s-solve .chx[hidden]{display:none}' +
