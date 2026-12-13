@@ -1,50 +1,55 @@
-k === 'ann' ? 'ann|' + String(x.title || '') : (x.id ? x.k + '|' + x.id : '');
-+            if (key) {
-+              if (seenOut[key]) return;
-+              seenOut[key] = 1
-+            }
-+            uniqOut.push(x)
-+          });
-+          return uniqOut
-         }
+t card = document.getElementById('bdgCard');
++          if (!card) return;
++          const list = bdList(),
++            on = list.filter(x => x.on).length;
++          card.hidden = false;
++          document.getElementById('bdgN').textContent = on + ' من ' + list.length;
++          document.getElementById('bdgG').innerHTML = list.map(x =>
++            '<div class="bdg-i' + (x.on ? ' on' : '') + '"><u>' + x.i + '</u><b>' + x.n + '</b><small>' + x.d + '</small></div>').join('')
++        }
++        /* __BD_END__ */
++
++
++        /* __WK_BEGIN__ */
++        /* تقرير الأسبوع — من history اللي في الجهاز. قراءة بس. */
++        function wkSplit() {
++          const now = Date.now(),
++            wk = 6048e5,
++            h = hist();
++          const inA = h.filter(x => now - (+x.time || 0) <= wk),
++            inB = h.filter(x => now - (+x.time || 0) > wk && now - (+x.time || 0) <= wk * 2);
++          const avg = a => a.length ? Math.round(a.reduce((x, y) => x + (+y.score || 0), 0) / a.length) : null;
++          return { a: inA, b: inB, avgA: avg(inA), avgB: avg(inB) }
++        }
++        function wkSync() {
++          const card = document.getElementById('wkCard');
++          if (!card) return;
++          const d = wkSplit();
++          if (!d.a.length) { card.hidden = true; return }
++          card.hidden = false;
++          const best = Math.max(...d.a.map(x => +x.score || 0));
++          const mins = Math.round(d.a.reduce((x, y) => x + (+y.dur || 0), 0) / 60);
++          document.getElementById('wkS').innerHTML =
++            '<div><b>' + d.a.length + '</b><small>محاولة</small></div>' +
++            '<div><b>' + d.avgA + '%</b><small>المتوسط</small></div>' +
++            '<div><b>' + best + '%</b><small>أعلى درجة</small></div>';
++          const diff = d.avgB == null ? null : d.avgA - d.avgB,
++            cls = diff == null ? 'eq' : diff > 0 ? 'up' : diff < 0 ? 'dn' : 'eq',
++            txt = diff == null ? 'أول أسبوع ليك' : (diff > 0 ? '+' : '') + diff + '% عن الأسبوع اللي فات';
++          document.getElementById('wkD').innerHTML = '<em class="' + cls + '">' + txt + '</em><span>' + (mins ? mins + ' دقيقة داخل الامتحانات' : '') + '</span>';
++          const worst = d.a.slice().sort((x, y) => (+x.score || 0) - (+y.score || 0))[0],
++            w = document.getElementById('wkW');
++          if (worst && +worst.score < 80) {
++            w.hidden = false;
++            w.innerHTML = 'أكتر حاجة محتاجة مراجعة: <b dir="auto">' + esc(worst.title || 'امتحان') + '</b> · ' + (+worst.score || 0) + '%';
++          } else { w.hidden = true; w.innerHTML = '' }
++        }
++        /* __WK_END__ */
++
+         let utTab = 'ex';
  
-         function exsGo(i, box) {
-@@ -5077,16 +5119,26 @@
-           if (uid && Date.now() - (EXS.topAt || 0) > 3e5) {
-             EXS.topAt = Date.now();
-             database.ref(R + '/users').once('value').then(sn => {
--              EXS.top = Object.values(sn.val() || {}).map(u => {
--                const sc = Object.values((u && u.history) || {}).map(h => h && h.score).filter(v => typeof v === 'number');
--                const n = u && ((u.google || {}).name || (u.profile || {}).name || u.name);
--                return n && sc.length ? { n: String(n), best: Math.max(...sc), avg: sc.reduce((x, y) => x + y, 0) / sc.length } : null
--              }).filter(Boolean).sort((x, y) => y.best - x.best || y.avg - x.avg).slice(0, 3);
-+              const all = sn.val() || {};
-+              /* لوحة الصدارة: نفس القراءة، بس بالمعدل وبرقم كل طالب. مفيش قراءة زيادة. */
-+              EXS.lb = Object.keys(all).map(k => {
-+                const u = all[k];
-+                if (!u || u.removed || u.kicked) return null;
-+                const sc = Object.values(u.history || {}).map(h => h && h.score).filter(v => typeof v === 'number' && v >= 0 && v <= 100);
-+                const n = (u.google || {}).name || (u.profile || {}).name || u.name;
-+                return n && sc.length ? {
-+                  u: k,
-+                  n: String(n),
-+                  c: sc.length,
-+                  best: Math.max(...sc),
-+                  avg: Math.round(sc.reduce((x, y) => x + y, 0) / sc.length)
-+                } : null
-+              }).filter(Boolean).sort((a, b) => b.avg - a.avg || b.c - a.c || String(a.n).localeCompare(String(b.n), 'ar'));
-               exSlide()
-             }).catch(() => {})
-           }
-           const sl = exsSlides(),
--            sig = sl.map(x => [x.k, x.id, x.title, x.meta, x.g1, x.g2].join('~')).join('|');
-+            sig = sl.map(x => [x.k, x.id, x.title, x.meta, x.g1, x.g2, x.lbHtml || ''].join('~')).join('|');
-           if (sig === EXS.sig) return;
-           EXS.sig = sig;
-           EXS.n = sl.length;
-@@ -5108,7 +5160,7 @@
-           box.hidden = false;
-           box.innerHTML = '<div class="exs-vp"><div class="exs-tr">' + sl.map(x =>
-             '<article class="exs-s k-' + x.k + '" style="--g1:' + esc(x.g1) + ';--g2:' + esc(x.g2) + '"><span class="exs-c1"></span><span class="exs-c2"></span>' +
--            (x.top ? '<span class="exs-tag">' + esc(x.tag) + '</span><ol class="tp3">' + x.top.map((t, i) => '<li><i>' + (i + 1) + '</i><span dir="auto">' + esc(t.n) + '</span><b dir="ltr">' + t.best + '%</b></li>').join('') + '</ol></article>' :
-+            (x
+         function utSetTab(t) {
+@@ -13067,6 +13188,41 @@
+ .lb3 li{padding:3px 9px}
+ .lb-note{font-size:11px;font-weight:700;opacity:.82;white-space:nowrap}
+ .lb-bs{flex:none;font-style:normal;font-size:10.5px;font-weight:700;opacity:.7;white-s
