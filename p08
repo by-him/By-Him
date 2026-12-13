@@ -1,0 +1,39 @@
+roperty('--g1', '#ff6a55');
++          PSH.style.setProperty('--g2', '#c2410c');
++          PSH.hidden = false;
++          PSH.classList.remove('off');
++          void PSH.offsetWidth;
++          PSH.classList.add('on');
++          PSH.querySelector('.xs-card').scrollTop = 0;
++        }
++        document.addEventListener('click', function (e) {
++          var b = e.target.closest('#mbBtn');
++          if (!b) return;
++          e.preventDefault();
++          try { mbOpen() } catch (err) {}
++        });
++        /* نفس الشيت بيخدم الاتنين، ف العنوان بيرجع لورقة الإجابة قبل ما تفتح. */
++        document.addEventListener('click', function (e) {
++          if (!e.target.closest('.pprt')) return;
++          var t = document.querySelector('#psheet .xs-tag');
++          if (t) t.textContent = 'ورقة الإجابة';
++        }, true);
++        /* __MB_END__ */
++        (function () {
++          var host = document.querySelector('.ph');
++          if (!host || document.getElementById('psheet')) return;
++          host.insertAdjacentHTML('beforeend', '<div class="xs ps" id="psheet" hidden><div class="xs-bg" data-pno></div><div class="xs-card" role="dialog" aria-modal="true" aria-labelledby="psT"><div class="xs-hd"><span class="xs-grab"></span><div class="xs-top"><span class="xs-ic"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="xs-tag">ورقة الإجابة</span></div><h2 id="psT"></h2><p class="xs-poem ps-meta"></p></div><div class="xs-body"><div class="ps-sum"></div><div class="ps-list"></div><div class="xs-act"><button type="button" class="xs-no" data-pno>إغلاق</button></div></div></div></div>');
++          var PSH = document.getElementById('psheet');
++          function close() { PSH.classList.add('off'); PSH.classList.remove('on'); setTimeout(function () { PSH.hidden = true; PSH.classList.remove('off') }, 300) }
++          PSH.addEventListener('click', function (e) { if (e.target.closest('[data-pno]')) close() });
++          document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !PSH.hidden) close() });
++          var btn = document.createElement('button');
++          btn.type = 'button'; btn.className = 'certb certh pprt'; btn.hidden = true;
++          btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h4"/></svg>ورقة الإجابة';
++          var cert = document.querySelector('#s-results .certb');
++          if (cert && cert.parentNode) cert.parentNode.insertBefore(btn, cert.nextSibling);
++          function curH() {
++            var s = stats();
++            return (window.__resEx && s.h.slice().reverse().find(function (x) { return x.exId === window.__resEx })) || s.last || null;
++          }
++          btn.onclick = function () { var h = curH(); if (h) { try { psPaint(h) } catch (e) { banner('الورقة ما فتحتش', 'جرّب تاني.', tr
