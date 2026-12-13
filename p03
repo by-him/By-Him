@@ -1,0 +1,36 @@
+* لوحة الصدارة: نفس القراءة، بس بالمعدل وبرقم كل طالب. مفيش قراءة زيادة. */
++              EXS.lb = Object.keys(all).map(k => {
++                const u = all[k];
++                if (!u || u.removed || u.kicked) return null;
++                const sc = Object.values(u.history || {}).map(h => h && h.score).filter(v => typeof v === 'number' && v >= 0 && v <= 100);
++                const n = (u.google || {}).name || (u.profile || {}).name || u.name;
++                return n && sc.length ? {
++                  u: k,
++                  n: String(n),
++                  c: sc.length,
++                  best: Math.max(...sc),
++                  avg: Math.round(sc.reduce((x, y) => x + y, 0) / sc.length)
++                } : null
++              }).filter(Boolean).sort((a, b) => b.avg - a.avg || b.c - a.c || String(a.n).localeCompare(String(b.n), 'ar'));
+               exSlide()
+             }).catch(() => {})
+           }
+           const sl = exsSlides(),
+-            sig = sl.map(x => [x.k, x.id, x.title, x.meta, x.g1, x.g2].join('~')).join('|');
++            sig = sl.map(x => [x.k, x.id, x.title, x.meta, x.g1, x.g2, x.lbHtml || ''].join('~')).join('|');
+           if (sig === EXS.sig) return;
+           EXS.sig = sig;
+           EXS.n = sl.length;
+@@ -5095,7 +5160,7 @@
+           box.hidden = false;
+           box.innerHTML = '<div class="exs-vp"><div class="exs-tr">' + sl.map(x =>
+             '<article class="exs-s k-' + x.k + '" style="--g1:' + esc(x.g1) + ';--g2:' + esc(x.g2) + '"><span class="exs-c1"></span><span class="exs-c2"></span>' +
+-            (x.top ? '<span class="exs-tag">' + esc(x.tag) + '</span><ol class="tp3">' + x.top.map((t, i) => '<li><i>' + (i + 1) + '</i><span dir="auto">' + esc(t.n) + '</span><b dir="ltr">' + t.best + '%</b></li>').join('') + '</ol></article>' :
++            (x.lbHtml ? '<div class="exs-top"><span class="exs-tag">' + esc(x.tag) + '</span><span class="lb-note">' + esc(x.lbNote) + '</span></div><ol class="tp3 lb3">' + x.lbHtml + '</ol></article>' : x.top ? '<span class="exs-tag">' + esc(x.tag) + '</span><ol class="tp3">' + x.top.map((t, i) => '<li><i>' + (i + 1) + '</i><span dir="auto">' + esc(t.n) + '</span><b dir="ltr">' + t.best + '%</b></li>').join('') + '</ol></article>' :
+             '<div class="exs-top"><span class="exs-tag">' + esc(x.tag) + '</span><span class="exs-ic">' + x.ic + '</span></div>' +
+             '<div class="exs-row"><div class="exs-tx"><h3 dir="auto">' + esc(x.title) + '</h3><p>' + esc(x.meta) + '</p></div>' +
+             (x.cta ? '<button type="button" class="exs-go" ' + (x.go ? 'data-go="' + esc(x.go) + '"' : 'data-lvl="' + esc(x.id) + '"') + '>' + esc(x.cta) + EXS_ARR + '</button>' : '') +
+@@ -5131,13 +5196,13 @@
+             if (pz[l.id]) return pausedCard(l, pz[l.id]);
+             const mt = exMeta(l),
+               k = a !== undefined ? 'done' : p ? 'rev' : mt.up ? 'up' : mt.open
