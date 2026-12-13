@@ -1,0 +1,20 @@
+name: restore-index
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: restore the real index.html from the last good commit
+        run: |
+          set -e
+          curl -sSL -o index.html https://raw.githubusercontent.com/by-him/By-Him/c6d8d40/index.html
+          wc -c index.html
+          git config user.name "restore-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add index.html
+          git commit -m "restore full index.html" || echo "nothing to commit"
+          git push
