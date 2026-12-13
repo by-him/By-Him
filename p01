@@ -1,39 +1,4 @@
-2d5bff']),
-@@ -4359,7 +4372,7 @@
-               custom: true
-             } : null
-           }).filter(Boolean);
--          const all = [...BUILTIN_ALL, ...custom].filter(l => {
-+          const all = [...BUILTIN_ALL, ...custom].filter((l, i, arr) => arr.findIndex(y => y.id === l.id) === i).filter(l => {
-             const m = META[l.id] || {};
-             if (m.removed) return false;
-             if (+m.closesAt && n >= +m.closesAt) {
-@@ -4395,6 +4408,7 @@
-               minutes: em.min,
-               lessons: em.lessons,
-               q: qn(l),
-+              qj: l.custom ? ((CUSTOM[l.id] && CUSTOM[l.id].qj) || (l.questions && l.questions.length ? JSON.stringify(l.questions) : null)) : null,
-               opensAt: em.opensAt || null,
-               closesAt: em.closesAt || null,
-               deletedAt: NOW(),
-@@ -4870,6 +4884,10 @@
-         const EXS_ARR = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arr"/></svg>';
-         const EXS_MEGA = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/></svg>';
- 
-+        function lbFirst(n) {
-+          const t = String(n || '').trim().split(/\s+/);
-+          return t[0] || 'طالب';
-+        }
-         function exsSlides() {
-           const n = NOW(),
-             ap = U.approved || {},
-@@ -4903,10 +4921,18 @@
-             }
-           };
-           const out = [];
--          info.filter(x => x.ts && n - x.ts < 6048e5).sort((a, b) => b.ts - a.ts).slice(0, 2)
--            .forEach(x => out.push(mk('new', 'نزل جديد', x, x.mt.open ? 'ابدأ الآن' : 'التفاصيل')));
--          info.filter(x => x.mt.open).slice(0, 3)
+0, 3)
 -            .forEach(x => out.some(o => o.id === x.l.id) || out.push(mk('open', 'متاح الآن', x, 'ابدأ الآن')));
 +          /* امتحانين بس في السلايدر: المتاح أولاً، وبعده الجديد. تلاتة أو أكتر كانوا بيتكرروا
 +             في الشكل وياخدوا مكان باقي السلايدات. */
@@ -50,7 +15,40 @@
            Object.keys(pz).forEach(id => {
              const q = pz[id] || {};
              if (q.status !== 'waiting' && q.status !== 'approved') return;
-@@ -4937,7 +4963,24 @@
+@@ -4950,7 +4963,24 @@
              cta: ''
            }));
-           if (!out.some(x => x.k === 'ann')) out
+           if (!out.some(x => x.k === 'ann')) out.push({ k: 'ann', id: '', tag: 'آخر الأخبار', title: 'مفيش أخبار جديدة', meta: 'إعلانات ورسايل المعلم هتظهر هنا', g1: '#2d5bff', g2: '#8a5cff', ic: EXS_MEGA, cta: '' });
+-          if (EXS.top && EXS.top.length) out.push({ k: 'top', id: '', tag: 'أوائل الموقع', title: EXS.top.map(t => t.n + t.best).join(), meta: '', top: EXS.top, g1: '#1c255c', g2: '#0c1131', ic: '', cta: '' });
++          if (EXS.lb && EXS.lb.length > 1) {
++            const meI = EXS.lb.findIndex(r => r.u === uid),
++              rows = EXS.lb.slice(0, 3).map((r, i) => [r, i]);
++            if (meI >= 3) rows.push([EXS.lb[meI], meI]);
++            out.push({
++              k: 'lb',
++              id: '',
++              tag: 'لوحة الصدارة',
++              title: '',
++              meta: '',
++              lbHtml: rows.map(x => '<li class="' + (x[0].u === uid ? 'me' : '') + (x[1] >= 3 ? ' more' : '') + '"><i>' + (x[1] + 1) + '</i><span dir="auto">' + esc(lbFirst(x[0].n)) + '</span><em class="lb-bs">أعلى ' + x[0].best + '%</em><b dir="ltr">' + x[0].avg + '%</b></li>').join(''),
++              lbNote: 'بالمعدل · ' + EXS.lb.length + (EXS.lb.length === 1 ? ' طالب' : ' طلاب'),
++              g1: '#1c255c',
++              g2: '#0c1131',
++              ic: '',
++              cta: ''
++            })
++          }
+           const st = stats();
+           if (st.n > 0) out.push({
+             k: 'st',
+@@ -4975,7 +5005,19 @@
+             ic: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-exam"/></svg>',
+             cta: ''
+           });
+-          return out
++          /* كل حاجة تظهر مرة واحدة: الامتحان ميتكررش في السلايدر لو دخل مرتين في الداتا،
++             والإعلان اللي نفس نصه ميتكررش كسلايدين. */
++          const uniqOut = [],
++            seenOut = {};
++          out.forEach(x => {
++            const key = x.
