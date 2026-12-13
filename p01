@@ -1,0 +1,74 @@
+يدنا دلوقتي */
++          WLreq = null,     /* طلب لسه بيرجع */
++          WLgen = 0,        /* رقم الطلب، عشان طلب رجع بعد ما الطالب خرج ميتسابش */
++          WLwant = false,   /* إحنا عايزينه دلوقتي */
++          WLfail = 0;       /* لو المتصفح رفض، منحاولش تاني على طول */
++        function wlCan() {
++          try { return !!(navigator && navigator.wakeLock && typeof navigator.wakeLock.request === 'function') } catch (e) { return false }
++        }
++        function wlShould() {
++          let inExam = false,
++            allowed = true;
++          try { inExam = (typeof CUR !== 'undefined' && CUR === 'solve') } catch (e) {}
++          try { allowed = flagExam('wakelock') } catch (e) { allowed = true }
++          let hidden = false;
++          try { hidden = !!document.hidden } catch (e) {}
++          return inExam && allowed && !hidden
++        }
++        function wlOn() {
++          WLwant = true;
++          if (!wlCan()) return;
++          if (WL || WLreq) return;
++          if (WLfail && Date.now() - WLfail < 30000) return;
++          const g = ++WLgen;
++          let p;
++          try { p = navigator.wakeLock.request('screen') } catch (e) { WLwant = false; WLfail = Date.now(); return }
++          const req = p.then(sent => {
++            if (WLreq === req) WLreq = null;
++            if (g !== WLgen || !WLwant || !wlShould()) {
++              try { sent.release() } catch (e) {}
++              return
++            }
++            WL = sent;
++            try {
++              sent.addEventListener('release', () => {
++                if (WL === sent) WL = null;
++                if (WLwant) setTimeout(() => { try { wlSync() } catch (e) {} }, 250)
++              })
++            } catch (e) {}
++          }, () => {
++            if (WLreq !== req) return;
++            WLreq = null;
++            WLwant = false;
++            WLfail = Date.now()
++          });
++          WLreq = req
++        }
++        function wlOff() {
++          WLwant = false;
++          WLgen++;
++          WLreq = null;
++          const w = WL;
++          WL = null;
++          try { if (w && !w.released) w.release() } catch (e) {}
++        }
++        function wlSync() {
++          if (wlShould()) wlOn();
++          else wlOff()
++        }
++        try {
++          setInterval(() => { try { wlSync() } catch (e) {} }, 2000);
++          document.addEventListener('visibilitychange', () => { try { wlSync() } catch (e) {} });
++          window.addEventListener('pagehide', () => { try { wlOff() } catch (e) {} });
++          window.addEventListener('pageshow', () => { try { wlSync() } catch (e) {} });
++        } catch (e) {}
++        /* __WL_END__ */
++
+         let utTab = 'ex';
+ 
+         function utSetTab(t) {
+@@ -6463,6 +6558,7 @@
+         function mbSync() {
+           var btn = document.getElementById('mbBtn');
+           if (!btn) return;
++          if (!flagOn('bank')) { btn.hidden =
