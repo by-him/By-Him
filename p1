@@ -1,0 +1,15 @@
+--- a/index.html	2026-12-13 13:50:29.081737251 +0200
++++ b/index.html	2026-12-13 13:50:29.083207087 +0200
+@@ -14487,6 +14487,11 @@
+ #s-profile #mbBtn[hidden]{display:none}
+ 
+ </style>
+-</body>
++<style>#s-exams .ec-gp{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:color-mix(in srgb,var(--x-card) 93%,var(--tc))!important}
++#s-exams .ec-st,#s-exams .ec-ic{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:color-mix(in srgb,var(--x-card) 93%,var(--tc))!important}
++#s-exams .ec[data-k=up] .ec-gp,#s-exams .ec[data-k=lock] .ec-gp{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:grayscale(.8)!important}
++#s-exams .ec::before{filter:none!important;background:radial-gradient(circle at 50% 50%,var(--tc) 0%,transparent 70%)!important}
++*{will-change:auto!important}</style><style>#s-exams .exs-tr{will-change:auto!important}
++#s-exams .exs-dots i.on::after{animation:none!important}</style></body>
+ </html>
+ 
