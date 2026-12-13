@@ -1,5 +1,5 @@
---- a/index.html
-+++ b/index.html
+--- a/index.html	2026-12-13 02:55:45.709018877 +0200
++++ b/index.html	2026-12-13 02:55:45.710241352 +0200
 @@ -2740,7 +2740,7 @@
                    <use href="#i-hist" />
                  </svg></span><span class="f1"><b>السجل الكامل</b><small>كل نتائج محاولاتك</small></span><svg class="ic pfv" viewBox="0 0 24 24">
@@ -19,37 +19,30 @@
          }
          let META = {},
            CUSTOM = {},
-@@ -4313,6 +4314,16 @@
-             return l
-           })
-         }
-+        /* امتحان مؤقته خلص = الكارت بيتقفل. من غير ده الطالب اللي يفتحه بعد ما الوقت يخلص
-+           بياخد ورقة فاضية تتسلّم لوحدها على طول. */
-+        function examTimerClosed(examId, tm, now) {
-+          tm = tm || {};
-+          if (tm.type !== 'exam_start' || tm.locked === true) return false;
-+          const ex = tm.exId == null ? '' : String(tm.exId), end = +tm.endTime || 0;
-+          if (!ex || !end) return false;
-+          if (String(examId) !== ex) return false;
-+          return now >= end;
+@@ -4371,7 +4372,7 @@
+               custom: true
+             } : null
+           }).filter(Boolean);
+-          const all = [...BUILTIN_ALL, ...custom].filter(l => {
++          const all = [...BUILTIN_ALL, ...custom].filter((l, i, arr) => arr.findIndex(y => y.id === l.id) === i).filter(l => {
+             const m = META[l.id] || {};
+             if (m.removed) return false;
+             if (+m.closesAt && n >= +m.closesAt) {
+@@ -4883,6 +4884,10 @@
+         const EXS_ARR = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arr"/></svg>';
+         const EXS_MEGA = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/></svg>';
+ 
++        function lbFirst(n) {
++          const t = String(n || '').trim().split(/\s+/);
++          return t[0] || 'طالب';
 +        }
-         const exMeta = l => {
-           const m = META[l.id] || {},
-             les = Array.isArray(m.lessons) ? m.lessons : String(m.lessons || '').split(/[\n،,]+/);
-@@ -4320,12 +4331,14 @@
-           const oa = +m.opensAt || 0,
-             ca = +m.closesAt || 0,
-             on = m.open !== false,
--            up = !!(oa && NOW() < oa) && on;
-+            up = !!(oa && NOW() < oa) && on,
-+            tclosed = examTimerClosed(l.id, window.__TM, NOW());
-           return {
-             min: Math.max(1, +m.minutes || Math.max(5, Math.round(qn(l) * 1.5))),
-             lessons: L2.length ? L2 : (DEF_LES[l.id] || []),
--            open: on && !up,
-+            open: on && !up && !tclosed,
-             up,
-+            tclosed: tclosed,
-             opensAt: oa,
-             closesAt: ca,
-             th: (Array.isArray(m.theme) && m.theme.length > 1) ? m.theme : (THEME[l.id] || ['#5b82ff', '#
+         function exsSlides() {
+           const n = NOW(),
+             ap = U.approved || {},
+@@ -4916,10 +4921,18 @@
+             }
+           };
+           const out = [];
+-          info.filter(x => x.ts && n - x.ts < 6048e5).sort((a, b) => b.ts - a.ts).slice(0, 2)
+-            .forEach(x => out.push(mk('new', 'نزل جديد', x, x.mt.open ? 'ابدأ الآن' : 'التفاصيل')));
+-          info.filter(x => x.mt.open).slice(
