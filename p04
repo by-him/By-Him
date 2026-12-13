@@ -1,29 +1,10 @@
-<span class="ps-g ' + k + '"><bdi dir="ltr">' + psNum(it.g) + ' / ' + psNum(it.pts) + '</bdi></span>';
-+        }
-+        function psAns(it) {
-+          if (it.wrongOnly) return '<div class="ps-ans"><span class="ps-k">إجابتك</span><b class="bad" dir="auto">' + esc(it.mine || 'من غير إجابة') + '</b><span class="ps-k">الصح</span><b class="good" dir="auto">' + esc(it.right || '—') + '</b></div>';
-+          if (it.t === 'mcq') return '<ul class="ps-os">' + it.os.map(function (o, i) {
-+            var right = i === it.a, mine = i === it.m;
-+            return '<li class="' + (right ? 'good' : mine ? 'bad' : '') + '"><span class="ps-l">' + 'ABCDEF'[i] + '</span><em dir="auto">' + esc(o) + '</em>' + (right ? '<i class="ps-ic">✓</i>' : mine ? '<i class="ps-ic">✗</i>' : '') + '</li>';
-+          }).join('') + '</ul>';
-+          if (it.t === 'tf') return '<div class="ps-ans"><span class="ps-k">إجابتك</span><b class="' + (it.m === it.k ? 'good' : 'bad') + '">' + (it.m === 'T' ? 'صح' : it.m === 'F' ? 'غلط' : 'من غير إجابة') + '</b><span class="ps-k">الصح</span><b class="good">' + (it.k === 'T' ? 'صح' : it.k === 'F' ? 'غلط' : '—') + '</b></div>';
-+          if (it.t === 'fill') {
-+            var mine = fillAns({ b: it.m }, Math.max(1, it.ks.length)), out = '';
-+            for (var i = 0; i < Math.max(it.ks.length, 1); i++) {
-+              var ok = psNorm(mine[i]) === psNorm(it.ks[i]) && !!psNorm(it.ks[i]);
-+              out += '<div class="ps-f"><span class="ps-k">' + (i + 1) + '</span><b class="' + (ok ? 'good' : 'bad') + '">' + esc(mine[i] || '—') + '</b><span class="ps-k">الصح</span><b class="good">' + esc(it.ks[i] || '—') + '</b></div>';
-+            }
-+            return '<div class="ps-ans col">' + out + '</div>';
-+          }
-+          return '<div class="ps-essay" dir="auto">' + (it.m ? esc(it.m).replace(/\n/g, '<br>') : '<span class="ps-empty">من غير إجابة</span>') + '</div>';
-+        }
-+        function psPaint(h) {
-+          var PSH = document.getElementById('psheet'), items = psItems(h), sc = +h.score || 0;
-+          var th = (h.exam && Array.isArray(h.exam.theme) && h.exam.theme.length > 1) ? h.exam.theme : ((typeof META !== 'undefined' && META[h.exId] && META[h.exId].theme) || ['#2d5bff', '#1c3fc4']);
-+          PSH.style.setProperty('--g1', th[0]); PSH.style.setProperty('--g2', th[1] || th[0]);
-+          var onlyWrong = items.length && items[0].wrongOnly;
-+          document.getElementById('psT').textContent = h.title || 'امتحان';
-+          PSH.querySelector('.ps-meta').textContent = [ago(h.time), h.dur ? 'وقتك ' + mm(h.dur) : '', h.timeout ? 'الوقت خلص' : '', h.gradedAt ? 'اتصححت ' + ago(h.gradedAt) : ''].filter(Boolean).join(' · ');
-+          PSH.querySelector('.ps-sum').innerHTML =
-+            '<div class="ps-ring ' + cls(sc) + '"><b>' + sc + '%</b></div>' +
-+            (h.max ? '<div class="ps-tot"><b><bdi dir="ltr">' + psNum
+file .bdg-i b{font-size:10.5px;font-weight:700;color:var(--x-ink);line-height:1.25}
++#s-profile .bdg-i small{font-size:9px;font-weight:600;color:var(--x-mu);line-height:1.2}
++#s-profile .bdg-i:not(.on) b,#s-profile .bdg-i:not(.on) small{opacity:.6}
++
++#s-exams .ecd{font-variant-numeric:tabular-nums;white-space:nowrap}
++#s-exams .ecd bdi{letter-spacing:.02em}
++
+ .lb3 li.me{background:#ffffff30;box-shadow:inset 0 0 0 1px #ffffff66}
+ .lb3 li.me i{background:#fff;color:var(--g1)}
+ .lb3 li.more{margin-top:4px;background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff3d}
