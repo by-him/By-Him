@@ -10420,13 +10420,13 @@ function hxStart() {
 
           /* ───────── الأنماط ───────── */
           document.head.insertAdjacentHTML('beforeend', '<style>' +
-            '#vsx{position:fixed;inset:0;z-index:9400;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(7,12,34,.74);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-family:inherit}' +
+            '#vsx{position:fixed;inset:0;z-index:9400;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:rgba(7,12,34,.74);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-family:inherit}' +
             '#vsx[hidden]{display:none}' +
-            '#vsx .vsc{position:relative;width:100%;max-width:420px;border-radius:32px;padding:20px 18px 18px;background:linear-gradient(165deg,#1d3277 0%,#111c4d 46%,#080d24 100%);color:#fff;box-shadow:0 34px 70px -28px #000;overflow:hidden;animation:vsin .32s cubic-bezier(.2,.9,.3,1.1)}' +
+            '#vsx .vsc{position:relative;width:100%;max-width:420px;margin:auto 0;border-radius:32px;padding:20px 18px 18px;background:linear-gradient(165deg,#1d3277 0%,#111c4d 46%,#080d24 100%);color:#fff;box-shadow:0 34px 70px -28px #000;overflow:hidden;animation:vsin .32s cubic-bezier(.2,.9,.3,1.1)}' +
             '@keyframes vsin{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}' +
             '#vsx .vsc::before{content:"";position:absolute;top:-90px;left:50%;width:260px;height:260px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,#3d63ff66,transparent 70%);pointer-events:none}' +
-            '#vsx .vsx{position:absolute;top:12px;left:12px;width:34px;height:34px;border-radius:50%;background:#ffffff1c;color:#fff;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center}' +
-            '#vsx .vsh{text-align:center;position:relative;z-index:1;padding-bottom:13px;border-bottom:1px solid #ffffff14;margin-bottom:2px}' +
+            '#vsx .vsx{position:absolute;top:10px;left:10px;z-index:6;width:40px;height:40px;border-radius:50%;background:#ffffff24;border:1px solid #ffffff2b;color:#fff;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}' +
+            '#vsx .vsh{text-align:center;position:relative;z-index:1;padding:2px 34px 13px;border-bottom:1px solid #ffffff14;margin-bottom:2px}' +
             '#vsx .vstag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.02em;padding:5px 12px;border-radius:99px;background:#ffffff1a;border:1px solid #ffffff26}' +
             '#vsx .vsh h2{margin:9px 0 3px;font-size:22px;font-weight:800;letter-spacing:-.01em}' +
             '#vsx .vsh h2 i{font-style:normal;background:linear-gradient(135deg,#ffd15c,#ff7a45);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}' +
@@ -10609,6 +10609,7 @@ function hxStart() {
             grabPhoto(uid);
             ensureCode(function () { paintCards() });
             VX.hidden = false;
+            chHistPush();
             VX.querySelector('.vse').textContent = l.title || '';
             var b1 = VX.querySelector('[data-vsc]'),
               b2 = VX.querySelector('[data-vsj]');
@@ -10626,10 +10627,28 @@ function hxStart() {
             VX.hidden = true;
             if (CH.watch) { try { CH.watch.off() } catch (e) { } CH.watch = null }
             clearInterval(CH.cdT);
+            chHistDrop();
           }
+
+          /* زرار الرجوع في أندرويد أو إيماءة الرجوع في المتصفح بتقفل الشيت، مش بتخرج من الصفحة */
+          var CH_HIST = 0;
+          function chHistPush() {
+            if (CH_HIST) return;
+            try { history.pushState({ vsx: 1 }, ''); CH_HIST = 1 } catch (e) { }
+          }
+          function chHistDrop() {
+            if (!CH_HIST) return;
+            CH_HIST = 0;
+            try { history.back() } catch (e) { }
+          }
+          addEventListener('popstate', function () {
+            if (CH_HIST) { CH_HIST = 0; if (!VX.hidden) chCancel(); return }
+            if (!VX.hidden) chCancel();
+          });
           window.__chOpen = openVS;
 
           VX.addEventListener('click', function (e) {
+            if (e.target === VX) { chCancel(); return }
             if (e.target.closest('[data-vsx]')) { chCancel(); return }
             if (e.target.closest('[data-vsc]')) return chCreate();
             if (e.target.closest('[data-vsj]')) {
