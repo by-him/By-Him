@@ -1,0 +1,51 @@
+id) {
++              window.__tmClosed = cid;
++              try { if (uid && CUR !== 'solve') exams() } catch (e) {}
++            }
++            if (TS.submit && !window.__gr && !window.__sending) submitFlow(true);
+             if (locked && lock.hidden) document.activeElement && document.activeElement.blur();
+             lock.hidden = !locked;
+             $('.ph').inert = locked;
+-            bar.hidden = !(on && run && left > 0);
++            bar.hidden = !(on && TS.run && TS.mine);
+             if (!bar.hidden) {
+-              const h = Math.floor(left / 3600),
++              const left = TS.left,
++                h = Math.floor(left / 3600),
+                 f = n => String(n).padStart(2, '0');
+               $('b', bar).textContent = (h ? h + ':' : '') + f(Math.floor(left / 60) % 60) + ':' + f(left % 60);
+-              $('i', bar).style.width = Math.min(100, left / (x.totalSeconds || left) * 100) + '%';
++              $('i', bar).style.width = Math.min(100, left / (TS.total || left) * 100) + '%';
+               bar.classList.toggle('warn', left <= 300)
+             }
+           }
+@@ -12790,6 +13062,16 @@
+ .tp3 i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--m);color:#1c255c;font-style:normal;font-weight:800;font-size:12px}
+ .tp3 span{flex:1;min-width:0;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}
+ .tp3 b{color:var(--m);font-size:14px}
++.k-lb{gap:7px!important;color:#fff;justify-content:center}
++.k-lb .exs-tag{align-self:flex-start}
++.lb3 li{padding:3px 9px}
++.lb-note{font-size:11px;font-weight:700;opacity:.82;white-space:nowrap}
++.lb-bs{flex:none;font-style:normal;font-size:10.5px;font-weight:700;opacity:.7;white-space:nowrap;margin-inline-end:2px}
++.lb3 li.me{background:#ffffff30;box-shadow:inset 0 0 0 1px #ffffff66}
++.lb3 li.me i{background:#fff;color:var(--g1)}
++.lb3 li.more{margin-top:4px;background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff3d}
++.lb3 li.more i{background:#ffffff33;color:#fff}
++
+ .exs-s.on .tp3 li{animation:tp3 .45s both}
+ .exs-s.on .tp3 li:nth-child(2){animation-delay:.35s}
+ .exs-s.on .tp3 li:nth-child(3){animation-delay:.7s}
+@@ -13845,6 +14127,73 @@
+ #s-solve #svsend.restored{background:#2d5bff;color:#fff}
+ </style>
+ 
++<style id="paper-css">
++#psheet{--g1:#2d5bff;--g2:#1c3fc4;--bg:#f5f7fd;--tx:#14213d;--mu:#5f6b85;--ln:#dfe4f2}
++body.dark #psheet{--bg:#0e1330;--tx:#eef0ff;--mu:#a9b2d6;--ln:#2d3866}
++#psheet .xs-card{color:var(--tx)}
++#psheet .xs-body{background:transparent!important;color:var(--tx)!important;margin-top:0!important;padding:16px 14px calc(10px + env(safe-area-inset-bottom,0px))!important}
++#psheet .ps-sum{color:var(--tx)}
++.ps-meta{color:#ffffffcc!important;font-size:12px!important}
++#psheet .ps-ans,#psheet .ps-f,#psheet .ps-sum,#psheet .ps-os li{direction:rtl}
++#psheet .ps-f .ps-k{mi
