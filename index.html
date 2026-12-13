@@ -6639,6 +6639,35 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           };
           try { results() } catch (e) {}
         })();
+        /* ═══ ورقة الإجابة: الزرار بيتبع الشاشة اللي بتترسم فعلاً ═══ */
+        (function () {
+          var btn = document.querySelector('#s-results .pprt');
+          var S = document.getElementById('s-results');
+          if (!btn || !S) return;
+          function curH() {
+            try {
+              var s = stats();
+              return (window.__resEx && s.h.slice().reverse().find(function (x) { return x.exId === window.__resEx })) || s.last || null;
+            } catch (e) { return null }
+          }
+          function sync() {
+            var h = curH(), on = true;
+            try { on = flagOn('paper') } catch (e) {}
+            btn.hidden = !on || !(h && ((h.rev && h.rev.length) || (h.wrong && h.wrong.length)));
+          }
+          var q = false;
+          function soon() {
+            if (q) return;
+            q = true;
+            setTimeout(function () { q = false; sync() }, 0);
+            sync();
+          }
+          try {
+            new MutationObserver(soon).observe(S, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+          } catch (e) {}
+          document.addEventListener('click', soon, true);
+          sync();
+        })();
 
         function curve() {
           const S = $('#s-curve'),
