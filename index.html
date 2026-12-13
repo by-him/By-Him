@@ -2241,7 +2241,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
 #lectPane .lgo.soon .lgo-chips em:first-child{background:#fff;color:#4a5578;box-shadow:none}
 #lectPane .lgo.soon:active{transform:none}
 </style>
-</head>
+<style>.ec{contain:layout style}</style></head>
   <body>
   <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">كل اللي يحتاجه الطالب للدرجات النهائية في مكان واحد: محاضرات منظمة، امتحانات تفاعلية، ونظام متابعة. تابع وتقدّم وشاهد مع BY HIM.</p>
 <div id="boot" role="status"><b>BY HIM</b><i></i><small></small><button type="button" hidden onclick="location.reload()">إعادة المحاولة</button></div><svg width="0" height="0" style="position:absolute">
@@ -5250,11 +5250,21 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           return p(h) + ':' + p(m) + ':' + p(sec)
         }
         function cdTick() {
-          const els = $$('#s-exams .ecd');
+          const S = $('#s-exams');
+          if (!S || !S.classList.contains('on')) return;
+          const els = $$('.ecd', S);
           for (let i = 0; i < els.length; i++) {
             const el = els[i],
-              left = +el.getAttribute('data-cd') - NOW();
-            el.innerHTML = (el.getAttribute('data-cdp') || '') + '<bdi dir="ltr">' + cdText(left) + '</bdi>'
+              txt = cdText(+el.getAttribute('data-cd') - NOW());
+            let b = el.firstElementChild;
+            if (!b || b.tagName !== 'BDI') {
+              el.innerHTML = (el.getAttribute('data-cdp') || '') + '<bdi dir="ltr"></bdi>';
+              b = el.firstElementChild
+            }
+            if (!b) continue;
+            const tn = b.firstChild;
+            if (tn) { if (tn.nodeValue !== txt) tn.nodeValue = txt }
+            else b.textContent = txt
           }
         }
         function cdBind() {
@@ -7964,10 +7974,12 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             }
             if (TS.submit && !window.__gr && !window.__sending) submitFlow(true);
             if (locked && lock.hidden) document.activeElement && document.activeElement.blur();
-            lock.hidden = !locked;
-            $('.ph').inert = locked;
-            bar.hidden = !(on && TS.run && TS.mine);
-            if (!bar.hidden) {
+            if (lock.hidden === !!locked) lock.hidden = !locked;
+            const phEl = $('.ph');
+            if (phEl && phEl.inert !== !!locked) phEl.inert = !!locked;
+            const wantBar = !!(on && TS.run && TS.mine);
+            if (bar.hidden === wantBar) bar.hidden = !wantBar;
+            if (wantBar) {
               const left = TS.left,
                 h = Math.floor(left / 3600),
                 f = n => String(n).padStart(2, '0');
