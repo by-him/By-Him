@@ -1,36 +1,35 @@
-* لوحة الصدارة: نفس القراءة، بس بالمعدل وبرقم كل طالب. مفيش قراءة زيادة. */
-+              EXS.lb = Object.keys(all).map(k => {
-+                const u = all[k];
-+                if (!u || u.removed || u.kicked) return null;
-+                const sc = Object.values(u.history || {}).map(h => h && h.score).filter(v => typeof v === 'number' && v >= 0 && v <= 100);
-+                const n = (u.google || {}).name || (u.profile || {}).name || u.name;
-+                return n && sc.length ? {
-+                  u: k,
-+                  n: String(n),
-+                  c: sc.length,
-+                  best: Math.max(...sc),
-+                  avg: Math.round(sc.reduce((x, y) => x + y, 0) / sc.length)
-+                } : null
-+              }).filter(Boolean).sort((a, b) => b.avg - a.avg || b.c - a.c || String(a.n).localeCompare(String(b.n), 'ar'));
-               exSlide()
-             }).catch(() => {})
-           }
-           const sl = exsSlides(),
--            sig = sl.map(x => [x.k, x.id, x.title, x.meta, x.g1, x.g2].join('~')).join('|');
-+            sig = sl.map(x => [x.k, x.id, x.title, x.meta, x.g1, x.g2, x.lbHtml || ''].join('~')).join('|');
-           if (sig === EXS.sig) return;
-           EXS.sig = sig;
-           EXS.n = sl.length;
-@@ -5095,7 +5160,7 @@
-           box.hidden = false;
-           box.innerHTML = '<div class="exs-vp"><div class="exs-tr">' + sl.map(x =>
-             '<article class="exs-s k-' + x.k + '" style="--g1:' + esc(x.g1) + ';--g2:' + esc(x.g2) + '"><span class="exs-c1"></span><span class="exs-c2"></span>' +
--            (x.top ? '<span class="exs-tag">' + esc(x.tag) + '</span><ol class="tp3">' + x.top.map((t, i) => '<li><i>' + (i + 1) + '</i><span dir="auto">' + esc(t.n) + '</span><b dir="ltr">' + t.best + '%</b></li>').join('') + '</ol></article>' :
-+            (x.lbHtml ? '<div class="exs-top"><span class="exs-tag">' + esc(x.tag) + '</span><span class="lb-note">' + esc(x.lbNote) + '</span></div><ol class="tp3 lb3">' + x.lbHtml + '</ol></article>' : x.top ? '<span class="exs-tag">' + esc(x.tag) + '</span><ol class="tp3">' + x.top.map((t, i) => '<li><i>' + (i + 1) + '</i><span dir="auto">' + esc(t.n) + '</span><b dir="ltr">' + t.best + '%</b></li>').join('') + '</ol></article>' :
+.lbHtml ? '<div class="exs-top"><span class="exs-tag">' + esc(x.tag) + '</span><span class="lb-note">' + esc(x.lbNote) + '</span></div><ol class="tp3 lb3">' + x.lbHtml + '</ol></article>' : x.top ? '<span class="exs-tag">' + esc(x.tag) + '</span><ol class="tp3">' + x.top.map((t, i) => '<li><i>' + (i + 1) + '</i><span dir="auto">' + esc(t.n) + '</span><b dir="ltr">' + t.best + '%</b></li>').join('') + '</ol></article>' :
              '<div class="exs-top"><span class="exs-tag">' + esc(x.tag) + '</span><span class="exs-ic">' + x.ic + '</span></div>' +
              '<div class="exs-row"><div class="exs-tx"><h3 dir="auto">' + esc(x.title) + '</h3><p>' + esc(x.meta) + '</p></div>' +
              (x.cta ? '<button type="button" class="exs-go" ' + (x.go ? 'data-go="' + esc(x.go) + '"' : 'data-lvl="' + esc(x.id) + '"') + '>' + esc(x.cta) + EXS_ARR + '</button>' : '') +
-@@ -5131,13 +5196,13 @@
-             if (pz[l.id]) return pausedCard(l, pz[l.id]);
-             const mt = exMeta(l),
-               k = a !== undefined ? 'done' : p ? 'rev' : mt.up ? 'up' : mt.open
+@@ -6196,6 +6248,181 @@
+           setH(rl, s.h.slice().reverse().map(h => `<div class="rr"><div class="rgw"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="rb"/><circle cx="22" cy="22" r="18" class="rf an" style="stroke:${col(h.score)}" stroke-dasharray="${(h.score*1.131).toFixed(1)} 113.1" transform="rotate(-90 22 22)"/></svg><span>${h.score}%</span></div><div class="f1"><b>${esc(h.title)}</b><small>${ago(h.time)}${h.dur?' · '+mm(h.dur):''}</small></div><span class="pill ${cls(h.score)}">${lab(h.score)}</span></div>`).join(''))
+         }
+ 
++        /* ═══ ورقة الإجابة: كل سؤال، إجابتك، الصح، ودرجته وتعليق الأستاذ ═══ */
++        /* __PS_BEGIN__ */
++        var PS_T = { mcq: 'اختياري', tf: 'صح وغلط', fill: 'أكمل', essay: 'مقالي' };
++        function psNorm(v) { return String(v == null ? '' : v).trim().toLowerCase().replace(/\s+/g, ' ') }
++        function psNum(v) { var n = +v || 0; return String(Math.round(n * 10) / 10) }
++        function psItems(h) {
++          var rev = h && Array.isArray(h.rev) ? h.rev : null;
++          if (rev && rev.length) return rev.map(function (q, i) {
++            var os = arr2(q.os).map(String), ks = arr2(q.ks).map(String);
++            var t = q.t || (os.length ? 'mcq' : 'essay');
++            return {
++              n: i + 1, t: t, q: String(q.q || ''), os: os, a: q.a, m: q.m, k: q.k, ks: ks,
++              pts: +q.pts || 1, g: q.g == null ? null : +q.g, c: q.c || ''
++            };
++          });
++          var w = h && Array.isArray(h.wrong) ? h.wrong : [];
++          return w.map(function (x, i) {
++            return {
++              n: +x.n || i + 1, t: 'mcq', q: String(x.q || ''), os: [], a: null, m: null,
++              mine: x.mine || '', right: x.right || '', pts: null, g: 0, c: '', wrongOnly: true
++            };
++          });
++        }
++        function psMark(it) {
++          if (it.g == null || it.wrongOnly) return '';
++          var p = it.pts ? it.g / it.pts : 0, k = p >= 1 ? 'good' : p > 0 ? 'mid' : 'bad';
++          return '
