@@ -1,48 +1,42 @@
---- a/index.html	2026-12-13 02:55:45.709018877 +0200
-+++ b/index.html	2026-12-13 02:55:45.710241352 +0200
+--- a/index.html	2026-12-13 02:57:54.770027783 +0200
++++ b/index.html	2026-12-13 02:57:54.771299145 +0200
 @@ -2740,7 +2740,7 @@
                    <use href="#i-hist" />
                  </svg></span><span class="f1"><b>السجل الكامل</b><small>كل نتائج محاولاتك</small></span><svg class="ic pfv" viewBox="0 0 24 24">
                  <path d="M15 6l-6 6 6 6" />
--              </svg></button><button type="button" id="themeToggle" role="switch" aria-checked="false"><span class="pfi"><svg class="ic" viewBox="0 0 24 24">
-+              </svg></button><button type="button" id="mbBtn" hidden><span class="pfi"><svg class="ic"><use href="#i-bk" /></svg></span><span class="f1"><b>بنك أخطائي</b><small id="mbSub"></small></span><svg class="ic pfv" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg></button><button type="button" id="themeToggle" role="switch" aria-checked="false"><span class="pfi"><svg class="ic" viewBox="0 0 24 24">
+-              </svg></button><button type="button" id="mbBtn" hidden><span class="pfi"><svg class="ic"><use href="#i-bk" /></svg></span><span class="f1"><b>بنك أخطائي</b><small id="mbSub"></small></span><svg class="ic pfv" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg></button><button type="button" id="themeToggle" role="switch" aria-checked="false"><span class="pfi"><svg class="ic" viewBox="0 0 24 24">
++              </svg></button><div class="wk" id="wkCard" hidden><div class="wk-h"><b>تقرير الأسبوع</b><small>آخر 7 أيام</small></div><div class="wk-s" id="wkS"></div><div class="wk-d" id="wkD"></div><div class="wk-w" id="wkW" hidden></div></div><div class="bdg" id="bdgCard" hidden><div class="bdg-h"><b>أوسمة</b><small id="bdgN"></small></div><div class="bdg-g" id="bdgG"></div></div><button type="button" id="mbBtn" hidden><span class="pfi"><svg class="ic"><use href="#i-bk" /></svg></span><span class="f1"><b>بنك أخطائي</b><small id="mbSub"></small></span><svg class="ic pfv" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg></button><button type="button" id="themeToggle" role="switch" aria-checked="false"><span class="pfi"><svg class="ic" viewBox="0 0 24 24">
                    <path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z" />
                  </svg></span><span class="f1"><b>الوضع الليلي</b><small>للموقع كله</small></span><span class="sw"></span></button></div><button class="pfo" data-go="login"><svg class="ic">
                <use href="#i-out" />
-@@ -4216,7 +4216,8 @@
-           exams();
-           results();
+@@ -4218,6 +4218,8 @@
            curve();
--          profile()
-+          profile();
-+          try { mbSync() } catch (e) {}
+           profile();
+           try { mbSync() } catch (e) {}
++          try { bdSync() } catch (e) {}
++          try { wkSync() } catch (e) {}
          }
          let META = {},
            CUSTOM = {},
-@@ -4371,7 +4372,7 @@
-               custom: true
-             } : null
-           }).filter(Boolean);
--          const all = [...BUILTIN_ALL, ...custom].filter(l => {
-+          const all = [...BUILTIN_ALL, ...custom].filter((l, i, arr) => arr.findIndex(y => y.id === l.id) === i).filter(l => {
-             const m = META[l.id] || {};
-             if (m.removed) return false;
-             if (+m.closesAt && n >= +m.closesAt) {
-@@ -4883,6 +4884,10 @@
-         const EXS_ARR = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arr"/></svg>';
-         const EXS_MEGA = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/></svg>';
- 
-+        function lbFirst(n) {
-+          const t = String(n || '').trim().split(/\s+/);
-+          return t[0] || 'طالب';
-+        }
-         function exsSlides() {
-           const n = NOW(),
-             ap = U.approved || {},
-@@ -4916,10 +4921,18 @@
-             }
-           };
-           const out = [];
--          info.filter(x => x.ts && n - x.ts < 6048e5).sort((a, b) => b.ts - a.ts).slice(0, 2)
--            .forEach(x => out.push(mk('new', 'نزل جديد', x, x.mt.open ? 'ابدأ الآن' : 'التفاصيل')));
--          info.filter(x => x.mt.open).slice(
+@@ -5206,6 +5208,7 @@
+               ic: ik ? xi(ik) : exSvg(mt.icon), meta, foot, style: `--g1:${mt.th[0]};--g2:${mt.th[1]}`
+             })
+           }).join(''))
++          try { cdBind() } catch (e) {}
+         }
+         document.addEventListener('click', e => {
+           const c = e.target.closest('#s-exams [data-lvl]');
+@@ -5233,6 +5236,124 @@
+           }
+         }, true);
+         
++
++        /* __CD_BEGIN__ */
++        /* عدّاد حقيقي على الكارت: الوقت بيتحسب من ساعة السيرفر (NOW فيها SKEW) كل ثانية،
++           بدل تاريخ ثابت. قراءة بس — مفيش أي كتابة. */
++        function cdText(ms) {
++          if (!(ms > 0)) return '00:00:00';
++          const t = Math.floor(ms / 1000),
++            h = Math.floor(t / 3600),
++            m = Math.floor((t % 3600) / 60),
++            sec =
