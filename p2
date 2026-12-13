@@ -1,0 +1,39 @@
+             '#vsx .vsh h2{margin:9px 0 3px;font-size:22px;font-weight:800;letter-spacing:-.01em}' +
+             '#vsx .vsh h2 i{font-style:normal;background:linear-gradient(135deg,#ffd15c,#ff7a45);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}' +
+@@ -10609,6 +10609,7 @@
+             grabPhoto(uid);
+             ensureCode(function () { paintCards() });
+             VX.hidden = false;
++            chHistPush();
+             VX.querySelector('.vse').textContent = l.title || '';
+             var b1 = VX.querySelector('[data-vsc]'),
+               b2 = VX.querySelector('[data-vsj]');
+@@ -10626,10 +10627,28 @@
+             VX.hidden = true;
+             if (CH.watch) { try { CH.watch.off() } catch (e) { } CH.watch = null }
+             clearInterval(CH.cdT);
++            chHistDrop();
+           }
++
++          /* زرار الرجوع في أندرويد أو إيماءة الرجوع في المتصفح بتقفل الشيت، مش بتخرج من الصفحة */
++          var CH_HIST = 0;
++          function chHistPush() {
++            if (CH_HIST) return;
++            try { history.pushState({ vsx: 1 }, ''); CH_HIST = 1 } catch (e) { }
++          }
++          function chHistDrop() {
++            if (!CH_HIST) return;
++            CH_HIST = 0;
++            try { history.back() } catch (e) { }
++          }
++          addEventListener('popstate', function () {
++            if (CH_HIST) { CH_HIST = 0; if (!VX.hidden) chCancel(); return }
++            if (!VX.hidden) chCancel();
++          });
+           window.__chOpen = openVS;
+ 
+           VX.addEventListener('click', function (e) {
++            if (e.target === VX) { chCancel(); return }
+             if (e.target.closest('[data-vsx]')) { chCancel(); return }
+             if (e.target.closest('[data-vsc]')) return chCreate();
+             if (e.target.closest('[data-vsj]')) {
