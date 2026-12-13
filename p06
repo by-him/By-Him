@@ -1,0 +1,32 @@
+        out += '<div class="ps-f"><span class="ps-k">' + (i + 1) + '</span><b class="' + (ok ? 'good' : 'bad') + '">' + esc(mine[i] || '—') + '</b><span class="ps-k">الصح</span><b class="good">' + esc(it.ks[i] || '—') + '</b></div>';
++            }
++            return '<div class="ps-ans col">' + out + '</div>';
++          }
++          return '<div class="ps-essay" dir="auto">' + (it.m ? esc(it.m).replace(/\n/g, '<br>') : '<span class="ps-empty">من غير إجابة</span>') + '</div>';
++        }
++        function psPaint(h) {
++          var PSH = document.getElementById('psheet'), items = psItems(h), sc = +h.score || 0;
++          var th = (h.exam && Array.isArray(h.exam.theme) && h.exam.theme.length > 1) ? h.exam.theme : ((typeof META !== 'undefined' && META[h.exId] && META[h.exId].theme) || ['#2d5bff', '#1c3fc4']);
++          PSH.style.setProperty('--g1', th[0]); PSH.style.setProperty('--g2', th[1] || th[0]);
++          var onlyWrong = items.length && items[0].wrongOnly;
++          document.getElementById('psT').textContent = h.title || 'امتحان';
++          PSH.querySelector('.ps-meta').textContent = [ago(h.time), h.dur ? 'وقتك ' + mm(h.dur) : '', h.timeout ? 'الوقت خلص' : '', h.gradedAt ? 'اتصححت ' + ago(h.gradedAt) : ''].filter(Boolean).join(' · ');
++          PSH.querySelector('.ps-sum').innerHTML =
++            '<div class="ps-ring ' + cls(sc) + '"><b>' + sc + '%</b></div>' +
++            (h.max ? '<div class="ps-tot"><b><bdi dir="ltr">' + psNum(h.got || 0) + ' / ' + psNum(h.max) + '</bdi></b><small>مجموع الدرجات' + (h.total ? ' · ' + (h.ok || 0) + ' من ' + h.total + ' صح' : '') + '</small></div>' : (h.total ? '<div class="ps-tot"><b><bdi dir="ltr">' + (h.ok || 0) + ' / ' + h.total + '</bdi></b><small>إجابات صح</small></div>' : '')) +
++            (h.note ? '<div class="ps-note"><b>رسالة الأستاذ</b>' + esc(h.note) + '</div>' : '') +
++            (onlyWrong ? '<div class="ps-warn">الورقة الكاملة بتتحفظ للامتحانات اللي فيها أسئلة مقالية. اللي تحت أخطاؤك.</div>' : '');
++          PSH.querySelector('.ps-list').innerHTML = items.length ? items.map(function (it) {
++            return '<article class="ps-q"><header><span class="ps-n">' + it.n + '</span><span class="ps-t">' + (PS_T[it.t] || '') + '</span>' + psMark(it) + '</header>' +
++              '<p class="ps-tx" dir="auto">' + esc(it.q) + '</p>' + psAns(it) +
++              (it.c ? '<div class="ps-c"><b>تعليق الأستاذ</b><span dir="auto">' + esc(it.c) + '</span></div>' : '') +
++              '</article>';
++          }).join('') : '<div class="ps-warn">مفيش تفاصيل محفوظة للامتحان ده.</div>';
++          PSH.hidden = false; PSH.classList.remove('off'); void PSH.offsetWidth; PSH.classList.add('on');
++          PSH.querySelector('.xs-card').scrollTop = 0;
++        }
++        /* __PS_END__ */
++
++        /* __MB_BEGIN__ */
++        /* بنك أخطائي — كل سؤال غلطته في كل امتحاناتك، في شيت واحد.
++           قراءة 
