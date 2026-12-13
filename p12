@@ -1,0 +1,34 @@
+d{color:#b3271a}
++.ps-k{font-size:11px;color:#8b95ad;font-weight:700}
++.ps-f{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
++.ps-f .ps-k{width:18px;flex:none}
++.ps-essay{background:#f7f9fd;border:1px solid #eaeffa;border-radius:14px;padding:11px 12px;font-size:13.5px;line-height:1.9;color:#28304a;white-space:normal;overflow-wrap:anywhere}
++.ps-empty{color:#9aa5bd}
++.ps-c{margin-top:9px;background:#f4f7ff;border:1px solid #e2e9ff;border-radius:13px;padding:9px 11px;font-size:12.5px;line-height:1.8;color:#3b4665}
++.ps-c b{display:block;font-size:11px;color:#6b7592;margin-bottom:2px}
++#s-results .pprt{background:linear-gradient(135deg,#2d5bff,#1c3fc4)!important}
++body.dark #psheet .ps-q{background:#171d3d;border-color:#26305a}
++body.dark #psheet .ps-tx{color:#eef1ff}
++body.dark #psheet .ps-os li{background:#1b2346;border-color:#26305a}
++body.dark #psheet .ps-os li.good{background:#123c33;border-color:#1f5c4c;color:#5ff0c3}
++body.dark #psheet .ps-os li.bad{background:#3d2230;border-color:#5c2b39;color:#ff9c8f}
++body.dark #psheet .ps-os .ps-l{background:#2a3563;color:#c7d2ff}
++body.dark #psheet .ps-ans,body.dark #psheet .ps-essay{background:#1b2346;border-color:#26305a;color:#eef1ff}
++body.dark #psheet .ps-note,body.dark #psheet .ps-c{background:#1b2346;border-color:#26305a;color:#c9d2ef}
++body.dark #psheet .ps-ring{background:#242f70;color:#b4c4ff}
++body.dark #psheet .ps-n{background:#242f70;color:#b4c4ff}
++body.dark #psheet .ps-note{background:#1b2346;border-color:#26305a;color:#c9d2ef}
++body.dark #psheet .ps-warn{background:#3a2f14;border-color:#5c4a1f;color:#ffd98a}
++body.dark #psheet .ps-g{background:#2a3563;color:#c7d2ff}
++body.dark #psheet .ps-t{background:#2a3563;color:#aab4dc}
++#psheet .mb-g{margin:0 0 14px}
++#psheet .mb-g:last-child{margin-bottom:0}
++#psheet .mb-gh{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px;padding-bottom:7px;border-bottom:1px solid var(--ln)}
++#psheet .mb-gh b{font-size:13.5px;font-weight:800;color:var(--tx);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
++#psheet .mb-gh small{flex:none;margin-inline-start:auto;font-size:10.5px;font-weight:700;color:var(--mu);white-space:nowrap}
++#s-profile #mbBtn[hidden]{display:none}
++
++</style>
+ </body>
+ </html>
+ 
