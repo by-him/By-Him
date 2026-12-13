@@ -1,0 +1,65 @@
+ue) } } };
++          var R0 = results;
++          results = function () {
++            var r = R0.apply(this, arguments);
++            try {
++              var h = curH();
++              btn.hidden = !(h && ((h.rev && h.rev.length) || (h.wrong && h.wrong.length)));
++            } catch (e) { btn.hidden = true }
++            return r;
++          };
++          try { results() } catch (e) {}
++        })();
++
+         function curve() {
+           const S = $('#s-curve'),
+             s = stats(),
+@@ -7434,27 +7674,59 @@
+           database.ref('.info/serverTimeOffset').on('value', v => off = v.val() || 0);
+           database.ref(R + '/exam_timer').on('value', v => {
+             TM = v.val();
++            try { window.__TM = TM } catch (e) {}
+             tick()
+           });
+ 
++          /* مؤقت الامتحان مربوط بامتحان واحد بس (exam_timer.exId).
++             مفيش exId = المؤقت مش بيأثر على أي طالب.
++             خلص وقته = بيسلّم امتحانه لوحده مرة واحدة، وبعدها ميّت.
++             القفل اليدوي (locked) بيقفل المنصة للي مش في امتحان بس. */
++          function timerState(x, curId, now) {
++            x = x || {};
++            const exId = x.exId == null ? '' : String(x.exId),
++              mine = !!exId && curId != null && String(curId) === exId,
++              run = x.type === 'exam_start' && x.locked !== true,
++              end = +x.endTime || 0,
++              left = run && end ? Math.ceil((end - now) / 1000) : 0,
++              expired = run && end > 0 && left <= 0,
++              grace = Math.max(3e5, (+x.totalSeconds || 0) * 1000),
++              dead = expired && (now - end) > grace,
++              ended = x.type === 'end' && x.locked === true && mine && (now - (+x.ts || 0)) <= grace;
++            return {
++              exId: exId,
++              mine: mine,
++              run: run && left > 0,
++              left: Math.max(0, left),
++              total: +x.totalSeconds || 0,
++              expired: expired,
++              dead: dead,
++              submit: (expired && !dead && mine) || ended,
++              lock: x.locked === true && curId == null
++            };
++          }
++
+           function tick() {
+             const now = Date.now() + off,
+-              x = TM || {},
+-              run = x.type === 'exam_start' && !x.locked,
+-              left = run ? Math.ceil((x.endTime - now) / 1000) : 0,
+-              expired = run && left <= 0 && now - x.endTime < 216e5,
++              TS = timerState(TM, cur ? cur.id : null, now),
+               on = !!uid && CUR !== 'login',
+-              locked = on && (x.locked === true || expired);
+-            if (locked && cur && !window.__gr) submitFlow(true);
++              locked = on && TS.lock,
++              cid = (TM && TM.type === 'exam_start' && TM.locked !== true && +TM.endTime > 0 && TM.exId != null && now >= +TM.endTime) ? String(TM.exId) : '';
++            if (window.__tmClosed !== c
