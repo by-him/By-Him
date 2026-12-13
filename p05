@@ -1,0 +1,42 @@
+   }
+ 
++        /* ═══ ورقة الإجابة: كل سؤال، إجابتك، الصح، ودرجته وتعليق الأستاذ ═══ */
++        /* __PS_BEGIN__ */
++        var PS_T = { mcq: 'اختياري', tf: 'صح وغلط', fill: 'أكمل', essay: 'مقالي' };
++        function psNorm(v) { return String(v == null ? '' : v).trim().toLowerCase().replace(/\s+/g, ' ') }
++        function psNum(v) { var n = +v || 0; return String(Math.round(n * 10) / 10) }
++        function psItems(h) {
++          var rev = h && Array.isArray(h.rev) ? h.rev : null;
++          if (rev && rev.length) return rev.map(function (q, i) {
++            var os = arr2(q.os).map(String), ks = arr2(q.ks).map(String);
++            var t = q.t || (os.length ? 'mcq' : 'essay');
++            return {
++              n: i + 1, t: t, q: String(q.q || ''), os: os, a: q.a, m: q.m, k: q.k, ks: ks,
++              pts: +q.pts || 1, g: q.g == null ? null : +q.g, c: q.c || ''
++            };
++          });
++          var w = h && Array.isArray(h.wrong) ? h.wrong : [];
++          return w.map(function (x, i) {
++            return {
++              n: +x.n || i + 1, t: 'mcq', q: String(x.q || ''), os: [], a: null, m: null,
++              mine: x.mine || '', right: x.right || '', pts: null, g: 0, c: '', wrongOnly: true
++            };
++          });
++        }
++        function psMark(it) {
++          if (it.g == null || it.wrongOnly) return '';
++          var p = it.pts ? it.g / it.pts : 0, k = p >= 1 ? 'good' : p > 0 ? 'mid' : 'bad';
++          return '<span class="ps-g ' + k + '"><bdi dir="ltr">' + psNum(it.g) + ' / ' + psNum(it.pts) + '</bdi></span>';
++        }
++        function psAns(it) {
++          if (it.wrongOnly) return '<div class="ps-ans"><span class="ps-k">إجابتك</span><b class="bad" dir="auto">' + esc(it.mine || 'من غير إجابة') + '</b><span class="ps-k">الصح</span><b class="good" dir="auto">' + esc(it.right || '—') + '</b></div>';
++          if (it.t === 'mcq') return '<ul class="ps-os">' + it.os.map(function (o, i) {
++            var right = i === it.a, mine = i === it.m;
++            return '<li class="' + (right ? 'good' : mine ? 'bad' : '') + '"><span class="ps-l">' + 'ABCDEF'[i] + '</span><em dir="auto">' + esc(o) + '</em>' + (right ? '<i class="ps-ic">✓</i>' : mine ? '<i class="ps-ic">✗</i>' : '') + '</li>';
++          }).join('') + '</ul>';
++          if (it.t === 'tf') return '<div class="ps-ans"><span class="ps-k">إجابتك</span><b class="' + (it.m === it.k ? 'good' : 'bad') + '">' + (it.m === 'T' ? 'صح' : it.m === 'F' ? 'غلط' : 'من غير إجابة') + '</b><span class="ps-k">الصح</span><b class="good">' + (it.k === 'T' ? 'صح' : it.k === 'F' ? 'غلط' : '—') + '</b></div>';
++          if (it.t === 'fill') {
++            var mine = fillAns({ b: it.m }, Math.max(1, it.ks.length)), out = '';
++            for (var i = 0; i < Math.max(it.ks.length, 1); i++) {
++              var ok = psNorm(mine[i]) === psNorm(it.ks[i]) && !!psNorm(it.ks[i]);
++      
