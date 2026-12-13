@@ -18,9 +18,9 @@ jobs:
           : > index.patch
           for f in $(ls -1 p[0-9][0-9] | sort); do head -c -1 "$f" >> index.patch; done
           printf '\n' >> index.patch
-          test "$(wc -c < index.patch)" -eq 39055
+          test "$(wc -c < index.patch)" -eq 30407
           wc -c index.patch
-          echo "4c8ed1d814522ec825ec762e7384410c70810eeee0694c789971245200e07192  index.patch" | sha256sum -c -
+          echo "a6040de144f99f488ab0e15eb5073b8a9ef7dc5115a17116ab5eda1027f84b72  index.patch" | sha256sum -c -
       - name: Apply patch and verify target size
         run: |
           set -euo pipefail
