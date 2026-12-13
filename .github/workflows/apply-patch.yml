@@ -18,14 +18,14 @@ jobs:
           : > index.patch
           for f in $(ls -1 p[0-9][0-9] | sort); do head -c -1 "$f" >> index.patch; done
           printf '\n' >> index.patch
-          test "$(wc -c < index.patch)" -eq 30407
+          test "$(wc -c < index.patch)" -eq 12724
           wc -c index.patch
-          echo "a6040de144f99f488ab0e15eb5073b8a9ef7dc5115a17116ab5eda1027f84b72  index.patch" | sha256sum -c -
+          echo "0b2da9d92edc7d7dda9fd4e357d763531419972fc173b29f6ad5a1c89d0a10a7  index.patch" | sha256sum -c -
       - name: Apply patch and verify target size
         run: |
           set -euo pipefail
           patch -p1 < index.patch
-          test "$(wc -c < index.html)" -eq 853703
+          test "$(wc -c < index.html)" -eq 863674
           wc -c index.html
       - name: Commit patched build
         run: |
