@@ -10919,6 +10919,43 @@ function hxStart() {
             if (other && other.uid) grabPhoto(other.uid);
           }
 
+          /* ───────── كتابة موثوقة: طابور + إعادة محاولة ─────────
+             كل كتابة تقدم بتعدي من هنا، فمفيش كتابة بتضيع لو النت قطع. */
+          var CHQ = { p: {}, order: [], busy: false, fails: 0, t: null };
+          function chFlush() {
+            if (CHQ.busy || !CHQ.order.length) return;
+            var p0 = CHQ.order[0], full = CHQ.p[p0], patch = {}, pr;
+            if (!full) { CHQ.order.shift(); return chFlush() }
+            Object.keys(full).forEach(function (k) { patch[k] = full[k] });
+            CHQ.busy = true;
+            try { pr = database.ref(p0).update(patch) } catch (e) { pr = null }
+            var fin = function (ok) {
+              CHQ.busy = false;
+              if (ok) {
+                CHQ.fails = 0;
+                var left = CHQ.p[p0];
+                if (left) {
+                  Object.keys(patch).forEach(function (k) { if (left[k] === patch[k]) delete left[k] });
+                  if (!Object.keys(left).length) { delete CHQ.p[p0]; CHQ.order.shift() }
+                } else CHQ.order.shift();
+              } else CHQ.fails++;
+              clearTimeout(CHQ.t);
+              CHQ.t = setTimeout(chFlush, ok ? 0 : Math.min(15000, 600 * Math.pow(2, Math.min(CHQ.fails, 5))));
+            };
+            if (pr && pr.then) pr.then(function () { fin(true) }, function () { fin(false) });
+            else fin(false);
+          }
+          function chQ(path, patch) {
+            if (!path || !patch) return;
+            var cur = CHQ.p[path] || (CHQ.p[path] = {});
+            Object.keys(patch).forEach(function (k) { cur[k] = patch[k] });
+            if (CHQ.order.indexOf(path) < 0) CHQ.order.push(path);
+            chFlush();
+          }
+          addEventListener('online', function () { chFlush() });
+          document.addEventListener('visibilitychange', function () { if (!document.hidden) chFlush() });
+          addEventListener('pagehide', function () { chFlush() });
+
           /* ───────── كتابة التقدم لايف ───────── */
           function ansMap() {
             var S = document.getElementById('s-solve');
@@ -10938,17 +10975,22 @@ function hxStart() {
 
           function chTick() {
             if (!CH.active || !CH.cid || !cur) return;
+            var now = Date.now();
             var am = ansMap();
             var sig = qi + '|' + Object.keys(am).length + '|' + JSON.stringify(am);
-            if (sig === CH.lastSig) return;
-            CH.lastSig = sig;
+            var beat = now - (CH.beatAt || 0) > 5000;
+            if (sig === CH.lastSig && !beat) return;
+            CH.beatAt = now;
             var up = {};
-            up['p' + CH.side + '/i'] = qi;
-            up['p' + CH.side + '/done'] = Object.keys(am).length;
-            up['p' + CH.side + '/ans'] = am;
-            up['p' + CH.side + '/total'] = cur.questions.length;
-            up['p' + CH.side + '/seen'] = Date.now();
-            database.ref(R + '/challenge/live/' + CH.cid).update(up);
+            up[CH.side + '/seen'] = now;
+            if (sig !== CH.lastSig) {
+              CH.lastSig = sig;
+              up[CH.side + '/i'] = qi;
+              up[CH.side + '/done'] = Object.keys(am).length;
+              up[CH.side + '/ans'] = am;
+              up[CH.side + '/total'] = cur.questions.length;
+            }
+            chQ(R + '/challenge/live/' + CH.cid, up);
           }
           window.__chAfter = function () {
             if (!CH.active) {
@@ -11027,25 +11069,28 @@ function hxStart() {
             CH.active = false;
             clearInterval(CH.tickT);
             var base = R + '/challenge/live/' + cid;
+            var me = {};
+            me[side + '/sub'] = Date.now();
+            me[side + '/score'] = score;
+            me[side + '/ok'] = ok;
+            me[side + '/mcq'] = mcq;
+            me[side + '/man'] = man;
+            me[side + '/dur'] = dur;
+            me[side + '/i'] = nq;
+            me[side + '/done'] = nq;
+            me[side + '/ans'] = am;
+            me[side + '/seen'] = Date.now();
+            chQ(base, me);
             database.ref(base).once('value', function (s) {
               var rec = s.val() || {};
               var up = {};
-              up['p' + side + '/sub'] = Date.now();
-              up['p' + side + '/score'] = score;
-              up['p' + side + '/ok'] = ok;
-              up['p' + side + '/mcq'] = mcq;
-              up['p' + side + '/man'] = man;
-              up['p' + side + '/dur'] = dur;
-              up['p' + side + '/i'] = nq;
-              up['p' + side + '/done'] = nq;
-              up['p' + side + '/ans'] = am;
               if (!rec.winner) {
                 up.winner = side;
                 up.status = 'submitted';
                 up.firstSub = side;
                 up.submittedAt = Date.now();
               }
-              database.ref(base).update(up);
+              chQ(base, up);
               var won = !rec.winner || rec.winner === side;
               CD.querySelector('h2').textContent = won ? 'سلّمت الأول 🏁' : 'سلّمت';
               CD.querySelector('p').textContent = 'إجاباتك وصلت. النتيجة بتظهر عند الأستاذ في محرك التحديات، وهو اللي يعتمدها.';
