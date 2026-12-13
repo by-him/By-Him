@@ -2740,7 +2740,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
                   <use href="#i-hist" />
                 </svg></span><span class="f1"><b>السجل الكامل</b><small>كل نتائج محاولاتك</small></span><svg class="ic pfv" viewBox="0 0 24 24">
                 <path d="M15 6l-6 6 6 6" />
-              </svg></button><button type="button" id="themeToggle" role="switch" aria-checked="false"><span class="pfi"><svg class="ic" viewBox="0 0 24 24">
+              </svg></button><button type="button" id="mbBtn" hidden><span class="pfi"><svg class="ic"><use href="#i-bk" /></svg></span><span class="f1"><b>بنك أخطائي</b><small id="mbSub"></small></span><svg class="ic pfv" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg></button><button type="button" id="themeToggle" role="switch" aria-checked="false"><span class="pfi"><svg class="ic" viewBox="0 0 24 24">
                   <path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z" />
                 </svg></span><span class="f1"><b>الوضع الليلي</b><small>للموقع كله</small></span><span class="sw"></span></button></div><button class="pfo" data-go="login"><svg class="ic">
               <use href="#i-out" />
@@ -4216,7 +4216,8 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           exams();
           results();
           curve();
-          profile()
+          profile();
+          try { mbSync() } catch (e) {}
         }
         let META = {},
           CUSTOM = {},
@@ -4371,7 +4372,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
               custom: true
             } : null
           }).filter(Boolean);
-          const all = [...BUILTIN_ALL, ...custom].filter(l => {
+          const all = [...BUILTIN_ALL, ...custom].filter((l, i, arr) => arr.findIndex(y => y.id === l.id) === i).filter(l => {
             const m = META[l.id] || {};
             if (m.removed) return false;
             if (+m.closesAt && n >= +m.closesAt) {
@@ -4883,6 +4884,10 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
         const EXS_ARR = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arr"/></svg>';
         const EXS_MEGA = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/></svg>';
 
+        function lbFirst(n) {
+          const t = String(n || '').trim().split(/\s+/);
+          return t[0] || 'طالب';
+        }
         function exsSlides() {
           const n = NOW(),
             ap = U.approved || {},
@@ -4916,10 +4921,18 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             }
           };
           const out = [];
-          info.filter(x => x.ts && n - x.ts < 6048e5).sort((a, b) => b.ts - a.ts).slice(0, 2)
-            .forEach(x => out.push(mk('new', 'نزل جديد', x, x.mt.open ? 'ابدأ الآن' : 'التفاصيل')));
-          info.filter(x => x.mt.open).slice(0, 3)
-            .forEach(x => out.some(o => o.id === x.l.id) || out.push(mk('open', 'متاح الآن', x, 'ابدأ الآن')));
+          /* امتحانين بس في السلايدر: المتاح أولاً، وبعده الجديد. تلاتة أو أكتر كانوا بيتكرروا
+             في الشكل وياخدوا مكان باقي السلايدات. */
+          const examSl = [];
+          info.filter(x => x.mt.open).slice(0, 2)
+            .forEach(x => examSl.push(mk('open', 'متاح الآن', x, 'ابدأ الآن')));
+          info.filter(x => x.ts && n - x.ts < 6048e5).sort((a, b) => b.ts - a.ts)
+            .forEach(x => {
+              if (examSl.length >= 2) return;
+              if (examSl.some(o => o.id === x.l.id)) return;
+              examSl.push(mk('new', 'نزل جديد', x, x.mt.open ? 'ابدأ الآن' : 'التفاصيل'))
+            });
+          examSl.forEach(x => out.push(x));
           Object.keys(pz).forEach(id => {
             const q = pz[id] || {};
             if (q.status !== 'waiting' && q.status !== 'approved') return;
@@ -4950,7 +4963,24 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             cta: ''
           }));
           if (!out.some(x => x.k === 'ann')) out.push({ k: 'ann', id: '', tag: 'آخر الأخبار', title: 'مفيش أخبار جديدة', meta: 'إعلانات ورسايل المعلم هتظهر هنا', g1: '#2d5bff', g2: '#8a5cff', ic: EXS_MEGA, cta: '' });
-          if (EXS.top && EXS.top.length) out.push({ k: 'top', id: '', tag: 'أوائل الموقع', title: EXS.top.map(t => t.n + t.best).join(), meta: '', top: EXS.top, g1: '#1c255c', g2: '#0c1131', ic: '', cta: '' });
+          if (EXS.lb && EXS.lb.length > 1) {
+            const meI = EXS.lb.findIndex(r => r.u === uid),
+              rows = EXS.lb.slice(0, 3).map((r, i) => [r, i]);
+            if (meI >= 3) rows.push([EXS.lb[meI], meI]);
+            out.push({
+              k: 'lb',
+              id: '',
+              tag: 'لوحة الصدارة',
+              title: '',
+              meta: '',
+              lbHtml: rows.map(x => '<li class="' + (x[0].u === uid ? 'me' : '') + (x[1] >= 3 ? ' more' : '') + '"><i>' + (x[1] + 1) + '</i><span dir="auto">' + esc(lbFirst(x[0].n)) + '</span><em class="lb-bs">أعلى ' + x[0].best + '%</em><b dir="ltr">' + x[0].avg + '%</b></li>').join(''),
+              lbNote: 'بالمعدل · ' + EXS.lb.length + (EXS.lb.length === 1 ? ' طالب' : ' طلاب'),
+              g1: '#1c255c',
+              g2: '#0c1131',
+              ic: '',
+              cta: ''
+            })
+          }
           const st = stats();
           if (st.n > 0) out.push({
             k: 'st',
@@ -4975,7 +5005,19 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             ic: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-exam"/></svg>',
             cta: ''
           });
-          return out
+          /* كل حاجة تظهر مرة واحدة: الامتحان ميتكررش في السلايدر لو دخل مرتين في الداتا،
+             والإعلان اللي نفس نصه ميتكررش كسلايدين. */
+          const uniqOut = [],
+            seenOut = {};
+          out.forEach(x => {
+            const key = x.k === 'ann' ? 'ann|' + String(x.title || '') : (x.id ? x.k + '|' + x.id : '');
+            if (key) {
+              if (seenOut[key]) return;
+              seenOut[key] = 1
+            }
+            uniqOut.push(x)
+          });
+          return uniqOut
         }
 
         function exsGo(i, box) {
@@ -5077,16 +5119,26 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           if (uid && Date.now() - (EXS.topAt || 0) > 3e5) {
             EXS.topAt = Date.now();
             database.ref(R + '/users').once('value').then(sn => {
-              EXS.top = Object.values(sn.val() || {}).map(u => {
-                const sc = Object.values((u && u.history) || {}).map(h => h && h.score).filter(v => typeof v === 'number');
-                const n = u && ((u.google || {}).name || (u.profile || {}).name || u.name);
-                return n && sc.length ? { n: String(n), best: Math.max(...sc), avg: sc.reduce((x, y) => x + y, 0) / sc.length } : null
-              }).filter(Boolean).sort((x, y) => y.best - x.best || y.avg - x.avg).slice(0, 3);
+              const all = sn.val() || {};
+              /* لوحة الصدارة: نفس القراءة، بس بالمعدل وبرقم كل طالب. مفيش قراءة زيادة. */
+              EXS.lb = Object.keys(all).map(k => {
+                const u = all[k];
+                if (!u || u.removed || u.kicked) return null;
+                const sc = Object.values(u.history || {}).map(h => h && h.score).filter(v => typeof v === 'number' && v >= 0 && v <= 100);
+                const n = (u.google || {}).name || (u.profile || {}).name || u.name;
+                return n && sc.length ? {
+                  u: k,
+                  n: String(n),
+                  c: sc.length,
+                  best: Math.max(...sc),
+                  avg: Math.round(sc.reduce((x, y) => x + y, 0) / sc.length)
+                } : null
+              }).filter(Boolean).sort((a, b) => b.avg - a.avg || b.c - a.c || String(a.n).localeCompare(String(b.n), 'ar'));
               exSlide()
             }).catch(() => {})
           }
           const sl = exsSlides(),
-            sig = sl.map(x => [x.k, x.id, x.title, x.meta, x.g1, x.g2].join('~')).join('|');
+            sig = sl.map(x => [x.k, x.id, x.title, x.meta, x.g1, x.g2, x.lbHtml || ''].join('~')).join('|');
           if (sig === EXS.sig) return;
           EXS.sig = sig;
           EXS.n = sl.length;
@@ -5108,7 +5160,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           box.hidden = false;
           box.innerHTML = '<div class="exs-vp"><div class="exs-tr">' + sl.map(x =>
             '<article class="exs-s k-' + x.k + '" style="--g1:' + esc(x.g1) + ';--g2:' + esc(x.g2) + '"><span class="exs-c1"></span><span class="exs-c2"></span>' +
-            (x.top ? '<span class="exs-tag">' + esc(x.tag) + '</span><ol class="tp3">' + x.top.map((t, i) => '<li><i>' + (i + 1) + '</i><span dir="auto">' + esc(t.n) + '</span><b dir="ltr">' + t.best + '%</b></li>').join('') + '</ol></article>' :
+            (x.lbHtml ? '<div class="exs-top"><span class="exs-tag">' + esc(x.tag) + '</span><span class="lb-note">' + esc(x.lbNote) + '</span></div><ol class="tp3 lb3">' + x.lbHtml + '</ol></article>' : x.top ? '<span class="exs-tag">' + esc(x.tag) + '</span><ol class="tp3">' + x.top.map((t, i) => '<li><i>' + (i + 1) + '</i><span dir="auto">' + esc(t.n) + '</span><b dir="ltr">' + t.best + '%</b></li>').join('') + '</ol></article>' :
             '<div class="exs-top"><span class="exs-tag">' + esc(x.tag) + '</span><span class="exs-ic">' + x.ic + '</span></div>' +
             '<div class="exs-row"><div class="exs-tx"><h3 dir="auto">' + esc(x.title) + '</h3><p>' + esc(x.meta) + '</p></div>' +
             (x.cta ? '<button type="button" class="exs-go" ' + (x.go ? 'data-go="' + esc(x.go) + '"' : 'data-lvl="' + esc(x.id) + '"') + '>' + esc(x.cta) + EXS_ARR + '</button>' : '') +
@@ -6195,6 +6247,181 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           dot.setAttribute('cy', Y(l.score));
           setH(rl, s.h.slice().reverse().map(h => `<div class="rr"><div class="rgw"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="rb"/><circle cx="22" cy="22" r="18" class="rf an" style="stroke:${col(h.score)}" stroke-dasharray="${(h.score*1.131).toFixed(1)} 113.1" transform="rotate(-90 22 22)"/></svg><span>${h.score}%</span></div><div class="f1"><b>${esc(h.title)}</b><small>${ago(h.time)}${h.dur?' · '+mm(h.dur):''}</small></div><span class="pill ${cls(h.score)}">${lab(h.score)}</span></div>`).join(''))
         }
+
+        /* ═══ ورقة الإجابة: كل سؤال، إجابتك، الصح، ودرجته وتعليق الأستاذ ═══ */
+        /* __PS_BEGIN__ */
+        var PS_T = { mcq: 'اختياري', tf: 'صح وغلط', fill: 'أكمل', essay: 'مقالي' };
+        function psNorm(v) { return String(v == null ? '' : v).trim().toLowerCase().replace(/\s+/g, ' ') }
+        function psNum(v) { var n = +v || 0; return String(Math.round(n * 10) / 10) }
+        function psItems(h) {
+          var rev = h && Array.isArray(h.rev) ? h.rev : null;
+          if (rev && rev.length) return rev.map(function (q, i) {
+            var os = arr2(q.os).map(String), ks = arr2(q.ks).map(String);
+            var t = q.t || (os.length ? 'mcq' : 'essay');
+            return {
+              n: i + 1, t: t, q: String(q.q || ''), os: os, a: q.a, m: q.m, k: q.k, ks: ks,
+              pts: +q.pts || 1, g: q.g == null ? null : +q.g, c: q.c || ''
+            };
+          });
+          var w = h && Array.isArray(h.wrong) ? h.wrong : [];
+          return w.map(function (x, i) {
+            return {
+              n: +x.n || i + 1, t: 'mcq', q: String(x.q || ''), os: [], a: null, m: null,
+              mine: x.mine || '', right: x.right || '', pts: null, g: 0, c: '', wrongOnly: true
+            };
+          });
+        }
+        function psMark(it) {
+          if (it.g == null || it.wrongOnly) return '';
+          var p = it.pts ? it.g / it.pts : 0, k = p >= 1 ? 'good' : p > 0 ? 'mid' : 'bad';
+          return '<span class="ps-g ' + k + '"><bdi dir="ltr">' + psNum(it.g) + ' / ' + psNum(it.pts) + '</bdi></span>';
+        }
+        function psAns(it) {
+          if (it.wrongOnly) return '<div class="ps-ans"><span class="ps-k">إجابتك</span><b class="bad" dir="auto">' + esc(it.mine || 'من غير إجابة') + '</b><span class="ps-k">الصح</span><b class="good" dir="auto">' + esc(it.right || '—') + '</b></div>';
+          if (it.t === 'mcq') return '<ul class="ps-os">' + it.os.map(function (o, i) {
+            var right = i === it.a, mine = i === it.m;
+            return '<li class="' + (right ? 'good' : mine ? 'bad' : '') + '"><span class="ps-l">' + 'ABCDEF'[i] + '</span><em dir="auto">' + esc(o) + '</em>' + (right ? '<i class="ps-ic">✓</i>' : mine ? '<i class="ps-ic">✗</i>' : '') + '</li>';
+          }).join('') + '</ul>';
+          if (it.t === 'tf') return '<div class="ps-ans"><span class="ps-k">إجابتك</span><b class="' + (it.m === it.k ? 'good' : 'bad') + '">' + (it.m === 'T' ? 'صح' : it.m === 'F' ? 'غلط' : 'من غير إجابة') + '</b><span class="ps-k">الصح</span><b class="good">' + (it.k === 'T' ? 'صح' : it.k === 'F' ? 'غلط' : '—') + '</b></div>';
+          if (it.t === 'fill') {
+            var mine = fillAns({ b: it.m }, Math.max(1, it.ks.length)), out = '';
+            for (var i = 0; i < Math.max(it.ks.length, 1); i++) {
+              var ok = psNorm(mine[i]) === psNorm(it.ks[i]) && !!psNorm(it.ks[i]);
+              out += '<div class="ps-f"><span class="ps-k">' + (i + 1) + '</span><b class="' + (ok ? 'good' : 'bad') + '">' + esc(mine[i] || '—') + '</b><span class="ps-k">الصح</span><b class="good">' + esc(it.ks[i] || '—') + '</b></div>';
+            }
+            return '<div class="ps-ans col">' + out + '</div>';
+          }
+          return '<div class="ps-essay" dir="auto">' + (it.m ? esc(it.m).replace(/\n/g, '<br>') : '<span class="ps-empty">من غير إجابة</span>') + '</div>';
+        }
+        function psPaint(h) {
+          var PSH = document.getElementById('psheet'), items = psItems(h), sc = +h.score || 0;
+          var th = (h.exam && Array.isArray(h.exam.theme) && h.exam.theme.length > 1) ? h.exam.theme : ((typeof META !== 'undefined' && META[h.exId] && META[h.exId].theme) || ['#2d5bff', '#1c3fc4']);
+          PSH.style.setProperty('--g1', th[0]); PSH.style.setProperty('--g2', th[1] || th[0]);
+          var onlyWrong = items.length && items[0].wrongOnly;
+          document.getElementById('psT').textContent = h.title || 'امتحان';
+          PSH.querySelector('.ps-meta').textContent = [ago(h.time), h.dur ? 'وقتك ' + mm(h.dur) : '', h.timeout ? 'الوقت خلص' : '', h.gradedAt ? 'اتصححت ' + ago(h.gradedAt) : ''].filter(Boolean).join(' · ');
+          PSH.querySelector('.ps-sum').innerHTML =
+            '<div class="ps-ring ' + cls(sc) + '"><b>' + sc + '%</b></div>' +
+            (h.max ? '<div class="ps-tot"><b><bdi dir="ltr">' + psNum(h.got || 0) + ' / ' + psNum(h.max) + '</bdi></b><small>مجموع الدرجات' + (h.total ? ' · ' + (h.ok || 0) + ' من ' + h.total + ' صح' : '') + '</small></div>' : (h.total ? '<div class="ps-tot"><b><bdi dir="ltr">' + (h.ok || 0) + ' / ' + h.total + '</bdi></b><small>إجابات صح</small></div>' : '')) +
+            (h.note ? '<div class="ps-note"><b>رسالة الأستاذ</b>' + esc(h.note) + '</div>' : '') +
+            (onlyWrong ? '<div class="ps-warn">الورقة الكاملة بتتحفظ للامتحانات اللي فيها أسئلة مقالية. اللي تحت أخطاؤك.</div>' : '');
+          PSH.querySelector('.ps-list').innerHTML = items.length ? items.map(function (it) {
+            return '<article class="ps-q"><header><span class="ps-n">' + it.n + '</span><span class="ps-t">' + (PS_T[it.t] || '') + '</span>' + psMark(it) + '</header>' +
+              '<p class="ps-tx" dir="auto">' + esc(it.q) + '</p>' + psAns(it) +
+              (it.c ? '<div class="ps-c"><b>تعليق الأستاذ</b><span dir="auto">' + esc(it.c) + '</span></div>' : '') +
+              '</article>';
+          }).join('') : '<div class="ps-warn">مفيش تفاصيل محفوظة للامتحان ده.</div>';
+          PSH.hidden = false; PSH.classList.remove('off'); void PSH.offsetWidth; PSH.classList.add('on');
+          PSH.querySelector('.xs-card').scrollTop = 0;
+        }
+        /* __PS_END__ */
+
+        /* __MB_BEGIN__ */
+        /* بنك أخطائي — كل سؤال غلطته في كل امتحاناتك، في شيت واحد.
+           قراءة بس من users/<uid>/history، ونفس ودجات ورقة الإجابة. */
+        function mbWrong(h) {
+          return psItems(h).filter(function (it) {
+            if (it.wrongOnly) return true;
+            return it.g != null && it.pts && it.g < it.pts;
+          });
+        }
+        function mbGroups() {
+          var out = [];
+          hist().forEach(function (h) {
+            var w = mbWrong(h);
+            if (w.length) out.push({
+              h: h,
+              w: w
+            });
+          });
+          return out.reverse();
+        }
+        function mbWord(n) {
+          return n === 1 ? 'غلطة واحدة' : (n === 2 ? 'غلطتين' : n + ' غلطات');
+        }
+        function mbSync() {
+          var btn = document.getElementById('mbBtn');
+          if (!btn) return;
+          var g = mbGroups(),
+            n = 0;
+          g.forEach(function (x) { n += x.w.length });
+          btn.hidden = !n;
+          btn.dataset.n = String(n);
+          var sub = document.getElementById('mbSub');
+          if (sub) sub.textContent = n ? (n + (n === 1 ? ' سؤال' : ' سؤال') + ' غلط في ' + g.length + (g.length === 1 ? ' امتحان' : ' امتحانات')) : '';
+        }
+        function mbOpen() {
+          var PSH = document.getElementById('psheet');
+          if (!PSH) return;
+          var g = mbGroups(),
+            n = 0;
+          g.forEach(function (x) { n += x.w.length });
+          var tag = PSH.querySelector('.xs-tag');
+          if (tag) tag.textContent = 'بنك أخطائي';
+          document.getElementById('psT').textContent = 'بنك أخطائي';
+          PSH.querySelector('.ps-meta').textContent = n ? (n + ' سؤال غلط في ' + g.length + (g.length === 1 ? ' امتحان' : ' امتحانات')) : '';
+          PSH.querySelector('.ps-sum').innerHTML = n ?
+            '<div class="ps-tot"><b>' + n + '</b><small>سؤال غلط</small></div>' +
+            '<div class="ps-warn">كل سؤال غلطته، ومعاه الإجابة الصح وتعليق الأستاذ لو كتبه. راجعهم قبل الامتحان الجاي.</div>' :
+            '<div class="ps-warn">مفيش أخطاء محفوظة لحد الآن. أول امتحان تخلصه هتلاقي أخطاءك هنا.</div>';
+          PSH.querySelector('.ps-list').innerHTML = g.map(function (x) {
+            return '<div class="mb-g"><header class="mb-gh"><b dir="auto">' + esc(x.h.title || 'امتحان') + '</b><small>' + mbWord(x.w.length) + (x.h.time ? ' · ' + ago(x.h.time) : '') + '</small></header>' +
+              x.w.map(function (it) {
+                return '<article class="ps-q"><header><span class="ps-n">' + it.n + '</span><span class="ps-t">' + (PS_T[it.t] || '') + '</span>' + psMark(it) + '</header>' +
+                  '<p class="ps-tx" dir="auto">' + esc(it.q) + '</p>' + psAns(it) +
+                  (it.c ? '<div class="ps-c"><b>تعليق الأستاذ</b><span dir="auto">' + esc(it.c) + '</span></div>' : '') + '</article>';
+              }).join('') + '</div>';
+          }).join('');
+          PSH.style.setProperty('--g1', '#ff6a55');
+          PSH.style.setProperty('--g2', '#c2410c');
+          PSH.hidden = false;
+          PSH.classList.remove('off');
+          void PSH.offsetWidth;
+          PSH.classList.add('on');
+          PSH.querySelector('.xs-card').scrollTop = 0;
+        }
+        document.addEventListener('click', function (e) {
+          var b = e.target.closest('#mbBtn');
+          if (!b) return;
+          e.preventDefault();
+          try { mbOpen() } catch (err) {}
+        });
+        /* نفس الشيت بيخدم الاتنين، ف العنوان بيرجع لورقة الإجابة قبل ما تفتح. */
+        document.addEventListener('click', function (e) {
+          if (!e.target.closest('.pprt')) return;
+          var t = document.querySelector('#psheet .xs-tag');
+          if (t) t.textContent = 'ورقة الإجابة';
+        }, true);
+        /* __MB_END__ */
+        (function () {
+          var host = document.querySelector('.ph');
+          if (!host || document.getElementById('psheet')) return;
+          host.insertAdjacentHTML('beforeend', '<div class="xs ps" id="psheet" hidden><div class="xs-bg" data-pno></div><div class="xs-card" role="dialog" aria-modal="true" aria-labelledby="psT"><div class="xs-hd"><span class="xs-grab"></span><div class="xs-top"><span class="xs-ic"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="xs-tag">ورقة الإجابة</span></div><h2 id="psT"></h2><p class="xs-poem ps-meta"></p></div><div class="xs-body"><div class="ps-sum"></div><div class="ps-list"></div><div class="xs-act"><button type="button" class="xs-no" data-pno>إغلاق</button></div></div></div></div>');
+          var PSH = document.getElementById('psheet');
+          function close() { PSH.classList.add('off'); PSH.classList.remove('on'); setTimeout(function () { PSH.hidden = true; PSH.classList.remove('off') }, 300) }
+          PSH.addEventListener('click', function (e) { if (e.target.closest('[data-pno]')) close() });
+          document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !PSH.hidden) close() });
+          var btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'certb certh pprt'; btn.hidden = true;
+          btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h4"/></svg>ورقة الإجابة';
+          var cert = document.querySelector('#s-results .certb');
+          if (cert && cert.parentNode) cert.parentNode.insertBefore(btn, cert.nextSibling);
+          function curH() {
+            var s = stats();
+            return (window.__resEx && s.h.slice().reverse().find(function (x) { return x.exId === window.__resEx })) || s.last || null;
+          }
+          btn.onclick = function () { var h = curH(); if (h) { try { psPaint(h) } catch (e) { banner('الورقة ما فتحتش', 'جرّب تاني.', true) } } };
+          var R0 = results;
+          results = function () {
+            var r = R0.apply(this, arguments);
+            try {
+              var h = curH();
+              btn.hidden = !(h && ((h.rev && h.rev.length) || (h.wrong && h.wrong.length)));
+            } catch (e) { btn.hidden = true }
+            return r;
+          };
+          try { results() } catch (e) {}
+        })();
 
         function curve() {
           const S = $('#s-curve'),
@@ -12835,6 +13062,16 @@ html body .exs-s.k-top .exs-tag{align-self:flex-start}
 .tp3 i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--m);color:#1c255c;font-style:normal;font-weight:800;font-size:12px}
 .tp3 span{flex:1;min-width:0;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}
 .tp3 b{color:var(--m);font-size:14px}
+.k-lb{gap:7px!important;color:#fff;justify-content:center}
+.k-lb .exs-tag{align-self:flex-start}
+.lb3 li{padding:3px 9px}
+.lb-note{font-size:11px;font-weight:700;opacity:.82;white-space:nowrap}
+.lb-bs{flex:none;font-style:normal;font-size:10.5px;font-weight:700;opacity:.7;white-space:nowrap;margin-inline-end:2px}
+.lb3 li.me{background:#ffffff30;box-shadow:inset 0 0 0 1px #ffffff66}
+.lb3 li.me i{background:#fff;color:var(--g1)}
+.lb3 li.more{margin-top:4px;background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff3d}
+.lb3 li.more i{background:#ffffff33;color:#fff}
+
 .exs-s.on .tp3 li{animation:tp3 .45s both}
 .exs-s.on .tp3 li:nth-child(2){animation-delay:.35s}
 .exs-s.on .tp3 li:nth-child(3){animation-delay:.7s}
@@ -13890,6 +14127,73 @@ body.dark #xpchk .xp-act .xs-no{color:#9aa6c6!important}
 #s-solve #svsend.restored{background:#2d5bff;color:#fff}
 </style>
 
+<style id="paper-css">
+#psheet{--g1:#2d5bff;--g2:#1c3fc4;--bg:#f5f7fd;--tx:#14213d;--mu:#5f6b85;--ln:#dfe4f2}
+body.dark #psheet{--bg:#0e1330;--tx:#eef0ff;--mu:#a9b2d6;--ln:#2d3866}
+#psheet .xs-card{color:var(--tx)}
+#psheet .xs-body{background:transparent!important;color:var(--tx)!important;margin-top:0!important;padding:16px 14px calc(10px + env(safe-area-inset-bottom,0px))!important}
+#psheet .ps-sum{color:var(--tx)}
+.ps-meta{color:#ffffffcc!important;font-size:12px!important}
+#psheet .ps-ans,#psheet .ps-f,#psheet .ps-sum,#psheet .ps-os li{direction:rtl}
+#psheet .ps-f .ps-k{min-width:18px;text-align:center}
+#psheet .ps-ans .ps-k{white-space:nowrap}
+.ps-sum{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
+.ps-ring{display:flex;flex-direction:column;align-items:center;justify-content:center;width:74px;height:74px;border-radius:24px;background:#eef2ff;color:#2d5bff;flex:none}
+.ps-ring.pa{background:#fff5e0;color:#b26a00}.ps-ring.pr{background:#ffece9;color:#c23a28}
+.ps-ring b{font-size:20px;font-weight:800;line-height:1.1}.ps-ring small{font-size:10.5px;font-weight:700;opacity:.85}
+.ps-tot{display:flex;flex-direction:column;gap:2px}.ps-tot b{font-size:16px;font-weight:800}.ps-tot small{font-size:11px;color:#8b95ad}
+.ps-note{flex:1 0 100%;background:#f4f7ff;border:1px solid #e2e9ff;border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.8;color:#3b4665}
+.ps-note b{display:block;font-size:11px;color:#6b7592;margin-bottom:2px}
+.ps-warn{flex:1 0 100%;background:#fff5e0;border:1px solid #ffe0a8;border-radius:14px;padding:10px 12px;font-size:12px;line-height:1.7;color:#7a5200}
+.ps-list{display:flex;flex-direction:column;gap:10px;padding-bottom:6px}
+.ps-q{background:#fff;border:1px solid #e5eaf6;border-radius:18px;padding:12px 13px}
+.ps-q header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ps-n{width:26px;height:26px;border-radius:9px;background:#eef2ff;color:#2d5bff;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.ps-t{font-size:11px;font-weight:700;color:#6b7592;background:#f2f4fb;border-radius:99px;padding:3px 9px}
+.ps-g{margin-inline-start:auto;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:#f2f4fb;color:#586380}
+.ps-g.good{background:#e6f9f1;color:#0b8a69}.ps-g.mid{background:#fff5e0;color:#b26a00}.ps-g.bad{background:#ffece9;color:#c23a28}
+.ps-tx{font-size:14.5px;line-height:1.85;font-weight:600;color:#0e1730;margin:0 0 9px;overflow-wrap:anywhere}
+.ps-os{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ps-os li{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:13px;background:#f7f9fd;border:1px solid #eaeffa;font-size:13.5px;line-height:1.6}
+.ps-os li.good{background:#e9f9f2;border-color:#b9ecd9;color:#0b7d63;font-weight:700}
+.ps-os li.bad{background:#ffeceb;border-color:#ffd2cc;color:#b3271a;font-weight:700}
+.ps-os .ps-l{width:22px;height:22px;border-radius:8px;background:#e6ebf7;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}
+.ps-os em{font-style:normal;flex:1;overflow-wrap:anywhere}
+.ps-ic{font-style:normal;font-weight:800}
+.ps-ans{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f7f9fd;border:1px solid #eaeffa;border-radius:14px;padding:9px 11px;font-size:13px}
+.ps-ans.col{flex-direction:column;align-items:stretch;gap:7px}
+.ps-ans b{font-weight:800}
+.ps-ans b.good{color:#0b7d63}.ps-ans b.bad{color:#b3271a}
+.ps-k{font-size:11px;color:#8b95ad;font-weight:700}
+.ps-f{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ps-f .ps-k{width:18px;flex:none}
+.ps-essay{background:#f7f9fd;border:1px solid #eaeffa;border-radius:14px;padding:11px 12px;font-size:13.5px;line-height:1.9;color:#28304a;white-space:normal;overflow-wrap:anywhere}
+.ps-empty{color:#9aa5bd}
+.ps-c{margin-top:9px;background:#f4f7ff;border:1px solid #e2e9ff;border-radius:13px;padding:9px 11px;font-size:12.5px;line-height:1.8;color:#3b4665}
+.ps-c b{display:block;font-size:11px;color:#6b7592;margin-bottom:2px}
+#s-results .pprt{background:linear-gradient(135deg,#2d5bff,#1c3fc4)!important}
+body.dark #psheet .ps-q{background:#171d3d;border-color:#26305a}
+body.dark #psheet .ps-tx{color:#eef1ff}
+body.dark #psheet .ps-os li{background:#1b2346;border-color:#26305a}
+body.dark #psheet .ps-os li.good{background:#123c33;border-color:#1f5c4c;color:#5ff0c3}
+body.dark #psheet .ps-os li.bad{background:#3d2230;border-color:#5c2b39;color:#ff9c8f}
+body.dark #psheet .ps-os .ps-l{background:#2a3563;color:#c7d2ff}
+body.dark #psheet .ps-ans,body.dark #psheet .ps-essay{background:#1b2346;border-color:#26305a;color:#eef1ff}
+body.dark #psheet .ps-note,body.dark #psheet .ps-c{background:#1b2346;border-color:#26305a;color:#c9d2ef}
+body.dark #psheet .ps-ring{background:#242f70;color:#b4c4ff}
+body.dark #psheet .ps-n{background:#242f70;color:#b4c4ff}
+body.dark #psheet .ps-note{background:#1b2346;border-color:#26305a;color:#c9d2ef}
+body.dark #psheet .ps-warn{background:#3a2f14;border-color:#5c4a1f;color:#ffd98a}
+body.dark #psheet .ps-g{background:#2a3563;color:#c7d2ff}
+body.dark #psheet .ps-t{background:#2a3563;color:#aab4dc}
+#psheet .mb-g{margin:0 0 14px}
+#psheet .mb-g:last-child{margin-bottom:0}
+#psheet .mb-gh{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px;padding-bottom:7px;border-bottom:1px solid var(--ln)}
+#psheet .mb-gh b{font-size:13.5px;font-weight:800;color:var(--tx);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#psheet .mb-gh small{flex:none;margin-inline-start:auto;font-size:10.5px;font-weight:700;color:var(--mu);white-space:nowrap}
+#s-profile #mbBtn[hidden]{display:none}
+
+</style>
 </body>
 </html>
 
