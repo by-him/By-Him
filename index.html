@@ -4395,6 +4395,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
               minutes: em.min,
               lessons: em.lessons,
               q: qn(l),
+              qj: l.custom ? ((CUSTOM[l.id] && CUSTOM[l.id].qj) || (l.questions && l.questions.length ? JSON.stringify(l.questions) : null)) : null,
               opensAt: em.opensAt || null,
               closesAt: em.closesAt || null,
               deletedAt: NOW(),
@@ -7437,24 +7438,50 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             tick()
           });
 
+          /* مؤقت الامتحان مربوط بامتحان واحد بس (exam_timer.exId).
+             مفيش exId = المؤقت مش بيأثر على أي طالب.
+             خلص وقته = بيسلّم امتحانه لوحده مرة واحدة، وبعدها ميّت.
+             القفل اليدوي (locked) بيقفل المنصة للي مش في امتحان بس. */
+          function timerState(x, curId, now) {
+            x = x || {};
+            const exId = x.exId == null ? '' : String(x.exId),
+              mine = !!exId && curId != null && String(curId) === exId,
+              run = x.type === 'exam_start' && x.locked !== true,
+              end = +x.endTime || 0,
+              left = run && end ? Math.ceil((end - now) / 1000) : 0,
+              expired = run && end > 0 && left <= 0,
+              grace = Math.max(3e5, (+x.totalSeconds || 0) * 1000),
+              dead = expired && (now - end) > grace,
+              ended = x.type === 'end' && x.locked === true && mine && (now - (+x.ts || 0)) <= grace;
+            return {
+              exId: exId,
+              mine: mine,
+              run: run && left > 0,
+              left: Math.max(0, left),
+              total: +x.totalSeconds || 0,
+              expired: expired,
+              dead: dead,
+              submit: (expired && !dead && mine) || ended,
+              lock: x.locked === true && curId == null
+            };
+          }
+
           function tick() {
             const now = Date.now() + off,
-              x = TM || {},
-              run = x.type === 'exam_start' && !x.locked,
-              left = run ? Math.ceil((x.endTime - now) / 1000) : 0,
-              expired = run && left <= 0 && now - x.endTime < 216e5,
+              TS = timerState(TM, cur ? cur.id : null, now),
               on = !!uid && CUR !== 'login',
-              locked = on && (x.locked === true || expired);
-            if (locked && cur && !window.__gr) submitFlow(true);
+              locked = on && TS.lock;
+            if (TS.submit && !window.__gr && !window.__sending) submitFlow(true);
             if (locked && lock.hidden) document.activeElement && document.activeElement.blur();
             lock.hidden = !locked;
             $('.ph').inert = locked;
-            bar.hidden = !(on && run && left > 0);
+            bar.hidden = !(on && TS.run && TS.mine);
             if (!bar.hidden) {
-              const h = Math.floor(left / 3600),
+              const left = TS.left,
+                h = Math.floor(left / 3600),
                 f = n => String(n).padStart(2, '0');
               $('b', bar).textContent = (h ? h + ':' : '') + f(Math.floor(left / 60) % 60) + ':' + f(left % 60);
-              $('i', bar).style.width = Math.min(100, left / (x.totalSeconds || left) * 100) + '%';
+              $('i', bar).style.width = Math.min(100, left / (TS.total || left) * 100) + '%';
               bar.classList.toggle('warn', left <= 300)
             }
           }
@@ -13847,3 +13874,4 @@ body.dark #xpchk .xp-act .xs-no{color:#9aa6c6!important}
 
 </body>
 </html>
+
