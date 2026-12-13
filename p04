@@ -1,0 +1,25 @@
+ ? 'open' : 'lock';
+-            const foot = k === 'lock' ? 'مقفول من الأستاذ' : k === 'up' ? 'يفتح ' + fmtWhen(mt.opensAt) : 'ابدأ الآن';
++            const foot = k === 'lock' ? (mt.tclosed ? 'وقت الامتحان خلص' : 'مقفول من الأستاذ') : k === 'up' ? 'يفتح ' + fmtWhen(mt.opensAt) : 'ابدأ الآن';
+             const ik = k === 'lock' ? 'lock' : k === 'up' ? 'clock' : (mt.icon ? '' : 'play');
+             const vis = `<div class="ec-ic">${ik ? xi(ik) : exSvg(mt.icon)}</div>`;
+             const meta = k === 'open' && mt.closesAt ? `<p class="ec-m"><span>${xi('q')}${qn(l)} سؤال</span><span>${xi('t')}يقفل ${fmtWhen(mt.closesAt)}</span></p>` : exMetaRow(l, mt);
+             return exCard({
+               id: l.id, k, tone: k === 'open' ? 'open' : 'off', cls: 'ec-' + k, title: l.title, aria: foot,
+-              chip: k === 'lock' ? 'مقفول' : k === 'up' ? 'قريباً' : 'متاح',
++              chip: k === 'lock' ? (mt.tclosed ? 'اتقفل' : 'مقفول') : k === 'up' ? 'قريباً' : 'متاح',
+               ic: ik ? xi(ik) : exSvg(mt.icon), meta, foot, style: `--g1:${mt.th[0]};--g2:${mt.th[1]}`
+             })
+           }).join(''))
+@@ -5242,7 +5307,7 @@
+           $('.xsm', XS).textContent = m.min;
+           setXType(l);
+           $('.xs-les', XS).innerHTML = m.lessons.map(x => '<span dir="auto">' + esc(x) + '</span>').join('');
+-          $('.xsn', XS).textContent = m.open ? 'أول ما تبدأ التايمر هيشتغل (' + m.min + ' دقيقة). هتراجع إجاباتك قبل التسليم، ولو الوقت خلص الامتحان هيتسلّم لوحده. لو خرجت قبل التسليم مش هتدخل تاني غير بموافقة الأستاذ.' + (m.closesAt ? ' الامتحان بيقفل ' + fmtWhen(m.closesAt) + '.' : '') : m.up ? 'الامتحان هيفتح ' + fmtWhen(m.opensAt) + '.' : 'الامتحان ده مقفول دلوقتي من الأستاذ، استنى لما يفتحه.';
++          $('.xsn', XS).textContent = m.open ? 'أول ما تبدأ التايمر هيشتغل (' + m.min + ' دقيقة). هتراجع إجاباتك قبل التسليم، ولو الوقت خلص الامتحان هيتسلّم لوحده. لو خرجت قبل التسليم مش هتدخل تاني غير بموافقة الأستاذ.' + (m.closesAt ? ' الامتحان بيقفل ' + fmtWhen(m.closesAt) + '.' : '') : m.up ? 'الامتحان هيفتح ' + fmtWhen(m.opensAt) + '.' : (m.tclosed ? 'وقت الامتحان ده خلص. كلّم الأستاذ لو محتاج تدخله.' : 'الامتحان ده مقفول دلوقتي من الأستاذ، استنى لما يفتحه.');
+           const y = $('[data-xyes]', XS);
+           y.disabled = !m.open;
+           $('.xs-q', XS).style.display = m.open ? '' : 'none';
+@@ -6183,6 +6248,181 @@
+           setH(rl, s.h.slice().reverse().map(h => `<div class="rr"><div class="rgw"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="rb"/><circle cx="22" cy="22" r="18" class="rf an" style="stroke:${col(h.score)}" stroke-dasharray="${(h.score*1.131).toFixed(1)} 113.1" transform="rotate(-90 22 22)"/></svg><span>${h.score}%</span></div><div class="f1"><b>${esc(h.title)}</b><small>${ago(h.time)}${h.dur?' · '+mm(h.dur):''}</small></div><span class="pill ${cls(h.score)}">${lab(h.score)}</span></div>`).join(''))
+      
