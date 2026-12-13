@@ -1,0 +1,55 @@
+بس من users/<uid>/history، ونفس ودجات ورقة الإجابة. */
++        function mbWrong(h) {
++          return psItems(h).filter(function (it) {
++            if (it.wrongOnly) return true;
++            return it.g != null && it.pts && it.g < it.pts;
++          });
++        }
++        function mbGroups() {
++          var out = [];
++          hist().forEach(function (h) {
++            var w = mbWrong(h);
++            if (w.length) out.push({
++              h: h,
++              w: w
++            });
++          });
++          return out.reverse();
++        }
++        function mbWord(n) {
++          return n === 1 ? 'غلطة واحدة' : (n === 2 ? 'غلطتين' : n + ' غلطات');
++        }
++        function mbSync() {
++          var btn = document.getElementById('mbBtn');
++          if (!btn) return;
++          var g = mbGroups(),
++            n = 0;
++          g.forEach(function (x) { n += x.w.length });
++          btn.hidden = !n;
++          btn.dataset.n = String(n);
++          var sub = document.getElementById('mbSub');
++          if (sub) sub.textContent = n ? (n + (n === 1 ? ' سؤال' : ' سؤال') + ' غلط في ' + g.length + (g.length === 1 ? ' امتحان' : ' امتحانات')) : '';
++        }
++        function mbOpen() {
++          var PSH = document.getElementById('psheet');
++          if (!PSH) return;
++          var g = mbGroups(),
++            n = 0;
++          g.forEach(function (x) { n += x.w.length });
++          var tag = PSH.querySelector('.xs-tag');
++          if (tag) tag.textContent = 'بنك أخطائي';
++          document.getElementById('psT').textContent = 'بنك أخطائي';
++          PSH.querySelector('.ps-meta').textContent = n ? (n + ' سؤال غلط في ' + g.length + (g.length === 1 ? ' امتحان' : ' امتحانات')) : '';
++          PSH.querySelector('.ps-sum').innerHTML = n ?
++            '<div class="ps-tot"><b>' + n + '</b><small>سؤال غلط</small></div>' +
++            '<div class="ps-warn">كل سؤال غلطته، ومعاه الإجابة الصح وتعليق الأستاذ لو كتبه. راجعهم قبل الامتحان الجاي.</div>' :
++            '<div class="ps-warn">مفيش أخطاء محفوظة لحد الآن. أول امتحان تخلصه هتلاقي أخطاءك هنا.</div>';
++          PSH.querySelector('.ps-list').innerHTML = g.map(function (x) {
++            return '<div class="mb-g"><header class="mb-gh"><b dir="auto">' + esc(x.h.title || 'امتحان') + '</b><small>' + mbWord(x.w.length) + (x.h.time ? ' · ' + ago(x.h.time) : '') + '</small></header>' +
++              x.w.map(function (it) {
++                return '<article class="ps-q"><header><span class="ps-n">' + it.n + '</span><span class="ps-t">' + (PS_T[it.t] || '') + '</span>' + psMark(it) + '</header>' +
++                  '<p class="ps-tx" dir="auto">' + esc(it.q) + '</p>' + psAns(it) +
++                  (it.c ? '<div class="ps-c"><b>تعليق الأستاذ</b><span dir="auto">' + esc(it.c) + '</span></div>' : '') + '</article>';
++              }).join('') + '</div>';
++          }).join('');
++          PSH.style.setP
