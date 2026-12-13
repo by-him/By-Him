@@ -4313,6 +4313,16 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             return l
           })
         }
+        /* امتحان مؤقته خلص = الكارت بيتقفل. من غير ده الطالب اللي يفتحه بعد ما الوقت يخلص
+           بياخد ورقة فاضية تتسلّم لوحدها على طول. */
+        function examTimerClosed(examId, tm, now) {
+          tm = tm || {};
+          if (tm.type !== 'exam_start' || tm.locked === true) return false;
+          const ex = tm.exId == null ? '' : String(tm.exId), end = +tm.endTime || 0;
+          if (!ex || !end) return false;
+          if (String(examId) !== ex) return false;
+          return now >= end;
+        }
         const exMeta = l => {
           const m = META[l.id] || {},
             les = Array.isArray(m.lessons) ? m.lessons : String(m.lessons || '').split(/[\n،,]+/);
@@ -4320,12 +4330,14 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           const oa = +m.opensAt || 0,
             ca = +m.closesAt || 0,
             on = m.open !== false,
-            up = !!(oa && NOW() < oa) && on;
+            up = !!(oa && NOW() < oa) && on,
+            tclosed = examTimerClosed(l.id, window.__TM, NOW());
           return {
             min: Math.max(1, +m.minutes || Math.max(5, Math.round(qn(l) * 1.5))),
             lessons: L2.length ? L2 : (DEF_LES[l.id] || []),
-            open: on && !up,
+            open: on && !up && !tclosed,
             up,
+            tclosed: tclosed,
             opensAt: oa,
             closesAt: ca,
             th: (Array.isArray(m.theme) && m.theme.length > 1) ? m.theme : (THEME[l.id] || ['#5b82ff', '#2d5bff']),
@@ -5132,13 +5144,13 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             if (pz[l.id]) return pausedCard(l, pz[l.id]);
             const mt = exMeta(l),
               k = a !== undefined ? 'done' : p ? 'rev' : mt.up ? 'up' : mt.open ? 'open' : 'lock';
-            const foot = k === 'lock' ? 'مقفول من الأستاذ' : k === 'up' ? 'يفتح ' + fmtWhen(mt.opensAt) : 'ابدأ الآن';
+            const foot = k === 'lock' ? (mt.tclosed ? 'وقت الامتحان خلص' : 'مقفول من الأستاذ') : k === 'up' ? 'يفتح ' + fmtWhen(mt.opensAt) : 'ابدأ الآن';
             const ik = k === 'lock' ? 'lock' : k === 'up' ? 'clock' : (mt.icon ? '' : 'play');
             const vis = `<div class="ec-ic">${ik ? xi(ik) : exSvg(mt.icon)}</div>`;
             const meta = k === 'open' && mt.closesAt ? `<p class="ec-m"><span>${xi('q')}${qn(l)} سؤال</span><span>${xi('t')}يقفل ${fmtWhen(mt.closesAt)}</span></p>` : exMetaRow(l, mt);
             return exCard({
               id: l.id, k, tone: k === 'open' ? 'open' : 'off', cls: 'ec-' + k, title: l.title, aria: foot,
-              chip: k === 'lock' ? 'مقفول' : k === 'up' ? 'قريباً' : 'متاح',
+              chip: k === 'lock' ? (mt.tclosed ? 'اتقفل' : 'مقفول') : k === 'up' ? 'قريباً' : 'متاح',
               ic: ik ? xi(ik) : exSvg(mt.icon), meta, foot, style: `--g1:${mt.th[0]};--g2:${mt.th[1]}`
             })
           }).join(''))
@@ -5243,7 +5255,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           $('.xsm', XS).textContent = m.min;
           setXType(l);
           $('.xs-les', XS).innerHTML = m.lessons.map(x => '<span dir="auto">' + esc(x) + '</span>').join('');
-          $('.xsn', XS).textContent = m.open ? 'أول ما تبدأ التايمر هيشتغل (' + m.min + ' دقيقة). هتراجع إجاباتك قبل التسليم، ولو الوقت خلص الامتحان هيتسلّم لوحده. لو خرجت قبل التسليم مش هتدخل تاني غير بموافقة الأستاذ.' + (m.closesAt ? ' الامتحان بيقفل ' + fmtWhen(m.closesAt) + '.' : '') : m.up ? 'الامتحان هيفتح ' + fmtWhen(m.opensAt) + '.' : 'الامتحان ده مقفول دلوقتي من الأستاذ، استنى لما يفتحه.';
+          $('.xsn', XS).textContent = m.open ? 'أول ما تبدأ التايمر هيشتغل (' + m.min + ' دقيقة). هتراجع إجاباتك قبل التسليم، ولو الوقت خلص الامتحان هيتسلّم لوحده. لو خرجت قبل التسليم مش هتدخل تاني غير بموافقة الأستاذ.' + (m.closesAt ? ' الامتحان بيقفل ' + fmtWhen(m.closesAt) + '.' : '') : m.up ? 'الامتحان هيفتح ' + fmtWhen(m.opensAt) + '.' : (m.tclosed ? 'وقت الامتحان ده خلص. كلّم الأستاذ لو محتاج تدخله.' : 'الامتحان ده مقفول دلوقتي من الأستاذ، استنى لما يفتحه.');
           const y = $('[data-xyes]', XS);
           y.disabled = !m.open;
           $('.xs-q', XS).style.display = m.open ? '' : 'none';
@@ -7435,6 +7447,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           database.ref('.info/serverTimeOffset').on('value', v => off = v.val() || 0);
           database.ref(R + '/exam_timer').on('value', v => {
             TM = v.val();
+            try { window.__TM = TM } catch (e) {}
             tick()
           });
 
@@ -7470,7 +7483,12 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             const now = Date.now() + off,
               TS = timerState(TM, cur ? cur.id : null, now),
               on = !!uid && CUR !== 'login',
-              locked = on && TS.lock;
+              locked = on && TS.lock,
+              cid = (TM && TM.type === 'exam_start' && TM.locked !== true && +TM.endTime > 0 && TM.exId != null && now >= +TM.endTime) ? String(TM.exId) : '';
+            if (window.__tmClosed !== cid) {
+              window.__tmClosed = cid;
+              try { if (uid && CUR !== 'solve') exams() } catch (e) {}
+            }
             if (TS.submit && !window.__gr && !window.__sending) submitFlow(true);
             if (locked && lock.hidden) document.activeElement && document.activeElement.blur();
             lock.hidden = !locked;
