@@ -52,3 +52,4 @@
 +            tclosed: tclosed,
              opensAt: oa,
              closesAt: ca,
+             th: (Array.isArray(m.theme) && m.theme.length > 1) ? m.theme : (THEME[l.id] || ['#5b82ff', '#
