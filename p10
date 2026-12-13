@@ -1,7 +1,0 @@
- small{flex:none;margin-inline-start:auto;font-size:10.5px;font-weight:700;color:var(--mu);white-space:nowrap}
-+#s-profile #mbBtn[hidden]{display:none}
-+
-+</style>
- </body>
- </html>
- 
