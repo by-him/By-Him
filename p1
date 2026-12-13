@@ -1,0 +1,15 @@
+--- a/index.html
++++ b/index.html
+@@ -15220,6 +15220,11 @@
+ 
+ </style>
+ <style>*{will-change:auto!important}</style><style>#s-exams .exs-tr{will-change:auto!important}
+-#s-exams .exs-dots i.on::after{animation:none!important}</style></body>
++#s-exams .exs-dots i.on::after{animation:none!important}</style><style id="jin-pulse-opacity">
++/* نبضة أيقونة جين: opacity بس — الشكل زي ما هو، من غير إعادة تخطيط */
++@keyframes jnPulseOp{0%,100%{opacity:.35}50%{opacity:1}}
++.nb.jn .jt .s2{animation:jnPulseOp 2.4s ease-in-out infinite!important}
++</style>
++</body>
+ </html>
+ 
