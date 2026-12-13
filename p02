@@ -1,37 +1,4 @@
-.push({ k: 'ann', id: '', tag: 'آخر الأخبار', title: 'مفيش أخبار جديدة', meta: 'إعلانات ورسايل المعلم هتظهر هنا', g1: '#2d5bff', g2: '#8a5cff', ic: EXS_MEGA, cta: '' });
--          if (EXS.top && EXS.top.length) out.push({ k: 'top', id: '', tag: 'أوائل الموقع', title: EXS.top.map(t => t.n + t.best).join(), meta: '', top: EXS.top, g1: '#1c255c', g2: '#0c1131', ic: '', cta: '' });
-+          if (EXS.lb && EXS.lb.length > 1) {
-+            const meI = EXS.lb.findIndex(r => r.u === uid),
-+              rows = EXS.lb.slice(0, 3).map((r, i) => [r, i]);
-+            if (meI >= 3) rows.push([EXS.lb[meI], meI]);
-+            out.push({
-+              k: 'lb',
-+              id: '',
-+              tag: 'لوحة الصدارة',
-+              title: '',
-+              meta: '',
-+              lbHtml: rows.map(x => '<li class="' + (x[0].u === uid ? 'me' : '') + (x[1] >= 3 ? ' more' : '') + '"><i>' + (x[1] + 1) + '</i><span dir="auto">' + esc(lbFirst(x[0].n)) + '</span><em class="lb-bs">أعلى ' + x[0].best + '%</em><b dir="ltr">' + x[0].avg + '%</b></li>').join(''),
-+              lbNote: 'بالمعدل · ' + EXS.lb.length + (EXS.lb.length === 1 ? ' طالب' : ' طلاب'),
-+              g1: '#1c255c',
-+              g2: '#0c1131',
-+              ic: '',
-+              cta: ''
-+            })
-+          }
-           const st = stats();
-           if (st.n > 0) out.push({
-             k: 'st',
-@@ -4962,7 +5005,19 @@
-             ic: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-exam"/></svg>',
-             cta: ''
-           });
--          return out
-+          /* كل حاجة تظهر مرة واحدة: الامتحان ميتكررش في السلايدر لو دخل مرتين في الداتا،
-+             والإعلان اللي نفس نصه ميتكررش كسلايدين. */
-+          const uniqOut = [],
-+            seenOut = {};
-+          out.forEach(x => {
-+            const key = x.k === 'ann' ? 'ann|' + String(x.title || '') : (x.id ? x.k + '|' + x.id : '');
+k === 'ann' ? 'ann|' + String(x.title || '') : (x.id ? x.k + '|' + x.id : '');
 +            if (key) {
 +              if (seenOut[key]) return;
 +              seenOut[key] = 1
@@ -42,7 +9,7 @@
          }
  
          function exsGo(i, box) {
-@@ -5064,16 +5119,26 @@
+@@ -5077,16 +5119,26 @@
            if (uid && Date.now() - (EXS.topAt || 0) > 3e5) {
              EXS.topAt = Date.now();
              database.ref(R + '/users').once('value').then(sn => {
@@ -52,4 +19,32 @@
 -                return n && sc.length ? { n: String(n), best: Math.max(...sc), avg: sc.reduce((x, y) => x + y, 0) / sc.length } : null
 -              }).filter(Boolean).sort((x, y) => y.best - x.best || y.avg - x.avg).slice(0, 3);
 +              const all = sn.val() || {};
-+              /
++              /* لوحة الصدارة: نفس القراءة، بس بالمعدل وبرقم كل طالب. مفيش قراءة زيادة. */
++              EXS.lb = Object.keys(all).map(k => {
++                const u = all[k];
++                if (!u || u.removed || u.kicked) return null;
++                const sc = Object.values(u.history || {}).map(h => h && h.score).filter(v => typeof v === 'number' && v >= 0 && v <= 100);
++                const n = (u.google || {}).name || (u.profile || {}).name || u.name;
++                return n && sc.length ? {
++                  u: k,
++                  n: String(n),
++                  c: sc.length,
++                  best: Math.max(...sc),
++                  avg: Math.round(sc.reduce((x, y) => x + y, 0) / sc.length)
++                } : null
++              }).filter(Boolean).sort((a, b) => b.avg - a.avg || b.c - a.c || String(a.n).localeCompare(String(b.n), 'ar'));
+               exSlide()
+             }).catch(() => {})
+           }
+           const sl = exsSlides(),
+-            sig = sl.map(x => [x.k, x.id, x.title, x.meta, x.g1, x.g2].join('~')).join('|');
++            sig = sl.map(x => [x.k, x.id, x.title, x.meta, x.g1, x.g2, x.lbHtml || ''].join('~')).join('|');
+           if (sig === EXS.sig) return;
+           EXS.sig = sig;
+           EXS.n = sl.length;
+@@ -5108,7 +5160,7 @@
+           box.hidden = false;
+           box.innerHTML = '<div class="exs-vp"><div class="exs-tr">' + sl.map(x =>
+             '<article class="exs-s k-' + x.k + '" style="--g1:' + esc(x.g1) + ';--g2:' + esc(x.g2) + '"><span class="exs-c1"></span><span class="exs-c2"></span>' +
+-            (x.top ? '<span class="exs-tag">' + esc(x.tag) + '</span><ol class="tp3">' + x.top.map((t, i) => '<li><i>' + (i + 1) + '</i><span dir="auto">' + esc(t.n) + '</span><b dir="ltr">' + t.best + '%</b></li>').join('') + '</ol></article>' :
++            (x
