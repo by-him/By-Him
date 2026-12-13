@@ -1,0 +1,54 @@
+--- a/index.html
++++ b/index.html
+@@ -2740,7 +2740,7 @@
+                   <use href="#i-hist" />
+                 </svg></span><span class="f1"><b>السجل الكامل</b><small>كل نتائج محاولاتك</small></span><svg class="ic pfv" viewBox="0 0 24 24">
+                 <path d="M15 6l-6 6 6 6" />
+-              </svg></button><button type="button" id="themeToggle" role="switch" aria-checked="false"><span class="pfi"><svg class="ic" viewBox="0 0 24 24">
++              </svg></button><button type="button" id="mbBtn" hidden><span class="pfi"><svg class="ic"><use href="#i-bk" /></svg></span><span class="f1"><b>بنك أخطائي</b><small id="mbSub"></small></span><svg class="ic pfv" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg></button><button type="button" id="themeToggle" role="switch" aria-checked="false"><span class="pfi"><svg class="ic" viewBox="0 0 24 24">
+                   <path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z" />
+                 </svg></span><span class="f1"><b>الوضع الليلي</b><small>للموقع كله</small></span><span class="sw"></span></button></div><button class="pfo" data-go="login"><svg class="ic">
+               <use href="#i-out" />
+@@ -4216,7 +4216,8 @@
+           exams();
+           results();
+           curve();
+-          profile()
++          profile();
++          try { mbSync() } catch (e) {}
+         }
+         let META = {},
+           CUSTOM = {},
+@@ -4313,6 +4314,16 @@
+             return l
+           })
+         }
++        /* امتحان مؤقته خلص = الكارت بيتقفل. من غير ده الطالب اللي يفتحه بعد ما الوقت يخلص
++           بياخد ورقة فاضية تتسلّم لوحدها على طول. */
++        function examTimerClosed(examId, tm, now) {
++          tm = tm || {};
++          if (tm.type !== 'exam_start' || tm.locked === true) return false;
++          const ex = tm.exId == null ? '' : String(tm.exId), end = +tm.endTime || 0;
++          if (!ex || !end) return false;
++          if (String(examId) !== ex) return false;
++          return now >= end;
++        }
+         const exMeta = l => {
+           const m = META[l.id] || {},
+             les = Array.isArray(m.lessons) ? m.lessons : String(m.lessons || '').split(/[\n،,]+/);
+@@ -4320,12 +4331,14 @@
+           const oa = +m.opensAt || 0,
+             ca = +m.closesAt || 0,
+             on = m.open !== false,
+-            up = !!(oa && NOW() < oa) && on;
++            up = !!(oa && NOW() < oa) && on,
++            tclosed = examTimerClosed(l.id, window.__TM, NOW());
+           return {
+             min: Math.max(1, +m.minutes || Math.max(5, Math.round(qn(l) * 1.5))),
+             lessons: L2.length ? L2 : (DEF_LES[l.id] || []),
+-            open: on && !up,
++            open: on && !up && !tclosed,
+             up,
++            tclosed: tclosed,
+             opensAt: oa,
+             closesAt: ca,
