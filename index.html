@@ -5480,7 +5480,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           if (tb) utSetTab(tb.dataset.mt)
         });
 
-        $('.ph').insertAdjacentHTML('beforeend', '<div class="xs" id="xsheet" hidden><div class="xs-bg" data-xno></div><div class="xs-card" role="dialog" aria-modal="true" aria-labelledby="xsT"><div class="xs-hd"><span class="xs-grab"></span><div class="xs-top"><span class="xs-ic"><svg class="ic"><use href="#i-exam"/></svg></span><span class="xs-tag">تفاصيل الامتحان</span></div><h2 id="xsT"></h2><p class="xs-poem"></p></div><div class="xs-body"><div class="xs-stats"><div><b class="xsq"></b><small>سؤال</small></div><div><b class="xsm"></b><small>دقيقة</small></div><div><b class="xst">A·B·C</b><small class="xstl">اختيار من متعدد</small></div></div><h3>الدروس اللي عليها الامتحان</h3><div class="xs-les"></div><div class="xs-note"><svg class="ic" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg><span class="xsn"></span></div><p class="xs-q">انت متأكد إنك عايز تدخل الامتحان؟</p><div class="xs-act"><button type="button" class="xs-no" data-xno>لا</button><button type="button" class="xs-yes" data-xyes>نعم، ابدأ</button></div></div></div></div>');
+        $('.ph').insertAdjacentHTML('beforeend', '<div class="xs" id="xsheet" hidden><div class="xs-bg" data-xno></div><div class="xs-card" role="dialog" aria-modal="true" aria-labelledby="xsT"><div class="xs-hd"><span class="xs-grab"></span><div class="xs-top"><span class="xs-ic"><svg class="ic"><use href="#i-exam"/></svg></span><span class="xs-tag">تفاصيل الامتحان</span></div><h2 id="xsT"></h2><p class="xs-poem"></p></div><div class="xs-body"><div class="xs-stats"><div><b class="xsq"></b><small>سؤال</small></div><div><b class="xsm"></b><small>دقيقة</small></div><div><b class="xst">A·B·C</b><small class="xstl">اختيار من متعدد</small></div></div><h3>الدروس اللي عليها الامتحان</h3><div class="xs-les"></div><div class="xs-note"><svg class="ic" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg><span class="xsn"></span></div><p class="xs-q">انت متأكد إنك عايز تدخل الامتحان؟</p><div class="xs-act"><button type="button" class="xs-vs" data-xvs hidden><i>VS</i> تحدي — العب مع صاحبك</button><button type="button" class="xs-no" data-xno>لا</button><button type="button" class="xs-yes" data-xyes>نعم، ابدأ</button></div></div></div></div>');
         const XS = $('#xsheet');
         let xsL = null,
           xsT = 0;
@@ -5534,6 +5534,10 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           setXType(l);
           $('.xs-les', XS).innerHTML = m.lessons.map(x => '<span dir="auto">' + esc(x) + '</span>').join('');
           $('.xsn', XS).textContent = m.open ? 'أول ما تبدأ التايمر هيشتغل (' + m.min + ' دقيقة). هتراجع إجاباتك قبل التسليم، ولو الوقت خلص الامتحان هيتسلّم لوحده. لو خرجت قبل التسليم مش هتدخل تاني غير بموافقة الأستاذ.' + (m.closesAt ? ' الامتحان بيقفل ' + fmtWhen(m.closesAt) + '.' : '') : m.up ? 'الامتحان هيفتح ' + fmtWhen(m.opensAt) + '.' : (m.tclosed ? 'وقت الامتحان ده خلص. كلّم الأستاذ لو محتاج تدخله.' : 'الامتحان ده مقفول دلوقتي من الأستاذ، استنى لما يفتحه.');
+          {
+            const vb = $('[data-xvs]', XS);
+            if (vb) vb.hidden = !(m.open && window.__chIsChallenge && window.__chIsChallenge(l.id));
+          }
           const y = $('[data-xyes]', XS);
           y.disabled = !m.open;
           $('.xs-q', XS).style.display = m.open ? '' : 'none';
@@ -5555,6 +5559,10 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           }, false ? 0 : 300)
         }
         XS.addEventListener('click', e => {
+          if (e.target.closest('[data-xvs]')) {
+            if (xsL && window.__chOpen) { const __l = xsL; closeSheet(() => window.__chOpen(__l)) }
+            return;
+          }
           if (e.target.closest('[data-xno]')) closeSheet();
           else {
             const y = e.target.closest('[data-xyes]');
@@ -5573,8 +5581,9 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             const __in = {};
             exMeta(l).ins.forEach(x => __in[x.id] = x.n);
             window.__in = __in;
-            l = Object.assign({}, l, { questions: orderByHead(l) })
+            l = Object.assign({}, l, { questions: (window.__chBase && window.__chBase(l)) || orderByHead(l) })
           }
+          if (window.__chOrder) l = window.__chOrder(l);
           window.__t0 = Date.now();
           window.__gr = false;
           window.__rvBack = false;
@@ -5597,6 +5606,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           $('.qtop .tg', S).textContent = l.title;
           showQ();
           go('solve');
+          if (window.__chAfter) window.__chAfter();
           if (window.__shRestored) { sendPaint('restored', 0); setTimeout(sendHide, 4500) }
           ref.child('paused/' + l.id).set(Object.assign(pzData(), {
             title: l.title,
@@ -6129,6 +6139,8 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
 
         function finishEx(timeout) {
           if (!cur) return;
+          /* في التحدي التسليم بيروح لمحرك التحديات، مش للتصحيح العادي */
+          if (window.__chSubmit && window.__chSubmit()) return;
           const S = $('#s-solve'),
             i = $$('.op', S).findIndex(o => o.classList.contains('sel'));
           if (i >= 0) ans[qi] = i;
@@ -8034,6 +8046,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
 
           function left(why) {
             if (away || !uid || !cur || CUR !== 'solve' || window.__gr) return;
+            if (window.__chLeftGuard && window.__chLeftGuard(why)) return;
             const id = cur.id,
               o = rec(id),
               n = (o.count || 0) + 1,
@@ -9342,6 +9355,8 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
         /* طرد فوري */
         function hardKick(why, label) {
           if (!ST.sref || VIOL) return;
+          /* التحدي: أول خروج تحذير، والتاني خسارة — الحارس ده بيرجّع true لما يتولّى القرار */
+          if (window.__chKickGuard && window.__chKickGuard(why)) return;
           VIOL = true;
           var ex = ST.ex;
           try { evt('violation', label || why) } catch (e) {}
@@ -10380,6 +10395,651 @@ function hxStart() {
           setTimeout(() => { if (CUR === 'login') qApply() }, 60);
           setTimeout(() => { if (CUR === 'login') qApply() }, 1200);
         })();
+
+        /* ══════════════════════════════════════════════════════════════════
+           محرك التحديات — جانب الطالب (VS)
+           كل بيانات التحدي بتتخزن في مسار جديد واحد بس: omar_data/challenge/*
+           مفيش أي كتابة أو تعديل في مسارات الامتحانات أو التصحيح أو النتائج.
+           المسارات الجديدة:
+             challenge/cfg                    المعلم: فتح/قفل الميزة كلها
+             challenge/exams/<exId>           المعلم: الامتحان ده تحدي
+             challenge/codes/<exId>/<uid>     كود صاحب التحدي ← رقم التحدي
+             challenge/live/<cid>             التحدي: الطرفين، التقدم، النتيجة، اعتماد المعلم
+           ══════════════════════════════════════════════════════════════════ */
+        (function () {
+          'use strict';
+          if (window.__CH_LOADED) return;
+          window.__CH_LOADED = 1;
+
+          var CH = {
+            on: false, exams: {}, active: false, cid: null, side: '', seed: 0,
+            exam: null, out: 0, guardAt: 0, watch: null, cdT: null, tickT: null,
+            rec: null, created: false, started: false, lastSig: '', lost: false, done: false, code: ''
+          };
+          var PH = {};
+
+          /* ───────── الأنماط ───────── */
+          document.head.insertAdjacentHTML('beforeend', '<style>' +
+            '#vsx{position:fixed;inset:0;z-index:9400;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(7,12,34,.74);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-family:inherit}' +
+            '#vsx[hidden]{display:none}' +
+            '#vsx .vsc{position:relative;width:100%;max-width:420px;border-radius:32px;padding:20px 18px 18px;background:linear-gradient(165deg,#1d3277 0%,#111c4d 46%,#080d24 100%);color:#fff;box-shadow:0 34px 70px -28px #000;overflow:hidden;animation:vsin .32s cubic-bezier(.2,.9,.3,1.1)}' +
+            '@keyframes vsin{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}' +
+            '#vsx .vsc::before{content:"";position:absolute;top:-90px;left:50%;width:260px;height:260px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,#3d63ff66,transparent 70%);pointer-events:none}' +
+            '#vsx .vsx{position:absolute;top:12px;left:12px;width:34px;height:34px;border-radius:50%;background:#ffffff1c;color:#fff;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center}' +
+            '#vsx .vsh{text-align:center;position:relative;z-index:1;padding-bottom:13px;border-bottom:1px solid #ffffff14;margin-bottom:2px}' +
+            '#vsx .vstag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.02em;padding:5px 12px;border-radius:99px;background:#ffffff1a;border:1px solid #ffffff26}' +
+            '#vsx .vsh h2{margin:9px 0 3px;font-size:22px;font-weight:800;letter-spacing:-.01em}' +
+            '#vsx .vsh h2 i{font-style:normal;background:linear-gradient(135deg,#ffd15c,#ff7a45);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}' +
+            '#vsx .vse{margin:0;font-size:11.5px;color:#9fb0e6;min-height:15px}' +
+            '#vsx .vsa{display:grid;grid-template-columns:1fr 42px 1fr;align-items:start;gap:2px;margin:15px 0 4px}' +
+            '#vsx .vsp{text-align:center;min-width:0}' +
+            '#vsx .vsp .vph{position:relative;width:78px;height:78px;margin:0 auto 9px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:800;background:linear-gradient(150deg,#2f4bb5,#1a2a70);box-shadow:0 0 0 2px #ffffff17,0 12px 22px -14px #000}' +
+            '#vsx .vsp.me .vph{box-shadow:0 0 0 2px #7d97ff,0 0 22px -6px #3d63ff8c,0 12px 22px -14px #000}' +
+            '#vsx .vsp.op .vph{background:linear-gradient(150deg,#3a3f66,#191c33);color:#8f9ac9}' +
+            '#vsx .vsp.op.ready .vph{background:linear-gradient(150deg,#8a3b2f,#4a1c17);box-shadow:0 0 0 2px #ff8a5c,0 0 22px -6px #ff8a5c73,0 12px 22px -14px #000;color:#fff}' +
+            '#vsx .vph img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}' +
+            '#vsx .vsp b{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5}' +
+            '#vsx .vidrow{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:6px}' +
+            '#vsx .vsp .vid{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.18em;padding:3px 10px;border-radius:99px;background:#ffffff0f;border:1px solid #ffffff21;color:#e6ecff;direction:ltr}' +
+            '#vsx .vcopy{flex:none;height:24px;padding:0 8px;border-radius:99px;border:1px solid #ffffff26;background:#ffffff1a;color:#cfd8ff;font:700 9.5px inherit;cursor:pointer}' +
+            '#vsx .vcopy.done{background:#19c39a;border-color:#19c39a;color:#04281d}' +
+            '#vsx .vsm{display:flex;align-items:center;justify-content:center;height:78px}' +
+            '#vsx .vsm i{font-style:normal;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:900;letter-spacing:.02em;background:linear-gradient(135deg,#ffd15c,#ff8a45);color:#2a1400;box-shadow:0 8px 18px -10px #ff8a45,0 0 0 4px #ffd15c1f}' +
+            '#vsx .vsb{width:100%;margin-top:11px;height:40px;padding:0 6px;border:0;border-radius:13px;font:700 12px inherit;color:#fff;background:linear-gradient(135deg,#3d63ff,#2d4bd8);box-shadow:0 12px 22px -16px #3d63ff;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+            '#vsx .vsb.alt{background:#ffffff12;box-shadow:none;border:1px solid #ffffff2e}' +
+            '#vsx .vsb[disabled]{opacity:.55;box-shadow:none}' +
+            '#vsx .vsj{display:flex;gap:8px;margin-top:12px}' +
+            '#vsx .vsj[hidden]{display:none}' +
+            '#vsx .vsi{flex:1;min-width:0;height:44px;border-radius:14px;border:1px solid #ffffff2e;background:#ffffff12;color:#fff;font:800 16px inherit;text-align:center;letter-spacing:.3em;direction:ltr}' +
+            '#vsx .vsi::placeholder{letter-spacing:0;color:#8d97c6}' +
+            '#vsx .vsg{height:44px;padding:0 18px;border-radius:14px;border:0;background:linear-gradient(135deg,#ffd15c,#ff9a3d);color:#2a1400;font:800 13px inherit;cursor:pointer}' +
+            '#vsx .vsst{margin:13px 0 0;font-size:11.5px;line-height:1.75;text-align:center;color:#aebae8;min-height:20px}' +
+            '#vsx .vsst b{color:#ffd15c}' +
+            '#vsx .vscd{margin:6px 0 0;text-align:center;font-size:34px;font-weight:900;color:#ffd15c;letter-spacing:.02em}' +
+            '#vsx .vscd[hidden]{display:none}' +
+            /* شريط الخصم جوّه الامتحان */
+            '#s-solve .chx{display:flex;align-items:center;gap:9px;margin-top:9px;padding:8px 10px;border-radius:17px;background:linear-gradient(180deg,#ffffff26,#ffffff12);border:1px solid #ffffff2e;box-shadow:0 6px 16px -14px #000}' +
+            '#s-solve .chx[hidden]{display:none}' +
+            '#s-solve .chx .cav{position:relative;flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:#ffffff2e;overflow:hidden}' +
+            '#s-solve .chx .cav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}' +
+            '#s-solve .chx .cb{flex:1;min-width:0}' +
+            '#s-solve .chx .cn{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;margin-bottom:5px}' +
+            '#s-solve .chx .cw{font-size:9.5px;font-weight:700;letter-spacing:.02em;opacity:.72;margin-inline-end:5px}' +
+            '#s-solve .chx .cn b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+            '#s-solve .chx .cn em{font-style:normal;font-size:10.5px;opacity:.9;direction:rtl;unicode-bidi:isolate}' +
+            '#s-solve .chx .cbar{height:5px;border-radius:99px;background:#ffffff2e;overflow:hidden}' +
+            '#s-solve .chx .cbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffd15c,#ff9a3d);transition:width .45s cubic-bezier(.2,.9,.3,1)}' +
+            '#s-solve .chx.out .cbar i{background:linear-gradient(90deg,#ff7a5c,#d8382a)}' +
+            /* كارت نهاية التحدي */
+            '#chd{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(7,12,34,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}' +
+            '#chd[hidden]{display:none}' +
+            '#chd .cd{width:100%;max-width:360px;border-radius:28px;padding:26px 20px 18px;text-align:center;background:linear-gradient(165deg,#1d3277,#0a0f2a);color:#fff;box-shadow:0 30px 60px -26px #000}' +
+            '#chd .ic{width:60px;height:60px;margin:0 auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#ffffff17;font-size:26px}' +
+            '#chd h2{margin:0 0 6px;font-size:19px}' +
+            '#chd p{margin:0 0 16px;font-size:12.5px;line-height:1.8;color:#c3ccf2}' +
+            '#chd button{width:100%;height:48px;border:0;border-radius:16px;font:700 14px inherit;color:#fff;background:linear-gradient(135deg,#3d63ff,#2d4bd8);cursor:pointer}' +
+            /* تحذير الخروج */
+            '#chw2{position:fixed;inset:0;z-index:9450;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(30,8,8,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}' +
+            '#chw2[hidden]{display:none}' +
+            '#chw2 .w{width:100%;max-width:340px;border-radius:26px;padding:24px 20px 18px;text-align:center;background:#fff;color:#1a2140}' +
+            '#chw2 .w .i{width:54px;height:54px;margin:0 auto 12px;border-radius:50%;background:#fff0e6;color:#e0742a;display:flex;align-items:center;justify-content:center;font-size:26px}' +
+            '#chw2 .w h2{margin:0 0 6px;font-size:18px}' +
+            '#chw2 .w p{margin:0 0 14px;font-size:12.5px;line-height:1.8;color:#5c6780}' +
+            '#chw2 .w button{width:100%;height:46px;border:0;border-radius:15px;font:700 14px inherit;color:#fff;background:linear-gradient(135deg,#ff8a4c,#e0742a);cursor:pointer}' +
+            '.xs-act .xs-vs{grid-column:1/-1;color:#fff;background:linear-gradient(135deg,#7a5cff,#3d63ff);box-shadow:0 16px 26px -12px #3d63ff;gap:10px}' +
+            '.xs-act .xs-vs[hidden]{display:none}' +
+            '.xs-act .xs-vs i{font-style:normal;font-weight:900;font-size:12px;padding:2px 7px;border-radius:8px;background:#ffffff33}' +
+            '</style>');
+
+          /* ───────── أدوات ───────── */
+          function chOn() { return !!CH.on; }
+          function isCh(exId) {
+            var e = CH.exams[exId];
+            return chOn() && !!e && e.on !== false;
+          }
+          window.__chIsChallenge = isCh;
+
+          function say(t) {
+            var el = document.querySelector('#vsx .vsst');
+            if (el) el.innerHTML = t;
+          }
+          function rng(seed) {
+            var a = seed >>> 0;
+            return function () {
+              a = (a + 0x6D2B79F5) >>> 0;
+              var t = a;
+              t = Math.imul(t ^ (t >>> 15), t | 1);
+              t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+              return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+          }
+          function myPhoto() { return PH[uid] || ''; }
+          function grabPhoto(u) {
+            if (!u || PH[u] !== undefined) return;
+            database.ref(R + '/users/' + u + '/google/photo').once('value', function (s) {
+              var v = s.val();
+              PH[u] = /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//i.test(v || '') ? v : '';
+              paintCards();
+            });
+          }
+          function initial(n) { return String(n || '؟').trim().charAt(0) || '؟'; }
+          function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d] }) }
+          /* كود الطالب: ٦ أرقام عشوائية، بيتولد مرة واحدة وبيفضل هو هو */
+          function ensureCode(cb) {
+            if (CH.code) { cb(CH.code); return }
+            if (!uid) return;
+            database.ref(R + '/challenge/ids/' + uid).once('value', function (s) {
+              var v = String(s.val() || '');
+              if (/^[0-9]{6}$/.test(v)) { CH.code = v; cb(v); paintCards(); return }
+              var c = String(Math.floor(100000 + Math.random() * 900000));
+              database.ref(R + '/challenge/ids/' + uid).set(c).then(function () {
+                database.ref(R + '/challenge/ids/' + uid).once('value', function (s2) {
+                  var w = String(s2.val() || c);
+                  CH.code = /^[0-9]{6}$/.test(w) ? w : c;
+                  cb(CH.code);
+                  paintCards();
+                });
+              }).catch(function () { CH.code = c; cb(c) });
+            });
+          }
+
+          /* ───────── الاشتراكات ───────── */
+          database.ref(R + '/challenge/cfg').on('value', function (s) {
+            CH.on = !!(s.val() || {}).on;
+          });
+          database.ref(R + '/challenge/exams').on('value', function (s) {
+            CH.exams = s.val() || {};
+          });
+
+          /* ───────── واجهة VS ───────── */
+          document.body.insertAdjacentHTML('beforeend',
+            '<div id="vsx" hidden><div class="vsc"><button class="vsx" data-vsx aria-label="إغلاق">✕</button>' +
+            '<div class="vsh"><span class="vstag">⚡ محرك التحديات</span><h2>تحدي <i>VS</i></h2><p class="vse"></p></div>' +
+            '<div class="vsa">' +
+            '<div class="vsp me" data-vsm><div class="vph"><img alt="" hidden><span class="vi"></span></div><b class="vn"></b><div class="vidrow"><span class="vid"></span><button class="vcopy" type="button" data-vscopy>نسخ</button></div><button class="vsb" data-vsc>افتح التحدي</button></div>' +
+            '<div class="vsm"><i>VS</i></div>' +
+            '<div class="vsp op" data-vso><div class="vph"><img alt="" hidden><span class="vi">؟</span></div><b class="vn">الخصم</b><div class="vidrow"><span class="vid">—</span></div><button class="vsb alt" data-vsj>ادخل الـID</button></div>' +
+            '</div>' +
+            '<div class="vsj" hidden><input class="vsi" inputmode="numeric" maxlength="6" placeholder="اكتب كود صاحبك (٦ أرقام)" autocomplete="off"><button class="vsg" data-vsg>دخول</button></div>' +
+            '<p class="vscd" hidden>3</p><p class="vsst"></p></div></div>' +
+            '<div id="chd" hidden><div class="cd"><div class="ic">🏁</div><h2></h2><p></p><button type="button" data-chd-ok>تمام</button></div></div>' +
+            '<div id="chw2" hidden><div class="w"><div class="i">!</div><h2>تحذير أول</h2><p></p><button type="button" data-chw-ok>رجعت، كمّل</button></div></div>');
+
+          var VX = document.getElementById('vsx');
+          var CD = document.getElementById('chd');
+          var CW = document.getElementById('chw2');
+
+          function paintCards() {
+            if (!VX) return;
+            var me = VX.querySelector('[data-vsm]'),
+              op = VX.querySelector('[data-vso]');
+            var mp = myPhoto();
+            me.querySelector('.vn').textContent = name || uid || 'أنا';
+            me.querySelector('.vid').textContent = CH.code || '••••••';
+            var mi = me.querySelector('.vph img');
+            if (mp) { mi.src = mp; mi.hidden = false; me.querySelector('.vi').hidden = true }
+            else { mi.hidden = true; me.querySelector('.vi').hidden = false; me.querySelector('.vi').textContent = initial(name) }
+            var rec = CH.rec || {};
+            var other = CH.side === 'p1' ? rec.p2 : rec.p1;
+            if (other && other.uid) {
+              op.classList.add('ready');
+              op.querySelector('.vn').textContent = other.name || other.uid;
+              op.querySelector('.vid').textContent = String(other.code || '—');
+              var op2 = PH[other.uid] || other.photo || '';
+              var oi = op.querySelector('.vph img');
+              if (op2) { oi.src = op2; oi.hidden = false; op.querySelector('.vi').hidden = true }
+              else { oi.hidden = true; op.querySelector('.vi').hidden = false; op.querySelector('.vi').textContent = initial(other.name) }
+            } else {
+              op.classList.remove('ready');
+              op.querySelector('.vn').textContent = 'الخصم';
+              op.querySelector('.vid').textContent = '—';
+              op.querySelector('.vph img').hidden = true;
+              op.querySelector('.vi').hidden = false;
+              op.querySelector('.vi').textContent = '؟';
+            }
+          }
+
+          function openVS(l) {
+            CH.exam = l;
+            CH.rec = null;
+            CH.created = false;
+            CH.started = false;
+            CH.cid = null;
+            CH.side = '';
+            grabPhoto(uid);
+            ensureCode(function () { paintCards() });
+            VX.hidden = false;
+            VX.querySelector('.vse').textContent = l.title || '';
+            var b1 = VX.querySelector('[data-vsc]'),
+              b2 = VX.querySelector('[data-vsj]');
+            b1.disabled = false;
+            b1.textContent = 'افتح التحدي';
+            b2.disabled = false;
+            b2.textContent = 'ادخل الـID';
+            VX.querySelector('.vsj').hidden = true;
+            VX.querySelector('.vscd').hidden = true;
+            VX.querySelector('.vsi').value = '';
+            say('كودك هو اللي هتبعته لصاحبك، والأسئلة هي هي بنفس الترتيب للطرفين. أول واحد يسلّم، والمعلم هو اللي يعتمد النتيجة.');
+            paintCards();
+          }
+          function closeVS() {
+            VX.hidden = true;
+            if (CH.watch) { try { CH.watch.off() } catch (e) { } CH.watch = null }
+            clearInterval(CH.cdT);
+          }
+          window.__chOpen = openVS;
+
+          VX.addEventListener('click', function (e) {
+            if (e.target.closest('[data-vsx]')) { chCancel(); return }
+            if (e.target.closest('[data-vsc]')) return chCreate();
+            if (e.target.closest('[data-vsj]')) {
+              var j = VX.querySelector('.vsj');
+              j.hidden = !j.hidden;
+              if (!j.hidden) VX.querySelector('.vsi').focus();
+              return;
+            }
+            if (e.target.closest('[data-vsg]')) return chJoin(VX.querySelector('.vsi').value);
+            if (e.target.closest('[data-vscopy]')) {
+              var bt = e.target.closest('[data-vscopy]'),
+                c = CH.code || '';
+              if (!c) return;
+              var done = function () {
+                bt.classList.add('done');
+                bt.textContent = 'اتنسخ';
+                setTimeout(function () { bt.classList.remove('done'); bt.textContent = 'نسخ' }, 1800);
+              };
+              try {
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(c).then(done, function () { done() });
+                else done();
+              } catch (er) { done() }
+              return;
+            }
+          });
+          VX.querySelector('.vsi').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); chJoin(this.value) }
+          });
+          CD.addEventListener('click', function (e) {
+            if (e.target.closest('[data-chd-ok]')) {
+              CD.hidden = true;
+              try { go('exams') } catch (er) { }
+            }
+          });
+          CW.addEventListener('click', function (e) {
+            if (e.target.closest('[data-chw-ok]')) CW.hidden = true;
+          });
+
+          function chCancel() {
+            var rec = CH.rec || {};
+            if (CH.created && CH.cid && rec.status === 'waiting') {
+              var up = {};
+              up['status'] = 'cancelled';
+              up['cancelledAt'] = Date.now();
+              database.ref(R + '/challenge/live/' + CH.cid).update(up);
+            }
+            closeVS();
+          }
+
+          /* ───────── إنشاء تحدي ───────── */
+          function chCreate() {
+            if (CH.created || !CH.exam || !uid) return;
+            ensureCode(function () { chCreate2() });
+          }
+
+          function chCreate2() {
+            if (CH.created || !CH.exam) return;
+            var l = CH.exam;
+            var cid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+            var rec = {
+              examId: String(l.id),
+              examTitle: l.title || String(l.id),
+              createdAt: Date.now(),
+              status: 'waiting',
+              seed: Math.floor(Math.random() * 2e9) + 1,
+              code: CH.code || ''
+            };
+            rec.p1 = { uid: uid, name: name || uid, code: CH.code || '', photo: myPhoto(), i: 0, done: 0, out: 0, ans: {}, joinedAt: Date.now() };
+            var up = {};
+            up['challenge/live/' + cid] = rec;
+            if (CH.code) up['challenge/codes/' + l.id + '/' + CH.code] = cid;
+            CH.created = true;
+            var b1 = VX.querySelector('[data-vsc]');
+            b1.disabled = true;
+            b1.textContent = 'مستني الخصم…';
+            say('كودك <b>' + esc(CH.code || '') + '</b> — انسخه وابعته لصاحبك يدخله، وأول ما يدخل هتبدأوا مع بعض.');
+            database.ref(R).update(up).then(function () {
+              chAttach(cid, 'p1', l);
+            }).catch(function () {
+              CH.created = false;
+              b1.disabled = false;
+              b1.textContent = 'افتح التحدي';
+              say('مش عارفين نفتح التحدي دلوقتي، جرّب تاني.');
+            });
+          }
+
+          /* ───────── دخول تحدي بالـID ───────── */
+          function chJoin(code) {
+            var k = String(code || '').replace(/[^0-9]/g, '');
+            if (k.length !== 6) return say('اكتب كود صاحبك: ٦ أرقام.');
+            if (!CH.exam) return;
+            if (k === String(CH.code || '')) return say('ده كودك إنت — خد كود صاحبك.');
+            say('بندوّر على التحدي…');
+            database.ref(R + '/challenge/codes/' + CH.exam.id).once('value', function (cs) {
+              var all = cs.val() || {},
+                cid = null,
+                hit = null;
+              Object.keys(all).forEach(function (u) {
+                if (!cid && String(u) === k) { cid = all[u]; hit = u }
+              });
+              if (!cid) return say('مفيش تحدي بالكود ده على الامتحان ده.');
+              database.ref(R + '/challenge/live/' + cid).once('value', function (s2) {
+                var rec = s2.val();
+                if (!rec) return say('التحدي ده مش موجود.');
+                if (rec.status !== 'waiting' || rec.p2) return say('التحدي ده ابتدى خلاص، مش هينفع تدخله دلوقتي.');
+                if (String(rec.examId) !== String(CH.exam.id)) return say('التحدي ده على امتحان تاني.');
+                var up = {};
+                up['p2'] = { uid: uid, name: name || uid, code: CH.code || '', photo: myPhoto(), i: 0, done: 0, out: 0, ans: {}, joinedAt: Date.now() };
+                up['status'] = 'running';
+                up['startAt'] = Date.now() + 3400;
+                database.ref(R + '/challenge/live/' + cid).update(up).then(function () {
+                  chAttach(cid, 'p2', CH.exam);
+                }).catch(function () {
+                  say('مش عارفين ندخل التحدي، جرّب تاني.');
+                });
+              });
+            });
+          }
+
+          /* ───────── متابعة التحدي ───────── */
+          function chAttach(cid, side, exam) {
+            CH.cid = cid;
+            CH.side = side;
+            CH.exam = exam;
+            if (CH.watch) { try { CH.watch.off() } catch (e) { } }
+            CH.watch = database.ref(R + '/challenge/live/' + cid);
+            CH.watch.on('value', function (s) {
+              var rec = s.val() || {};
+              CH.rec = rec;
+              if (rec.seed) CH.seed = +rec.seed || CH.seed;
+              paintCards();
+              chPaint();
+              if (rec.status === 'running' && !CH.started) chCountdown(rec.startAt || (Date.now() + 2000));
+              if (rec.status === 'lost' || rec.status === 'submitted' || rec.status === 'approved') {
+                if (CH.active) chPaint();
+              }
+            });
+            grabPhoto(uid);
+            var other = side === 'p1' ? 'p2' : 'p1';
+            if (CH.rec && CH.rec[other] && CH.rec[other].uid) grabPhoto(CH.rec[other].uid);
+          }
+
+          function chCountdown(at) {
+            if (CH.started) return;
+            CH.started = true;
+            var cd = VX.querySelector('.vscd');
+            var b1 = VX.querySelector('[data-vsc]'),
+              b2 = VX.querySelector('[data-vsj]');
+            b1.disabled = true;
+            b2.disabled = true;
+            VX.querySelector('.vsj').hidden = true;
+            cd.hidden = false;
+            say('الطرفين جاهزين — التحدي بيبدأ دلوقتي.');
+            clearInterval(CH.cdT);
+            CH.cdT = setInterval(function () {
+              var left = Math.ceil((at - Date.now()) / 1000);
+              if (left <= 0) {
+                clearInterval(CH.cdT);
+                cd.textContent = 'يلا!';
+                chBegin();
+                return;
+              }
+              cd.textContent = String(left);
+            }, 120);
+          }
+
+          function chBegin() {
+            var l = CH.exam;
+            if (!l) return;
+            CH.active = true;
+            CH.lost = false;
+            CH.done = false;
+            CH.out = 0;
+            CH.guardAt = 0;
+            VX.hidden = true;
+            ensureQs(l).then(function () {
+              startEx(l);
+              chPaint();
+            }).catch(function () {
+              say('الأسئلة ما اتحمّلتش، جرّب تاني.');
+              VX.hidden = false;
+            });
+          }
+
+          /* ───────── ترتيب الأسئلة المشترك ───────── */
+          window.__chBase = function (l) {
+            if (!CH.active) return null;
+            return (l.questions || []).slice();
+          };
+          window.__chOrder = function (l) {
+            if (!CH.active) return l;
+            var m = exMeta(l),
+              H = m.heads || [],
+              qs = (l.questions || []).slice(),
+              ix = {},
+              rnd = rng(CH.seed || 1);
+            H.forEach(function (h, i) { ix[h.id] = i });
+            var g = H.map(function () { return [] }).concat([[]]);
+            qs.forEach(function (q) { g[q.h && ix[q.h] !== undefined ? ix[q.h] : H.length].push(q) });
+            var sh = function (a) {
+              a = a.slice();
+              for (var i = a.length - 1; i > 0; i--) {
+                var j = Math.floor(rnd() * (i + 1)),
+                  t = a[i];
+                a[i] = a[j];
+                a[j] = t;
+              }
+              return a;
+            };
+            var out = [];
+            g.forEach(function (grp) {
+              if (!grp.length) return;
+              var arr = m.shuffle ? sh(grp) : grp;
+              arr.forEach(function (q) {
+                if (m.shuffle && q.os && q.os.length) {
+                  var jx = sh(q.os.map(function (o, i) { return i }));
+                  out.push(Object.assign({}, q, { os: jx.map(function (i) { return q.os[i] }), a: jx.indexOf(q.a) }));
+                } else out.push(q);
+              });
+            });
+            window.__chSeq = out.map(function (q) { return String(q.q).slice(0, 24) });
+            return Object.assign({}, l, { questions: out });
+          };
+
+          /* ───────── شريط الخصم داخل الامتحان ───────── */
+          function strip() {
+            var S = document.getElementById('s-solve');
+            if (!S) return null;
+            var el = S.querySelector('.chx');
+            if (el) return el;
+            var row = S.querySelector('.qh .qrow');
+            if (!row) return null;
+            row.insertAdjacentHTML('afterend',
+              '<div class="chx" id="chx"><span class="cav"><img alt="" hidden><span class="ci">؟</span></span>' +
+              '<div class="cb"><div class="cn"><b class="cx-n"><span class="cw">خصمك</span>الخصم</b><em class="cx-s">٠ / ٠</em></div><div class="cbar"><i></i></div></div></div>');
+            return S.querySelector('.chx');
+          }
+
+          function chPaint() {
+            if (!CH.active) return;
+            var el = strip();
+            if (!el) return;
+            var rec = CH.rec || {};
+            var other = CH.side === 'p1' ? rec.p2 : rec.p1;
+            var otherSide = CH.side === 'p1' ? 'p2' : 'p1';
+            var n = (cur && cur.questions ? cur.questions.length : 0) || +(rec[otherSide] || {}).total || 0;
+            var i = +((other || {}).i || 0),
+              done = +((other || {}).done || 0);
+            el.querySelector('.cx-n').innerHTML = '<span class="cw">خصمك</span> ' + esc((other && other.name) ? other.name : 'الخصم');
+            var st = (other || {}).sub ? 'سلّم' : (other || {}).lost ? 'خرج وخسر' : (i >= n && n ? 'خلص' : 'سؤال ' + ar(Math.min(n, i + 1)) + ' / ' + ar(n));
+            el.querySelector('.cx-s').textContent = st;
+            var pct = n ? Math.min(100, Math.round((done / n) * 100)) : 0;
+            el.querySelector('.cbar i').style.width = pct + '%';
+            el.classList.toggle('out', !!(other || {}).lost);
+            var ph = other && other.uid ? (PH[other.uid] || other.photo || '') : '';
+            var img = el.querySelector('.cav img'),
+              ini = el.querySelector('.ci');
+            if (ph) { img.src = ph; img.hidden = false; ini.hidden = true }
+            else { img.hidden = true; ini.hidden = false; ini.textContent = other && other.name ? initial(other.name) : '؟' }
+            if (other && other.uid) grabPhoto(other.uid);
+          }
+
+          /* ───────── كتابة التقدم لايف ───────── */
+          function ansMap() {
+            var S = document.getElementById('s-solve');
+            var a = ans.slice(),
+              i = S ? [].indexOf.call(S.querySelectorAll('.op'), S.querySelector('.op.sel')) : -1;
+            if (i >= 0) a[qi] = i;
+            var o = {};
+            a.forEach(function (v, k) {
+              if (v == null) return;
+              if (typeof v === 'number') o[k] = 'ABCDEF'[v] || '?';
+              else if (typeof v === 'string') o[k] = v.slice(0, 40);
+              else if (v && v.c) o[k] = v.c;
+              else if (v && v.b) o[k] = (Array.isArray(v.b) ? v.b : Object.values(v.b)).filter(Boolean).join(' / ').slice(0, 40);
+            });
+            return o;
+          }
+
+          function chTick() {
+            if (!CH.active || !CH.cid || !cur) return;
+            var am = ansMap();
+            var sig = qi + '|' + Object.keys(am).length + '|' + JSON.stringify(am);
+            if (sig === CH.lastSig) return;
+            CH.lastSig = sig;
+            var up = {};
+            up['p' + CH.side + '/i'] = qi;
+            up['p' + CH.side + '/done'] = Object.keys(am).length;
+            up['p' + CH.side + '/ans'] = am;
+            up['p' + CH.side + '/total'] = cur.questions.length;
+            up['p' + CH.side + '/seen'] = Date.now();
+            database.ref(R + '/challenge/live/' + CH.cid).update(up);
+          }
+          window.__chAfter = function () {
+            if (!CH.active) {
+              var S0 = document.getElementById('s-solve'),
+                old = S0 && S0.querySelector('.chx');
+              if (old) old.remove();
+              clearInterval(CH.tickT);
+              return;
+            }
+            CH.lastSig = '';
+            chTick();
+            chPaint();
+            clearInterval(CH.tickT);
+            CH.tickT = setInterval(function () { try { chTick(); chPaint() } catch (e) { } }, 900);
+          };
+
+          /* ───────── الخروج: تحذير أول، والتاني خسارة ───────── */
+          function chGuard(why) {
+            if (!CH.active) return false;
+            var t = Date.now();
+            if (t - CH.guardAt < 1500) return true;
+            CH.guardAt = t;
+            CH.out++;
+            database.ref(R + '/challenge/live/' + CH.cid + '/p' + CH.side + '/out').set(CH.out);
+            if (CH.out >= 2) {
+              chLose(why || 'خرج تاني من صفحة التحدي');
+              try { window.BYProctor && window.BYProctor.violation(why || 'hidden', 'خرجت تاني من صفحة التحدي'); } catch (e) { }
+              return true;
+            }
+            CW.querySelector('p').textContent = 'سجّلنا إنك خرجت من صفحة التحدي. لو خرجت تاني هتخسر التحدي والخصم هيكسب على طول.';
+            CW.hidden = false;
+            return true;
+          }
+          window.__chLeftGuard = chGuard;
+          window.__chKickGuard = chGuard;
+
+          function chLose(why) {
+            if (!CH.cid || CH.lost) return;
+            CH.lost = true;
+            var other = CH.side === 'p1' ? 'p2' : 'p1';
+            var up = {};
+            up['status'] = 'lost';
+            up['winner'] = other;
+            up['p' + CH.side + '/lost'] = Date.now();
+            up['p' + CH.side + '/why'] = why || '';
+            up['lostAt'] = Date.now();
+            database.ref(R + '/challenge/live/' + CH.cid).update(up);
+            CH.active = false;
+            clearInterval(CH.tickT);
+            CD.querySelector('h2').textContent = 'خسرت التحدي';
+            CD.querySelector('p').textContent = 'خرجت من صفحة التحدي مرتين، فالتحدي اتسجل للخصم. النتيجة عند الأستاذ في محرك التحديات.';
+            CD.hidden = false;
+          }
+
+          /* ───────── التسليم ───────── */
+          window.__chSubmit = function () {
+            if (!CH.active) return false;
+            var S = document.getElementById('s-solve');
+            var i = S ? [].indexOf.call(S.querySelectorAll('.op'), S.querySelector('.op.sel')) : -1;
+            if (i >= 0) ans[qi] = i;
+            var ok = 0,
+              mcq = 0,
+              man = 0;
+            (cur.questions || []).forEach(function (q, k) {
+              if (isMan(q)) { man++; return }
+              mcq++;
+              if (ans[k] === q.a) ok++;
+            });
+            var score = mcq ? Math.round((ok / mcq) * 100) : 0;
+            var am = ansMap();
+            var nq = (cur.questions || []).length;
+            var dur = Math.round((Date.now() - (window.__t0 || Date.now())) / 1000);
+            var side = CH.side,
+              cid = CH.cid,
+              other = side === 'p1' ? 'p2' : 'p1';
+            CH.active = false;
+            clearInterval(CH.tickT);
+            var base = R + '/challenge/live/' + cid;
+            database.ref(base).once('value', function (s) {
+              var rec = s.val() || {};
+              var up = {};
+              up['p' + side + '/sub'] = Date.now();
+              up['p' + side + '/score'] = score;
+              up['p' + side + '/ok'] = ok;
+              up['p' + side + '/mcq'] = mcq;
+              up['p' + side + '/man'] = man;
+              up['p' + side + '/dur'] = dur;
+              up['p' + side + '/i'] = nq;
+              up['p' + side + '/done'] = nq;
+              up['p' + side + '/ans'] = am;
+              if (!rec.winner) {
+                up.winner = side;
+                up.status = 'submitted';
+                up.firstSub = side;
+                up.submittedAt = Date.now();
+              }
+              database.ref(base).update(up);
+              var won = !rec.winner || rec.winner === side;
+              CD.querySelector('h2').textContent = won ? 'سلّمت الأول 🏁' : 'سلّمت';
+              CD.querySelector('p').textContent = 'إجاباتك وصلت. النتيجة بتظهر عند الأستاذ في محرك التحديات، وهو اللي يعتمدها.';
+              CD.hidden = false;
+            });
+            try { if (CH.watch) CH.watch.off() } catch (e) { }
+            CH.watch = null;
+            window.__gr = false;
+            cur = null;
+            try { closeSheet() } catch (e) { }
+            return true;
+          };
+
+          /* تنظيف عند الرجوع للامتحانات */
+          var G0 = null;
+          try {
+            G0 = window.onGo;
+          } catch (e) { }
+          addEventListener('beforeunload', function () { clearInterval(CH.tickT) });
+        })();
+
       })();
 
     </script>
