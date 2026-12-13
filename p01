@@ -1,0 +1,50 @@
+             th: (Array.isArray(m.theme) && m.theme.length > 1) ? m.theme : (THEME[l.id] || ['#5b82ff', '#2d5bff']),
+@@ -4359,7 +4372,7 @@
+               custom: true
+             } : null
+           }).filter(Boolean);
+-          const all = [...BUILTIN_ALL, ...custom].filter(l => {
++          const all = [...BUILTIN_ALL, ...custom].filter((l, i, arr) => arr.findIndex(y => y.id === l.id) === i).filter(l => {
+             const m = META[l.id] || {};
+             if (m.removed) return false;
+             if (+m.closesAt && n >= +m.closesAt) {
+@@ -4395,6 +4408,7 @@
+               minutes: em.min,
+               lessons: em.lessons,
+               q: qn(l),
++              qj: l.custom ? ((CUSTOM[l.id] && CUSTOM[l.id].qj) || (l.questions && l.questions.length ? JSON.stringify(l.questions) : null)) : null,
+               opensAt: em.opensAt || null,
+               closesAt: em.closesAt || null,
+               deletedAt: NOW(),
+@@ -4870,6 +4884,10 @@
+         const EXS_ARR = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arr"/></svg>';
+         const EXS_MEGA = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/></svg>';
+ 
++        function lbFirst(n) {
++          const t = String(n || '').trim().split(/\s+/);
++          return t[0] || 'طالب';
++        }
+         function exsSlides() {
+           const n = NOW(),
+             ap = U.approved || {},
+@@ -4903,10 +4921,18 @@
+             }
+           };
+           const out = [];
+-          info.filter(x => x.ts && n - x.ts < 6048e5).sort((a, b) => b.ts - a.ts).slice(0, 2)
+-            .forEach(x => out.push(mk('new', 'نزل جديد', x, x.mt.open ? 'ابدأ الآن' : 'التفاصيل')));
+-          info.filter(x => x.mt.open).slice(0, 3)
+-            .forEach(x => out.some(o => o.id === x.l.id) || out.push(mk('open', 'متاح الآن', x, 'ابدأ الآن')));
++          /* امتحانين بس في السلايدر: المتاح أولاً، وبعده الجديد. تلاتة أو أكتر كانوا بيتكرروا
++             في الشكل وياخدوا مكان باقي السلايدات. */
++          const examSl = [];
++          info.filter(x => x.mt.open).slice(0, 2)
++            .forEach(x => examSl.push(mk('open', 'متاح الآن', x, 'ابدأ الآن')));
++          info.filter(x => x.ts && n - x.ts < 6048e5).sort((a, b) => b.ts - a.ts)
++            .forEach(x => {
++              if (examSl.length >= 2) return;
++              if (examSl.some(o => o.id === x.l.id)) return;
++              examSl.push(mk('new', 'نزل جديد', x, x.mt.open ? 'ابدأ الآن' : 'التفاصيل'))
++            });
++          examSl.forEach(x => out.push(x));
+           Object.keys(pz).forEach(id => {
