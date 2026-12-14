@@ -10219,6 +10219,23 @@ function hxStart() {
           return c
         };
 
+        /* قاعدة أرقام التسجيل: رقم ولي الأمر لازم يختلف عن رقم الطالب، ومينفعش رقم يكون متسجل في حساب تاني.
+           كل الفحص هنا في دالة واحدة، عشان لو الأستاذ سمح بمشاركة رقم ولي الأمر بين الأخوات يتضاف الشرط هنا وبس. */
+        function qGuardErr(num, ownPhone, all, exceptId) {
+          if (!num) return '';
+          if (ownPhone && num === ownPhone) return 'ده رقمك إنت، اكتب رقم ولي الأمر';
+          if (!all) return '';
+          // BYPASS (لاحقاً): if (ALLOW_SHARED_GUARDIAN) return '';
+          const taken = Object.keys(all).some(k => {
+            if (k === exceptId) return false;
+            const u = all[k];
+            if (!u || u.removed) return false;
+            const p = u.profile || {};
+            return p.phone === num || p.fatherPhone === num || p.motherPhone === num;
+          });
+          return taken ? 'الرقم ده متسجل في حساب تاني' : '';
+        }
+
         /* ── كارت التسجيل السريع ── */
         function qBuild() {
           if (QCARD) return QCARD;
@@ -10323,6 +10340,8 @@ function hxStart() {
               return start(key, hit.name || nm3, true, phone, !p.phone);
             }
             if (!PHONE_RE.test(gp)) return done('اكتب رقم ولي أمر صحيح (01XXXXXXXXX)', ge);
+            const gSame = qGuardErr(gp, phone, null, null);
+            if (gSame) return done(gSame, ge);
             const cand = Object.keys(all).filter(k => {
               const u = all[k];
               if (!u || u.removed || u.kicked) return false;
@@ -10330,6 +10349,11 @@ function hxStart() {
               return !p.phone && qNorm(p.name3 || u.name || '') === qNorm(nm3)
             });
             if (cand.length > 1) return done('فيه أكتر من طالب بالاسم ده. كلّم الأستاذ يضيف رقمك', ne);
+            const selfId = cand.length === 1 ? cand[0] : ('q' + phone);
+            const gTaken = qGuardErr(gp, phone, all, selfId);
+            if (gTaken) return done(gTaken, ge);
+            const sTaken = qGuardErr(phone, null, all, selfId);
+            if (sTaken) return done(sTaken, pe);
             const now = Date.now();
             if (cand.length === 1) {
               const id0 = cand[0],
