@@ -1,0 +1,29 @@
+-            '<div class="vsh"><span class="vstag">⚡ محرك التحديات</span><h2>تحدي <i>VS</i></h2><p class="vse"></p></div>' +
++            '<div id="vsx" hidden><div class="vsc"><button class="vsx" data-vsx aria-label="إغلاق"><i class="fa-solid fa-xmark emi"></i></button>' +
++            '<div class="vsh"><span class="vstag"><i class="fa-solid fa-bolt emi"></i> محرك التحديات</span><h2>تحدي <i>VS</i></h2><p class="vse"></p></div>' +
+             '<div class="vsa">' +
+             '<div class="vsp me" data-vsm><div class="vph"><img alt="" hidden><span class="vi"></span></div><b class="vn"></b><div class="vidrow"><span class="vid"></span><button class="vcopy" type="button" data-vscopy>نسخ</button></div><button class="vsb" data-vsc>افتح التحدي</button></div>' +
+             '<div class="vsm"><i>VS</i></div>' +
+@@ -10594,7 +10599,7 @@
+             '</div>' +
+             '<div class="vsj" hidden><input class="vsi" inputmode="numeric" maxlength="6" placeholder="اكتب كود صاحبك (٦ أرقام)" autocomplete="off"><button class="vsg" data-vsg>دخول</button></div>' +
+             '<p class="vscd" hidden>3</p><p class="vsst"></p></div></div>' +
+-            '<div id="chd" hidden><div class="cd"><div class="ic">🏁</div><h2></h2><p></p><button type="button" data-chd-ok>تمام</button></div></div>' +
++            '<div id="chd" hidden><div class="cd"><div class="ic"><i class="fa-solid fa-flag-checkered emi"></i></div><h2></h2><p></p><button type="button" data-chd-ok>تمام</button></div></div>' +
+             '<div id="chw2" hidden><div class="w"><div class="i">!</div><h2>تحذير أول</h2><p></p><button type="button" data-chw-ok>رجعت، كمّل</button></div></div>');
+ 
+           var VX = document.getElementById('vsx');
+@@ -11116,7 +11121,7 @@
+               }
+               chQ(base, up);
+               var won = !rec.winner || rec.winner === side;
+-              CD.querySelector('h2').textContent = won ? 'سلّمت الأول 🏁' : 'سلّمت';
++              CD.querySelector('h2').innerHTML = won ? 'سلّمت الأول <i class="fa-solid fa-flag-checkered emi"></i>' : 'سلّمت';
+               CD.querySelector('p').textContent = 'إجاباتك وصلت. النتيجة بتظهر عند الأستاذ في محرك التحديات، وهو اللي يعتمدها.';
+               CD.hidden = false;
+             });
+@@ -11232,7 +11237,7 @@
+         }
+         const lv = o.level || '';
+         const cls = /ممتاز/.test(lv) ? 'g' : /جيد/.test(lv) ? 'b' : /متوسط/.test(lv) ? 'o' : 'r';
+-        const tr = /صاعد/.test(o.trend) ? '↗ صاعد' : /هابط/.test(o.trend) ? '↘ هابط' : /ثابت/.test(o.trend) ? '→ ثابت' : '';
