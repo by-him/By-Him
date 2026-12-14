@@ -1,0 +1,31 @@
+name: apply-patch
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: assemble
+        run: |
+          for i in $(seq 1 25); do test -f p$i || { echo "missing p$i"; exit 1; }; cat p$i; done | tr -d '\n' | base64 -d > /tmp/x.patch
+          python3 - <<'PY'
+          import hashlib,pathlib
+          b=pathlib.Path("/tmp/x.patch").read_bytes()
+          assert len(b)==52557, len(b)
+          assert hashlib.sha256(b).hexdigest()=="b1a57587618b8157c287b1a35f571a4cb60c11bee447c91a79e49d2f4c44129e", hashlib.sha256(b).hexdigest()
+          print("patch ok",len(b))
+          PY
+          if [ "$(md5sum lectures.html | cut -d' ' -f1)" != "d90d5ca99071e03c88f2928247176970" ]; then patch lectures.html < /tmp/x.patch; fi
+          python3 - <<'PY'
+          import hashlib,pathlib
+          d=pathlib.Path("lectures.html").read_bytes()
+          assert len(d)==353206, len(d)
+          assert hashlib.md5(d).hexdigest()=="d90d5ca99071e03c88f2928247176970", hashlib.md5(d).hexdigest()
+          print("index ok",len(d))
+          PY
+          git config user.email "actions@users.noreply.github.com"
+          git config user.name "apply-patch"
+          git add lectures.html
+          if git diff --cached --quiet; then echo "nothing to commit"; else git commit -m "apply payload" && git push; fi
