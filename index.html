@@ -3728,9 +3728,26 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             if (!m || !m.text) return;
             
             window.byNotify && byNotify('msg', cleanT(m.text), m.time);
-            window.__exAnn && window.__exAnn(cleanT(m.text), m.time, /^إعلان جديد/.test(String(m.text)) ? 'إعلان من المعلم' : 'رسالة من المعلم');
+            /* رسايل المعلم بقت إشعار فوق الشاشة بدل ما تاخد سلايد في السلايدر */
+            try {
+              bannerT(m.text)
+            } catch (e) {}
             window.__am.remove()
           });
+          /* إعلانات السلايدر: عقدة جديدة omar_data/ads، بتتقرأ لايف وبتختفي لوحدها بعد يوم */
+          try {
+            if (window.__adsRef) window.__adsRef.off();
+            window.__adsRef = database.ref(R + '/ads');
+            window.__adsRef.on('value', s => {
+              const v = s.val() || {};
+              EXS.ads = Object.keys(v).map(k => Object.assign({
+                id: k
+              }, v[k] || {})).filter(a => a && a.text && a.on !== false);
+              try {
+                exSlide()
+              } catch (e) {}
+            })
+          } catch (e) {}
           let first = 1;
           pzSeen = null;
           ref.on('value', s => {
@@ -4889,6 +4906,17 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           bound: false
         };
         const EXS_ARR = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arr"/></svg>';
+        /* الإعلان بيعيش يوم واحد بس من وقت إنشائه، والصورة بتتقبل data-url بس */
+        const EXS_AD_MS = 864e5;
+        const adImg = v => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(String(v || '')) ? String(v) : '';
+        const adAgo = ms => {
+          const m = Math.floor(ms / 6e4);
+          return m < 1 ? 'دلوقتي' : m < 60 ? 'من ' + m + ' دقيقة' : 'من ' + Math.floor(m / 60) + ' ساعة'
+        };
+        const adLeft = ms => {
+          const h = Math.floor(ms / 36e5);
+          return h >= 1 ? 'فاضل ' + h + ' ساعة' : 'فاضل ' + Math.max(1, Math.floor(ms / 6e4)) + ' دقيقة'
+        };
         const EXS_MEGA = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/></svg>';
 
         function lbFirst(n) {
@@ -4959,17 +4987,25 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
               cta: ok ? 'كمّل' : 'التفاصيل'
             })
           });
-          exsAnnGet().filter(a => n - (a.time || 0) < 6048e5).slice(0, 3).forEach(a => out.push({
-            k: 'ann',
-            id: 'a' + a.time,
-            tag: a.tag || 'إعلان من المعلم',
-            title: a.text,
-            meta: ago(a.time || n),
-            g1: '#2d5bff',
-            g2: '#8a5cff',
-            ic: EXS_MEGA,
-            cta: ''
-          }));
+          /* الإعلانات: من عقدة omar_data/ads، وكل واحد بيختفي بعد يوم من إنشائه */
+          (EXS.ads || []).filter(a => n - (+a.time || 0) < EXS_AD_MS)
+            .sort((a, b) => (+b.time || 0) - (+a.time || 0)).slice(0, 3).forEach(a => {
+              const age = Math.max(0, n - (+a.time || 0));
+              out.push({
+                k: 'ad',
+                id: 'ad-' + a.id,
+                tag: 'إعلان',
+                title: String(a.text).slice(0, 220),
+                meta: '',
+                when: adLeft(EXS_AD_MS - age),
+                img: adImg(a.img),
+                go: a.go || '',
+                g1: '#2d5bff',
+                g2: '#8a5cff',
+                ic: EXS_MEGA,
+                cta: a.go ? 'افتح' : ''
+              })
+            });
           if (flagOn('leaderboard') && EXS.lb && EXS.lb.length > 1) {
             const meI = EXS.lb.findIndex(r => r.u === uid),
               rows = EXS.lb.slice(0, 3).map((r, i) => [r, i]);
@@ -5017,7 +5053,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           const uniqOut = [],
             seenOut = {};
           out.forEach(x => {
-            const key = x.k === 'ann' ? 'ann|' + String(x.title || '') : (x.id ? x.k + '|' + x.id : '');
+            const key = x.id ? x.k + '|' + x.id : '';
             if (key) {
               if (seenOut[key]) return;
               seenOut[key] = 1
@@ -5144,6 +5180,14 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
               exSlide()
             }).catch(() => {})
           }
+          /* الإعلان اللي قرب يخلص: بنعيد الرسم في معاده بالظبط عشان يختفي من غير ريفريش */
+          clearTimeout(EXS.exp);
+          const _adEnd = (EXS.ads || []).map(a => (+a.time || 0) + EXS_AD_MS).filter(t => t > NOW());
+          if (_adEnd.length) EXS.exp = setTimeout(() => {
+            try {
+              exSlide()
+            } catch (e) {}
+          }, Math.max(1500, Math.min(Math.min(..._adEnd) - NOW() + 1000, 18e5)));
           const sl = exsSlides(),
             sig = sl.map(x => [x.k, x.id, x.title, x.meta, x.g1, x.g2, x.lbHtml || ''].join('~')).join('|');
           if (sig === EXS.sig) return;
@@ -5166,8 +5210,14 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           }
           box.hidden = false;
           box.innerHTML = '<div class="exs-vp"><div class="exs-tr">' + sl.map(x =>
-            '<article class="exs-s k-' + x.k + '" style="--g1:' + esc(x.g1) + ';--g2:' + esc(x.g2) + '"><span class="exs-c1"></span><span class="exs-c2"></span>' +
-            (x.lbHtml ? '<div class="exs-top"><span class="exs-tag">' + esc(x.tag) + '</span><span class="lb-note">' + esc(x.lbNote) + '</span></div><ol class="tp3 lb3">' + x.lbHtml + '</ol></article>' : x.top ? '<span class="exs-tag">' + esc(x.tag) + '</span><ol class="tp3">' + x.top.map((t, i) => '<li><i>' + (i + 1) + '</i><span dir="auto">' + esc(t.n) + '</span><b dir="ltr">' + t.best + '%</b></li>').join('') + '</ol></article>' :
+            '<article class="exs-s k-' + x.k + (x.img ? ' has-img' : '') + '" style="--g1:' + esc(x.g1) + ';--g2:' + esc(x.g2) + '">' +
+            (x.img ? '<span class="exs-img" style="background-image:url(' + esc(x.img) + ')"></span>' : '') +
+            '<span class="exs-c1"></span><span class="exs-c2"></span>' +
+            (x.lbHtml ? '<div class="exs-top"><span class="exs-tag">' + esc(x.tag) + '</span><span class="lb-note">' + esc(x.lbNote) + '</span></div><ol class="tp3 lb3">' + x.lbHtml + '</ol></article>' : x.top ? '<span class="exs-tag">' + esc(x.tag) + '</span><ol class="tp3">' + x.top.map((t, i) => '<li><i>' + (i + 1) + '</i><span dir="auto">' + esc(t.n) + '</span><b dir="ltr">' + t.best + '%</b></li>').join('') + '</ol></article>' : x.k === 'ad' ?
+            '<div class="exs-top"><span class="exs-tag">' + esc(x.tag) + '</span><span class="exs-when">' + esc(x.when) + '</span></div>' +
+            '<div class="exs-row"><div class="exs-tx"><h3 dir="auto">' + esc(x.title) + '</h3></div>' +
+            (x.cta ? '<button type="button" class="exs-go" data-go="' + esc(x.go) + '">' + esc(x.cta) + EXS_ARR + '</button>' : '') +
+            '</div></article>' :
             '<div class="exs-top"><span class="exs-tag">' + esc(x.tag) + '</span><span class="exs-ic">' + x.ic + '</span></div>' +
             '<div class="exs-row"><div class="exs-tx"><h3 dir="auto">' + esc(x.title) + '</h3><p>' + esc(x.meta) + '</p></div>' +
             (x.cta ? '<button type="button" class="exs-go" ' + (x.go ? 'data-go="' + esc(x.go) + '"' : 'data-lvl="' + esc(x.id) + '"') + '>' + esc(x.cta) + EXS_ARR + '</button>' : '') +
@@ -14162,6 +14212,39 @@ body.dark #s-profile .wk,body.dark #s-profile .bdg{--c-ink:#eef0ff;--c-mu:#a3acd
 .exs-s.on .tp3 li:nth-child(3){animation-delay:.7s}
 @keyframes tp3{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){.exs-s.on .tp3 li{animation:none}}
+</style>
+<style id="slider-ads-v5">
+/* ── سلايدر الإعلانات: كارت أنضف، عنوان واضح، وزر صغير. الإعلان بصورته أو بتدرّجه ── */
+html body .exs{margin:6px 0 14px}
+html body .exs .exs-vp{border-radius:24px;box-shadow:0 16px 30px -22px #1a2a80b3}
+html body .exs-s{display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:10px!important;min-height:150px!important;height:auto!important;padding:16px!important;border-radius:24px!important;overflow:hidden!important;isolation:isolate}
+html body .exs-s::after{background:linear-gradient(180deg,#0000 50%,#0000002e)}
+html body .exs-s .exs-img{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center}
+html body .exs-s.has-img::after{background:linear-gradient(180deg,#0b15331f 0%,#0b1533b8 46%,#0b1533f2 100%)}
+html body .exs-s.has-img .exs-c1,html body .exs-s.has-img .exs-c2{display:none!important}
+html body .exs-s .exs-top{position:relative;z-index:1;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:10px}
+html body .exs-s .exs-tag{font-size:11px!important;font-weight:800;padding:4px 11px;border-radius:99px;background:#ffffff2b;border:1px solid #ffffff3d}
+html body .exs-s .exs-when{font-size:11px;font-weight:700;color:#fff;padding:4px 10px;border-radius:99px;background:#0b15334d}
+html body .exs-s .exs-ic{width:34px!important;height:34px!important;border-radius:11px!important;background:#ffffff24}
+html body .exs-s .exs-ic .ic{width:19px;height:19px}
+html body .exs-s .exs-row{position:relative;z-index:1;display:flex!important;flex-direction:row!important;align-items:flex-end!important;gap:12px!important;margin-top:auto!important}
+html body .exs-s .exs-tx{flex:1!important;min-width:0;text-align:start!important}
+html body .exs-s .exs-tx h3{font-size:17px!important;line-height:1.55!important;font-weight:800;margin:0 0 6px!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html body .exs-s .exs-tx p{display:inline-block!important;margin:0!important;font-size:11.5px!important;font-weight:700;padding:4px 10px;border-radius:99px;background:#ffffff26}
+html body .exs-s .exs-go{position:static!important;width:auto!important;flex:none;min-height:38px!important;padding:0 15px!important;border-radius:99px!important;font-size:12.5px;font-weight:800;gap:6px;box-shadow:0 10px 18px -12px #000000a6!important}
+html body .exs-s .exs-go .ic{width:15px;height:15px}
+/* الإعلان: عنوان فوق على طول، ومفيش أيكونة، والشيب بيقول فاضل قد إيه */
+html body .exs-s.k-ad{justify-content:flex-start!important;min-height:132px!important}
+html body .exs-s.k-ad .exs-row{margin-top:4px!important;align-items:flex-start!important}
+html body .exs-s.k-ad.has-img .exs-row{align-items:flex-end!important}
+html body .exs-s.has-img .exs-tx h3{text-shadow:0 1px 10px #0b1533a6}
+html body .exs-s.has-img .exs-tag,html body .exs-s.has-img .exs-when{background:#0b15336b;border-color:#ffffff47}
+html body .exs-s.k-ad .exs-tx h3{font-size:16px!important;line-height:1.7!important;font-weight:700;-webkit-line-clamp:3;margin:0!important}
+html body .exs-s.k-ad.has-img{justify-content:flex-end!important;min-height:172px!important}
+html body .exs-s.k-ad.has-img .exs-row{margin-top:auto!important}
+html body .exs-dots{margin-top:9px;gap:5px}
+html body .exs-dots i{width:18px;height:3px;border-radius:3px}
+
 </style>
 <style id="solve-fill">
 html body #zz-solve .sv{display:flex!important;flex-direction:column!important;height:100%!important;max-height:100%!important;min-height:0;box-sizing:border-box;overflow-y:auto!important;overflow-x:hidden!important}
