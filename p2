@@ -1,0 +1,28 @@
++          SEND.el.innerHTML = txt;
+           SEND.el.className = 'on ' + state;
+         }
+         function sendHide() { if (SEND.el) SEND.el.className = '' }
+@@ -4705,7 +4710,7 @@
+         }
+ 
+         function pzAsk(icon, title, text, main, onMain, alt, onAlt) {
+-          $('.pzm-i', PZM).textContent = icon;
++          $('.pzm-i', PZM).innerHTML = icon;
+           $('h2', PZM).textContent = title;
+           $('p', PZM).textContent = text;
+           const a = $('.pzm-a', PZM),
+@@ -4779,8 +4784,8 @@
+         function pzOpen(l) {
+           const p = (U.paused || {})[l.id];
+           if (!p) return;
+-          if (p.status === 'approved') pzAsk('✓', 'الأستاذ وافق إنك تكمّل', 'هترجع للسؤال ' + ((+p.qi || 0) + 1) + ' ومعاك ' + pzClock(+p.left || 0) + ' من الوقت.', 'كمّل الامتحان', () => pzResume(l), 'مش دلوقتي');
+-          else if (p.status === 'rejected') pzAsk('✕', 'الأستاذ رفض طلبك', 'كلّم الأستاذ، وبعدها ابعت الطلب تاني.', 'ابعت الطلب تاني', () => pzMark(l.id, p.why || 'exit'), 'قفل');
++          if (p.status === 'approved') pzAsk('<i class="fa-solid fa-check emi"></i>', 'الأستاذ وافق إنك تكمّل', 'هترجع للسؤال ' + ((+p.qi || 0) + 1) + ' ومعاك ' + pzClock(+p.left || 0) + ' من الوقت.', 'كمّل الامتحان', () => pzResume(l), 'مش دلوقتي');
++          else if (p.status === 'rejected') pzAsk('<i class="fa-solid fa-xmark emi"></i>', 'الأستاذ رفض طلبك', 'كلّم الأستاذ، وبعدها ابعت الطلب تاني.', 'ابعت الطلب تاني', () => pzMark(l.id, p.why || 'exit'), 'قفل');
+           else if (p.status === 'expelled') pzAsk('!', 'اتطردت من الامتحان ده', 'مش هتقدر تدخله إلا لو الأستاذ رجّعك.', 'تمام');
+           else if (p.status === 'active') pzAsk('!', 'الامتحان مفتوح على جهاز تاني', 'كمّل من الجهاز اللي بدأت عليه، أو كلّم الأستاذ.', 'تمام');
+           else pzAsk('…', 'طلبك عند الأستاذ', 'مش هتقدر تدخل «' + l.title + '» غير لما يوافق. كلّمه.', 'تمام')
+@@ -6518,7 +6523,7 @@
+           if (it.wrongOnly) return '<div class="ps-ans"><span class="ps-k">إجابتك</span><b class="bad" dir="auto">' + esc(it.mine || 'من غير إجابة') + '</b><span class="ps-k">الصح</span><b class="good" dir="auto">' + esc(it.right || '—') + '</b></div>';
+           if (it.t === 'mcq') return '<ul class="ps-os">' + it.os.map(function (o, i) {
+             var right = i === it.a, mine = i === it.m;
