@@ -1,0 +1,17 @@
+name: cleanup-askhelp
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.email "by-him@users.noreply.github.com"
+          git config user.name "by-him"
+          git rm -q p1.b64 p2.b64 p3.b64
+          git rm -q .github/workflows/apply-askhelp.yml
+          git rm -q .github/workflows/cleanup-askhelp.yml
+          git commit -m "cleanup temporary askhelp files"
+          git push
