@@ -15392,6 +15392,329 @@ body.dark #s-exams .ec-gp{background:linear-gradient(172deg,rgba(255,255,255,.17
 .sk>.skx{position:absolute;top:0;bottom:0;left:-55%;width:55%;display:block;pointer-events:none;background:linear-gradient(90deg,transparent,#7b5cff3d,transparent);animation:byShineX 1.2s linear infinite}
 @keyframes byShineX{to{transform:translateX(300%)}}
 </style>
+<style id="dx-desktop">
+/* ===== BY HIM — large-screen layout (option A) =====
+   Everything here is inside min-width:1024px. Below that nothing changes. */
+@media (min-width:1024px) {
+
+  /* ---------- 2. the exams screen gets a content column + a context column ---------- */
+html body #s-exams .sc.xw {
+    padding: 24px 316px 32px 28px !important;
+    gap: 16px !important;
+  }
+html body #s-exams .xw-hd {
+    margin: 0 !important; padding: 0 0 4px !important; width: auto !important;
+    min-height: 0 !important; position: relative !important; inset: auto !important;
+    background: none !important; box-shadow: none !important; border-radius: 0 !important;
+  }
+html body #s-exams .xw-hd::before, html body #s-exams .xw-hd::after { display: none !important; }
+html body #s-exams .xw-ttl h1 { font-size: 26px !important; font-weight: 800 !important; color: #141a33 !important; }
+html body #s-exams .xw-ttl p { font-size: 13px !important; color: #68728f !important; margin-top: 4px !important; }
+html body #s-exams .hdu { background: none !important; border: 0 !important; padding: 0 !important; gap: 12px !important; }
+html body #s-exams .hun b { color: #141a33 !important; }
+html body #s-exams .hun small { color: #68728f !important; }
+
+  /* tabs: compact capsules, left aligned in the column */
+html body #s-exams .mt {
+    width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important;
+    background: none !important; display: flex !important; flex-direction: row !important;
+    gap: 10px !important; align-self: flex-start !important;
+  }
+html body #s-exams .mt-b {
+    flex: 0 0 auto !important; min-height: 44px !important; padding: 8px 18px !important;
+    flex-direction: row !important; align-items: center !important; gap: 8px !important;
+    border-radius: 16px !important; border: 1.5px solid #e2e7f3 !important;
+    background: #fff !important; color: #68728f !important; box-shadow: none !important;
+  }
+html body #s-exams .mt-b.on {
+    background: linear-gradient(135deg, #4b63ff, #7a5cff) !important;
+    color: #fff !important; border-color: transparent !important;
+  }
+html body #s-exams .mt-b::after { display: none !important; }
+html body #s-exams .mt-b b { font-size: 15px !important; color: inherit !important; }
+html body #s-exams .mt-b span { font-size: 13px !important; }
+
+  /* the featured slider stays, but inside the column */
+  /* the featured carousel is a phone component: it scales itself with a transform
+     and repeats a card that is already in the grid, so it stays off the desktop */
+  html body:not([data-s=login]) #s-exams .exs,
+  html body #s-exams .exs { display: none !important; }
+  /* the parked copy-toast sits above the top edge and shows 3px of itself */
+  html body #cktoast:empty { display: none !important; }
+  /* no page-wide zoom on a big screen: the layout handles the width itself */
+  html body .ph { zoom: 1 !important; }
+  html body .ph section.s > .sc { zoom: 1 !important; }
+
+  /* grid */
+html body #s-exams .eg { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 16px !important; --cols: 2 !important; }
+html body #s-exams .ec { grid-column: auto !important; grid-row: auto !important; transform: none !important; }
+  html body #s-exams .ec:hover { transform: none !important; }
+
+  /* ---------- 3. context column on the left ---------- */
+html body #dx-side {
+    position: fixed; top: 0; bottom: 0; left: 0; width: 360px;
+    display: flex; flex-direction: column; gap: 14px;
+    padding: 24px 0 24px 26px;
+    overflow-y: auto; overscroll-behavior: contain;
+    scrollbar-width: none; z-index: 40;
+  }
+html body #dx-side::-webkit-scrollbar { display: none; }
+html body .dx-card {
+    background: var(--x-card, #fff);
+    border: 1.5px solid var(--x-ln, #e2e7f3);
+    border-radius: 26px;
+    padding: 18px;
+    color: var(--x-ink, #141a33);
+  }
+html body .dx-prof { display: flex; flex-direction: column; gap: 14px; }
+html body .dx-prof-h { display: flex; align-items: center; gap: 12px; }
+html body .dx-av {
+    width: 52px; height: 52px; border-radius: 50%; flex: none;
+    display: grid; place-items: center; font-weight: 800; font-size: 19px;
+    background: linear-gradient(135deg, #c9d4ff, #8aa0ff); color: #2b3480;
+  }
+html body .dx-prof-h b { display: block; font-size: 16px; font-weight: 800; }
+html body .dx-prof-h small { display: block; font-size: 11.5px; color: var(--x-mu, #68728f); margin-top: 2px; }
+html body .dx-pills { display: flex; gap: 8px; }
+html body .dx-pill { flex: 1; background: var(--x-soft, #e9edf8); border-radius: 16px; padding: 9px 6px; text-align: center; }
+html body .dx-pill b { display: block; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+html body .dx-pill small { font-size: 10.5px; color: var(--x-mu, #68728f); font-weight: 700; }
+html body .dx-ct { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+html body .dx-ct b { font-size: 13.5px; font-weight: 800; }
+html body .dx-ct span { font-size: 11.5px; font-weight: 700; color: var(--x-ac, #4b63ff); cursor: pointer; }
+html body .dx-res { display: flex; align-items: baseline; gap: 10px; }
+html body .dx-res b { font-size: 34px; font-weight: 800; line-height: 1; color: #0b8a69; font-variant-numeric: tabular-nums; }
+html body .dx-res b small { font-size: .45em; }
+html body .dx-res span { font-size: 12.5px; font-weight: 700; color: var(--x-mu, #68728f); }
+html body .dx-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 11.5px; color: var(--x-mu, #68728f); font-weight: 700; }
+html body .dx-bar { height: 9px; border-radius: 99px; background: var(--x-soft, #e9edf8); overflow: hidden; margin-top: 4px; }
+html body .dx-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #4b63ff, #7a5cff); }
+html body .dx-jin { background: linear-gradient(150deg, #f5f6ff, #eef1ff); border-color: #dfe4ff; }
+html body .dx-jin-h { display: flex; align-items: center; gap: 12px; }
+html body .dx-orb { width: 42px; height: 42px; border-radius: 50%; flex: none; background: radial-gradient(circle at 32% 28%, #9fb0ff, #6a4bff 58%, #2d5bff); }
+html body .dx-jin-h b { display: block; font-size: 14px; font-weight: 800; }
+html body .dx-jin-h small { font-size: 11px; color: var(--x-mu, #68728f); }
+html body .dx-jin p { font-size: 12px; line-height: 1.7; color: #4a5480; margin: 12px 0 14px; }
+html body .dx-go {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; height: 42px; border-radius: 14px; cursor: pointer;
+    background: linear-gradient(135deg, #4b63ff, #7a5cff); color: #fff;
+    font-size: 12.5px; font-weight: 800; font-family: inherit; border: 0;
+  }
+
+  /* ---------- 4. lectures band under the grid ---------- */
+html body #dx-band {
+    display: flex; align-items: center; gap: 18px; margin-top: 16px;
+    border-radius: 26px; padding: 18px 24px; color: #fff;
+    background: linear-gradient(120deg, #4b63ff, #7a5cff);
+    position: relative; overflow: hidden;
+  }
+html body #dx-band::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 40%; background: radial-gradient(220px 160px at 70% 30%, #ffffff2e, transparent 70%); pointer-events: none; }
+html body #dx-band .i { width: 52px; height: 52px; border-radius: 18px; background: #ffffff2e; box-shadow: 0 0 0 1px #ffffff33 inset; display: grid; place-items: center; flex: none; position: relative; z-index: 1; }
+html body #dx-band .i svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+html body #dx-band .tx { flex: 1; min-width: 0; position: relative; z-index: 1; }
+html body #dx-band .tx b { display: block; font-size: 17px; font-weight: 800; }
+html body #dx-band .tx small { display: block; font-size: 12px; opacity: .92; margin-top: 4px; }
+html body #dx-band .chips { display: flex; gap: 8px; position: relative; z-index: 1; }
+html body #dx-band .chips span { font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: 99px; background: #ffffff26; box-shadow: 0 0 0 1px #ffffff33 inset; white-space: nowrap; }
+html body #dx-band .a { width: 44px; height: 44px; border-radius: 50%; background: #fff; display: grid; place-items: center; flex: none; position: relative; z-index: 1; }
+html body #dx-band .a svg { width: 20px; height: 20px; fill: none; stroke: #4b63ff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+  html body #dx-side { display: none; }
+
+  @media (min-width:1280px) {
+    html body #s-exams .sc.xw { padding-left: 368px !important; padding-top: 18px !important; padding-bottom: 20px !important; gap: 12px !important; }
+    html body #dx-side { display: flex; width: 340px; }
+    html body #s-exams .eg { gap: 14px !important; }
+    html body #s-exams .ec { min-height: 178px; }
+    html body #dx-band { margin-top: 12px; padding: 14px 20px; }
+  }
+  @media (min-width:1600px) {
+    html body #s-exams .sc.xw { padding-left: 388px !important; }
+    html body #dx-side { width: 360px; }
+    html body #s-exams .eg { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; --cols: 3 !important; gap: 18px !important; }
+    html body #s-exams .ec { min-height: 240px; }
+  }
+
+  /* ---------- 5. dark theme ---------- */
+html body body.dark .ph > .nv { background: #0f1430 !important; border-inline-start-color: #283060 !important; }
+html body body.dark .ph > .nv .wb { border-bottom-color: #232b57; }
+html body body.dark .ph > .nv .nb { color: #a3acd1 !important; }
+html body body.dark .ph > .nv .nb.on { color: #fff !important; }
+html body body.dark .ph > .nv .wu .avt, html body body.dark .ph > .nv .wu .bel, html body body.dark .ph > .nv .wu .wu-th { background: #1b2250 !important; color: #dfe5ff !important; }
+html body body.dark #s-exams .xw-ttl h1 { color: #eef0ff !important; }
+html body body.dark #s-exams .xw-ttl p { color: #a3acd1 !important; }
+html body body.dark #s-exams .hun b { color: #eef0ff !important; }
+html body body.dark #s-exams .mt-b { background: #161c3b !important; border-color: #283060 !important; color: #a3acd1 !important; }
+html body body.dark .dx-jin { background: linear-gradient(150deg, #171d42, #141a3a); border-color: #2a3263; }
+html body body.dark .dx-jin p { color: #a3acd1; }
+}
+
+</style>
+<script id="dx-desktop-js">
+/* ===== BY HIM — large-screen layout (option A), behaviour =====
+   Builds the context column and the lectures band only at >=1024px, and removes
+   them again below that, so the phone DOM stays exactly as it was. Read-only:
+   it never writes to the database. */
+(function () {
+  var MQ = window.matchMedia('(min-width:1024px)');
+  var hist = null, histFor = '', side = null, band = null;
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function uid() { try { return (JSON.parse(localStorage.getItem('byhim_uid') || '{}') || {}).uid || ''; } catch (e) { return ''; } }
+  function num(n) { return (n == null || isNaN(n)) ? 0 : n; }
+  function pct(n) { return Math.round(num(n)) + '٪'; }
+  function when(ts) {
+    if (!ts) return '';
+    try { return new Date(ts).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }); } catch (e) { return ''; }
+  }
+  function dur(s) {
+    s = Math.round(num(s));
+    if (!s) return '';
+    if (s < 60) return s + ' ثانية';
+    var m = Math.floor(s / 60), r = s % 60;
+    return m + ' دقيقة' + (r ? ' ' + r + ' ثانية' : '');
+  }
+  function total() { var b = $('#s-exams [data-cnt="ex"]'); return b ? (parseInt(b.textContent, 10) || 0) : 0; }
+
+  function stats() {
+    var h = hist || {};
+    var list = Object.keys(h).map(function (k) { return h[k]; }).filter(function (x) { return x && typeof x.score === 'number'; });
+    list.sort(function (a, b) { return num(a.time) - num(b.time); });
+    var scores = list.map(function (x) { return num(x.score); });
+    return {
+      n: list.length,
+      best: scores.length ? Math.max.apply(null, scores) : 0,
+      last: list.length ? list[list.length - 1] : null
+    };
+  }
+
+  function loadHistory(cb) {
+    var u = uid();
+    if (!u || !window.firebase) return cb();
+    if (histFor === u && hist) return cb();
+    try {
+      firebase.database().ref('omar_data/users/' + u + '/history').once('value').then(function (s) {
+        hist = s.val() || {}; histFor = u; cb();
+      }).catch(function () { cb(); });
+    } catch (e) { cb(); }
+  }
+
+  function build() {
+    var host = $('#s-exams');
+    if (!host || !MQ.matches) return;
+    if (!side) {
+      side = el('aside'); side.id = 'dx-side';
+      host.appendChild(side);
+    }
+    if (!band) {
+      band = el('div'); band.id = 'dx-band';
+      band.innerHTML =
+        '<span class="i"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.7l5 3.3-5 3.3z"/></svg></span>' +
+        '<div class="tx"><b>المحاضرات · قريباً</b><small>بنجهزلك المحاضرات ومش هتتأخر — استنّى الإعلان</small></div>' +
+        '<div class="chips"><span>فيديوهات</span><span>وقفات أسئلة</span></div>' +
+        '<span class="a"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>';
+      var grid = $('#s-exams .eg');
+      if (grid && grid.parentNode) grid.parentNode.insertBefore(band, grid.nextSibling);
+      else host.appendChild(band);
+    }
+    paint();
+    loadHistory(paint);
+  }
+
+  function paint() {
+    if (!side || !MQ.matches) return;
+    var host = $('#s-exams');
+    var name = ($('#s-exams .hun b') || {}).textContent || '';
+    var grade = ($('#s-exams .hun small') || {}).textContent || '';
+    var s = stats(), t = total();
+    var last = s.last;
+    var done = s.n;
+
+    side.innerHTML = '';
+
+    var prof = el('section', 'dx-card dx-prof');
+    prof.innerHTML =
+      '<div class="dx-prof-h"><div class="dx-av">' + (name ? name.charAt(0) : '؟') + '</div>' +
+      '<div><b>' + (name || 'طالب') + '</b><small>' + (grade || '') + '</small></div></div>' +
+      '<div class="dx-pills">' +
+      '<div class="dx-pill"><b>' + (s.best ? pct(s.best) : '—') + '</b><small>أفضل درجة</small></div>' +
+      '<div class="dx-pill"><b>' + done + '</b><small>امتحان محلول</small></div>' +
+      '<div class="dx-pill"><b>' + (t || '—') + '</b><small>امتحانات</small></div>' +
+      '</div>';
+    side.appendChild(prof);
+
+    var res = el('section', 'dx-card');
+    res.innerHTML = '<div class="dx-ct"><b>النتيجة الأخيرة</b><span data-dx-go="results">كل النتايج</span></div>' +
+      (last
+        ? '<div class="dx-res"><b>' + pct(last.score) + '</b><span>' + (last.title || 'امتحان') + '</span></div>' +
+          '<p class="dx-meta"><span>' + (last.total ? last.total + ' سؤال' : '') + '</span>' +
+          '<span>' + dur(last.dur) + '</span><span>' + when(last.time) + '</span></p>'
+        : '<p class="dx-meta" style="margin-top:0"><span>لسه مفيش نتيجة — أول امتحان تحلّه هيظهر هنا</span></p>');
+    side.appendChild(res);
+
+    var prog = el('section', 'dx-card');
+    prog.innerHTML = '<div class="dx-ct"><b>تقدّمك</b><span data-dx-go="curve">التطور</span></div>' +
+      '<div class="dx-bar"><i style="width:' + (t ? Math.max(4, Math.min(100, Math.round(done / t * 100))) : 0) + '%"></i></div>' +
+      '<p class="dx-meta"><span>' + done + ' من ' + (t || '—') + ' امتحانات محلولة</span></p>';
+    side.appendChild(prog);
+
+    var jin = el('section', 'dx-card dx-jin');
+    jin.innerHTML = '<div class="dx-jin-h"><div class="dx-orb"></div><div><b>جين</b><small>مساعدك في المنصة</small></div></div>' +
+      '<p>اسأله عن أي حاجة في المنهج، أو خلّيه يراجع معاك آخر نتيجة.</p>' +
+      '<button class="dx-go" data-dx-go="jin" type="button">افتح الشات مع جين</button>';
+    side.appendChild(jin);
+
+    side.querySelectorAll('[data-dx-go]').forEach(function (b) {
+      b.addEventListener('click', function () { try { go(b.getAttribute('data-dx-go')); } catch (e) {} });
+    });
+  }
+
+  function teardown() {
+    if (side) { side.remove(); side = null; }
+    if (band) { band.remove(); band = null; }
+  }
+
+  function sync() { if (MQ.matches) build(); else teardown(); }
+  function refresh() { if (!MQ.matches) return; if (!side) build(); else { wire(); loadHistory(paint); paint(); } }
+
+  /* rebuild when the exam list or the student header changes */
+  var mo = new MutationObserver(function () { if (MQ.matches && side) paint(); });
+  var wired = false;
+  function wire() {
+    var grid = $('#s-exams .eg');
+    if (grid && !wired) { mo.observe(grid, { childList: true }); wired = true; }
+    var cnt = $('#s-exams [data-cnt="ex"]');
+    if (cnt && !cnt.__dxo) { cnt.__dxo = 1; mo.observe(cnt, { childList: true, characterData: true, subtree: true }); }
+  }
+
+  function boot() {
+    sync(); wire();
+    var host = $('#s-exams');
+    if (host && !host.__dxclass) {
+      host.__dxclass = 1;
+      new MutationObserver(function () {
+        if (!MQ.matches) return;
+        if (!side) build(); else { wire(); loadHistory(paint); paint(); }
+      }).observe(host, { attributes: true, attributeFilter: ['class'] });
+    }
+    /* the header name arrives with the user data */
+    var hd = $('#s-exams .hun');
+    if (hd && !hd.__dxo) { hd.__dxo = 1; new MutationObserver(function () { if (MQ.matches) paint(); }).observe(hd, { childList: true, characterData: true, subtree: true }); }
+  }
+
+  if (MQ.addEventListener) MQ.addEventListener('change', function () { sync(); });
+  else if (MQ.addListener) MQ.addListener(function () { sync(); });
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  setTimeout(boot, 1200);
+  setTimeout(refresh, 4000);
+  setTimeout(refresh, 8000);
+})();
+
+</script>
 </body>
 </html>
 
