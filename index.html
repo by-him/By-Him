@@ -11184,7 +11184,7 @@ function hxStart() {
         }
         if (st === 'loading') {
           const msgs = ['JIN بيقرا نتايجك...', 'بيدوّر على نقط الضعف...', 'بيراجع أخطاءك واحد واحد...', 'بيجهّز خطة مناسبة ليك...'];
-          el.innerHTML = '<div class="jxc ld"><div class="jxh"><span class="jxo"></span><b class="jxs">' + msgs[0] + '</b></div><i class="sk"></i><i class="sk w80"></i><i class="sk w55"></i></div>';
+          el.innerHTML = '<div class="jxc ld"><div class="jxh"><span class="jxo"></span><b class="jxs">' + msgs[0] + '</b></div><i class="sk"><b class="skx"></b></i><i class="sk w80"><b class="skx"></b></i><i class="sk w55"><b class="skx"></b></i></div>';
           let n = 0;
           el._iv = setInterval(() => {
             const s = el.querySelector('.jxs');
@@ -15230,6 +15230,14 @@ body.dark #psheet .ps-t{background:#2a3563;color:#aab4dc}
 #s-exams .ec-gp,#s-exams .ec-st,#s-exams .ec-ic{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #s-exams .ec-gp{background:linear-gradient(172deg,rgba(255,255,255,.86),rgba(255,255,255,.62) 62%,rgba(255,255,255,.56))!important}
 body.dark #s-exams .ec-gp{background:linear-gradient(172deg,rgba(255,255,255,.17),rgba(255,255,255,.08) 62%,rgba(255,255,255,.06))!important}
+</style>
+<style id="jin-shimmer-transform">
+/* نص حالة JIN: نفس التدرّج، بس من غير حركة background-position */
+.jstx b{animation:none!important;background-position:50% 50%!important}
+/* صفوف التحميل: اللمعة بقت span بيتحرك بـ transform بدل تحريك الخلفية */
+.sk{animation:none!important;background:linear-gradient(90deg,#7b5cff14 25%,#7b5cff2b 50%,#7b5cff14 75%)!important;background-size:100% 100%!important;position:relative;overflow:hidden}
+.sk>.skx{position:absolute;top:0;bottom:0;left:-55%;width:55%;display:block;pointer-events:none;background:linear-gradient(90deg,transparent,#7b5cff3d,transparent);animation:byShineX 1.2s linear infinite}
+@keyframes byShineX{to{transform:translateX(300%)}}
 </style>
 </body>
 </html>
