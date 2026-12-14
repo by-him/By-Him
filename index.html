@@ -690,6 +690,55 @@ body.dark .xs-stats, body.dark .xs-no{background:#171d3d;color:#eef0ff;border-co
 body.dark .xs-stats>div+div{border-color:#2b325c}
 body.dark .xs-note{background:#2a2410;color:#e6d6a8}
 body.dark .xs-stats b{color:#fff}
+/* ═══ المراجعة قبل الامتحان ═══ */
+.xs-rev{display:flex;align-items:center;gap:12px;text-align:start;width:100%;padding:13px 14px;border-radius:22px;background:#fff;border:1.5px solid #e3e8f3;box-shadow:0 14px 26px -24px #101d57aa;transition:transform .15s}
+.xs-rev:active{transform:scale(.98)}
+.xs-rev[hidden]{display:none}
+.xs-rev .xs-rv-ic{width:44px;height:44px;flex:none;border-radius:15px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 10px 18px -12px var(--g2)}
+.xs-rev .xs-rv-ic .ic{width:22px;height:22px}
+.xs-rv-t{flex:1;min-width:0}
+.xs-rv-t b{display:block;font-size:16px;color:#141a33}
+.xs-rv-t small{display:block;font-size:12px;color:#68728f;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xs-rv-go{color:#93a0bd;flex:none;display:grid;place-items:center}
+.xs-rv-go .ic{width:20px;height:20px}
+body.dark .xs-rev{background:#171d3d;border-color:#2b325c}
+body.dark .xs-rv-t b{color:#eef0ff}
+body.dark .xs-rv-t small{color:#a3acd1}
+.rv-sum{background:#fff;border-radius:22px;padding:16px 18px;box-shadow:0 16px 30px -26px #101d57aa;font-size:14px;line-height:1.95;color:#2a3350}
+.rv-sum[hidden]{display:none}
+.rv-sum h4{font-size:15px;margin:14px 0 6px;color:#141a33}
+.rv-sum h4:first-child{margin-top:0}
+.rv-sum p{margin:0 0 10px}
+.rv-sum p:last-child{margin-bottom:0}
+.rv-sum ul,.rv-sum ol{margin:0 0 10px;padding-inline-start:20px;display:flex;flex-direction:column;gap:5px}
+.rv-sum li{line-height:1.85}
+#rvsheet .rv-sum ul li::before{content:none!important}
+#rvsheet .rv-sum ul li{list-style:disc inside;padding-inline-start:0;margin-bottom:7px}
+#rvsheet .rv-sum ul li::marker{color:var(--g1);font-size:.85em}
+.rv-sum code{background:#eef1f8;border-radius:6px;padding:1px 5px;font-size:12.5px}
+body.dark .rv-sum{background:#171d3d;color:#dfe4f5}
+body.dark .rv-sum h4{color:#f5f7ff}
+body.dark .rv-sum code{background:#252c55}
+.rv-sum code{font-family:ui-monospace,monospace;font-size:12.5px;background:rgba(255,255,255,.10);color:#cfe0ff;border-radius:6px;padding:1px 5px}
+.rv-sum ol li::before{color:var(--g1)}
+.rv-file{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:14px;border-radius:22px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;box-shadow:0 18px 30px -20px var(--g2)}
+.rv-file[hidden]{display:none}
+.rv-fic{width:42px;height:42px;flex:none;border-radius:14px;display:grid;place-items:center;background:#ffffff2e;border:1px solid #ffffff4d}
+.rv-fic .ic{width:21px;height:21px}
+.rv-ft{flex:1;min-width:0}
+.rv-ft b{display:block;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv-ft small{font-size:11.5px;color:#fff;opacity:.9}
+.rv-fgo{flex:none;display:grid;place-items:center}
+.rv-fgo .ic{width:20px;height:20px}
+.rv-les h3{font-size:15px;margin:2px 4px 2px}
+.rv-ls{display:flex;flex-direction:column;gap:8px}
+.rv-li{display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:18px;background:#fff;border:1px solid #e6ebf5;color:#2a3350;font-size:14px;text-decoration:none}
+.rv-li i{width:26px;height:26px;flex:none;border-radius:9px;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2))}
+.rv-li b{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv-li.off{opacity:.6}
+.rv-lgo{color:#93a0bd;display:grid;place-items:center}
+.rv-lgo .ic{width:18px;height:18px}
+body.dark .rv-li{background:#171d3d;border-color:#2b325c;color:#dfe4f5}
 .pill.pl{background:#eceff5;color:#6b778c}
 body.dark .pill.pl{background:#252c55;color:#aeb7e0}
 .tban{position:absolute;top:12px;left:12px;right:12px;z-index:45;display:flex;gap:12px;align-items:flex-start;border-radius:22px;padding:14px;box-shadow:0 18px 40px -14px #101d5799;transform:translateY(-140%);transition:transform .5s cubic-bezier(.2, .95, .25, 1.1)}
@@ -4356,6 +4405,69 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           syncExams();
           bootStep('m')
         }, () => bootStep('m'));
+
+        /* ═══ المراجعة قبل الامتحان: الوحدات + ملخص/ملف المراجعة ═══
+           قراءة بس من نفس مسار المحاضرات اللي صفحة المحاضرات بتقراه. مفيش أي كتابة هنا. */
+        let UNITS = {},
+          UNITS_W = false;
+        /* بنقرا الوحدات أول ما تتحتاج بس (المفتاح مفتوح) — مش لكل طالب بيفتح الصفحة */
+        function ensureUnits() {
+          return;
+          if (UNITS_W) return;
+          UNITS_W = true;
+          try {
+            database.ref(R + '/lectures').on('value', s => {
+              UNITS = s.val() || {};
+              try {
+                if (xsL && !XS.hidden) {
+                  const b = $('[data-xrev]', XS);
+                  if (b && !b.hidden) {
+                    const u2 = exUnitRec(xsL),
+                      bits = [u2.title, u2.s ? 'ملخص' : '', u2.u ? 'ملف مراجعة' : ''].filter(Boolean);
+                    $('.xs-rv-s', b).textContent = bits.join(' · ') || 'شوف الوحدة قبل ما تدخل';
+                  }
+                }
+              } catch (e) {}
+              try { if (rvL && !RV.hidden) rvOpen(rvL) } catch (e) {}
+            }, () => {})
+          } catch (e) {}
+        }
+        const exUnitRec = l => {
+          const m = (typeof META !== 'undefined' && META[l.id]) || {},
+            rv = m.rev || null;
+          return {
+            id: '',
+            rec: null,
+            s: rv && typeof rv.s === 'string' ? rv.s.trim() : '',
+            u: rv && typeof rv.u === 'string' ? rv.u.trim() : '',
+            t: rv && typeof rv.t === 'string' ? rv.t.trim() : '',
+            title: ''
+          };
+        };
+        const revOn = l => {
+          try {
+            if (!flagOn('rev', false)) return false
+          } catch (e) { return false }
+          const r = exUnitRec(l);
+          return !!(r.s || r.u)
+        };
+        function rvSheet(l, m) {
+          try { if (flagOn('rev', false)) ensureUnits() } catch (e) {}
+          const U2 = exUnitRec(l),
+            on = !!m.open && revOn(l),
+            btn = $('[data-xrev]', XS),
+            q = $('.xs-q', XS),
+            y = $('[data-xyes]', XS);
+          if (btn) {
+            btn.hidden = !on;
+            if (on) {
+              const lb = $('.xs-rv-t', btn);
+              if (lb) lb.textContent = U2.t || 'راجع قبل ما تدخل';
+            }
+          }
+          if (q) { q.hidden = on; q.textContent = on ? 'ادخل الامتحان على طول، ولا تراجع الأول؟' : 'انت متأكد إنك عايز تدخل الامتحان؟' }
+          if (y) y.textContent = on ? 'ادخل الامتحان' : 'نعم، ابدأ';
+        }
         
         /* قايمة الامتحانات بقت من الـ worker — القايمة نفسها مفيهاش أسئلة ولا إجابات */
         function loadPapers() {
@@ -5671,7 +5783,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           if (tb) utSetTab(tb.dataset.mt)
         });
 
-        $('.ph').insertAdjacentHTML('beforeend', '<div class="xs" id="xsheet" hidden><div class="xs-bg" data-xno></div><div class="xs-card" role="dialog" aria-modal="true" aria-labelledby="xsT"><div class="xs-hd"><span class="xs-grab"></span><div class="xs-top"><span class="xs-ic"><svg class="ic"><use href="#i-exam"/></svg></span><span class="xs-tag">تفاصيل الامتحان</span></div><h2 id="xsT"></h2><p class="xs-poem"></p></div><div class="xs-body"><div class="xs-stats"><div><b class="xsq"></b><small>سؤال</small></div><div><b class="xsm"></b><small>دقيقة</small></div><div><b class="xst">A·B·C</b><small class="xstl">اختيار من متعدد</small></div></div><h3>الدروس اللي عليها الامتحان</h3><div class="xs-les"></div><div class="xs-note"><svg class="ic" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg><span class="xsn"></span></div><p class="xs-q">انت متأكد إنك عايز تدخل الامتحان؟</p><div class="xs-act"><button type="button" class="xs-vs" data-xvs hidden><i>VS</i> تحدي — العب مع صاحبك</button><button type="button" class="xs-no" data-xno>لا</button><button type="button" class="xs-yes" data-xyes>نعم، ابدأ</button></div></div></div></div>');
+        $('.ph').insertAdjacentHTML('beforeend', '<div class="xs" id="xsheet" hidden><div class="xs-bg" data-xno></div><div class="xs-card" role="dialog" aria-modal="true" aria-labelledby="xsT"><div class="xs-hd"><span class="xs-grab"></span><div class="xs-top"><span class="xs-ic"><svg class="ic"><use href="#i-exam"/></svg></span><span class="xs-tag">تفاصيل الامتحان</span></div><h2 id="xsT"></h2><p class="xs-poem"></p></div><div class="xs-body"><div class="xs-stats"><div><b class="xsq"></b><small>سؤال</small></div><div><b class="xsm"></b><small>دقيقة</small></div><div><b class="xst">A·B·C</b><small class="xstl">اختيار من متعدد</small></div></div><div class="xs-note"><svg class="ic" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg><span class="xsn"></span></div><p class="xs-q">انت متأكد إنك عايز تدخل الامتحان؟</p><div class="xs-act"><button type="button" class="xs-vs" data-xvs hidden><i>VS</i> تحدي — العب مع صاحبك</button><button type="button" class="xs-yes" data-xyes>نعم، ابدأ</button><button type="button" class="xs-rev" data-xrev hidden><span class="xs-rv-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H19v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M8 7h7M8 11h5"/></svg></span><span class="xs-rv-t">راجع الامتحان الأول</span><span class="xs-rv-c"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg></span></button><div class="xs-sub"><button type="button" class="xs-no" data-xno>رجوع</button></div></div></div></div></div>');
         const XS = $('#xsheet');
         let xsL = null,
           xsT = 0;
@@ -5723,7 +5835,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           $('.xsq', XS).textContent = qn(l);
           $('.xsm', XS).textContent = m.min;
           setXType(l);
-          $('.xs-les', XS).innerHTML = m.lessons.map(x => '<span dir="auto">' + esc(x) + '</span>').join('');
+          { const _les = $('.xs-les', XS); if (_les) _les.innerHTML = m.lessons.map(x => '<span dir="auto">' + esc(x) + '</span>').join(''); }
           $('.xsn', XS).textContent = m.open ? 'أول ما تبدأ التايمر هيشتغل (' + m.min + ' دقيقة). هتراجع إجاباتك قبل التسليم، ولو الوقت خلص الامتحان هيتسلّم لوحده. لو خرجت قبل التسليم مش هتدخل تاني غير بموافقة الأستاذ.' + (m.closesAt ? ' الامتحان بيقفل ' + fmtWhen(m.closesAt) + '.' : '') : m.up ? 'الامتحان هيفتح ' + fmtWhen(m.opensAt) + '.' : (m.tclosed ? 'وقت الامتحان ده خلص. كلّم الأستاذ لو محتاج تدخله.' : 'الامتحان ده مقفول دلوقتي من الأستاذ، استنى لما يفتحه.');
           {
             const vb = $('[data-xvs]', XS);
@@ -5731,6 +5843,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           }
           const y = $('[data-xyes]', XS);
           y.disabled = !m.open;
+          rvSheet(l, m);
           $('.xs-q', XS).style.display = m.open ? '' : 'none';
           $('.xs-card', XS).scrollTop = 0;
           XS.hidden = false;
@@ -5754,6 +5867,10 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             if (xsL && window.__chOpen) { const __l = xsL; closeSheet(() => window.__chOpen(__l)) }
             return;
           }
+          if (e.target.closest('[data-xrev]')) {
+            if (xsL) rvOpen(xsL);
+            return;
+          }
           if (e.target.closest('[data-xno]')) closeSheet();
           else {
             const y = e.target.closest('[data-xyes]');
@@ -5762,6 +5879,123 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
         });
         document.addEventListener('keydown', e => {
           if (e.key === 'Escape' && !XS.hidden) closeSheet()
+        });
+
+        /* ═══ شاشة المراجعة: ملخص الوحدة + ملف المراجعة + دروس الوحدة ═══ */
+        const RV = (() => {
+          $('.ph').insertAdjacentHTML('beforeend',
+            '<div class="xs rv" id="rvsheet" hidden><div class="xs-bg" data-rvx></div>' +
+            '<div class="xs-card" role="dialog" aria-modal="true" aria-labelledby="rvT">' +
+            '<div class="xs-hd"><span class="xs-grab"></span><div class="xs-top"><span class="xs-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H19v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M8 7h7M8 11h5"/></svg></span><span class="xs-tag">مراجعة قبل الامتحان</span></div><h2 id="rvT"></h2><p class="xs-poem rv-ex"></p></div>' +
+            '<div class="xs-body rv2">'
+            +'<div class="rv-sec" data-rvsec="s"><h3>الملخص</h3><div class="rv-sum" hidden></div></div>'
+            +'<div class="rv-sec" data-rvsec="u"><h3>ملف المراجعة</h3>'
+            +'<button type="button" class="rv-file" data-rvfile hidden><span class="rv-fic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6zM14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><span class="rv-ft"><b class="rv-fn">ملف المراجعة</b><small>يفتح في تاب جديد</small></span><span class="rv-fgo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg></span></button></div>'
+            +'<div class="xs-note rv-none" style="display:none"><svg class="ic" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg><span>المراجعة لسه مش متظبطة للامتحان ده. تقدر تدخل الامتحان عادي، وكلّم الأستاذ لو محتاجها.</span></div>'
+            +'<div class="xs-act"><button type="button" class="xs-yes" data-rvyes>ادخل الامتحان</button>'
+            +'<div class="xs-sub"><button type="button" class="xs-no" data-rvx>رجوع</button></div></div>'
+            +'</div></div></div>');
+          return $('#rvsheet');
+        })();
+        let rvL = null;
+        const rvEsc = t => esc(String(t == null ? '' : t));
+        function rvInline(t) {
+          return t.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>')
+        }
+        function rvFmt(t) {
+          const lines = String(t || '').replace(/\r/g, '').split('\n'),
+            out = [];
+          let ul = '',
+            ol = '';
+          const flush = () => {
+            if (ul) { out.push('<ul dir="rtl">' + ul + '</ul>'); ul = '' }
+            if (ol) { out.push('<ol dir="rtl">' + ol + '</ol>'); ol = '' }
+          };
+          lines.forEach(raw => {
+            const line = raw.trim();
+            if (!line) { flush(); return }
+            let m;
+            if ((m = line.match(/^#{2,4}\s+(.*)$/))) { flush(); out.push('<h4>' + rvInline(rvEsc(m[1])) + '</h4>'); return }
+            if ((m = line.match(/^[-•*]\s+(.*)$/))) { if (ol) { out.push('<ol dir="rtl">' + ol + '</ol>'); ol = '' } ul += '<li>' + rvInline(rvEsc(m[1])) + '</li>'; return }
+            if ((m = line.match(/^\d+[.)-]\s+(.*)$/))) { if (ul) { out.push('<ul dir="rtl">' + ul + '</ul>'); ul = '' } ol += '<li>' + rvInline(rvEsc(m[1])) + '</li>'; return }
+            flush();
+            out.push('<p>' + rvInline(rvEsc(line)) + '</p>');
+          });
+          flush();
+          return out.join('')
+        }
+        function rvLessons(rec) {
+          const o = (rec && rec.lessons) || {};
+          return Object.keys(o).map(k => Object.assign({ id: k }, o[k] || {})).filter(l => l && l.title && !l.draft)
+            .sort((a, b) => (+a.order || 0) - (+b.order || 0) || (+a.createdAt || 0) - (+b.createdAt || 0))
+        }
+        function rvOpen(l) {
+          ensureUnits();
+          const m = exMeta(l),
+            U2 = exUnitRec(l),
+            R = RV;
+          rvL = l;
+          R.style.setProperty('--g1', m.th[0]);
+          R.style.setProperty('--g2', m.th[1]);
+          $('#rvT', R).textContent = U2.title || l.title;
+          const mm = (typeof META !== 'undefined' && META[l.id]) || {},
+            bits0 = [];
+          if (mm.desc) bits0.push(String(mm.desc));
+          if (+mm.minutes > 0) bits0.push(mm.minutes + '\u00a0دقيقة');
+          $('.rv-ex', R).textContent = bits0.join(' · ') || 'مراجعة قبل الامتحان';
+          const sum = $('.rv-sum', R);
+          if (U2.s) { sum.innerHTML = rvFmt(U2.s); sum.hidden = false } else { sum.innerHTML = ''; sum.hidden = true }
+          const secS = $('[data-rvsec="s"]', R), secU = $('[data-rvsec="u"]', R);
+          if (secS) secS.hidden = !U2.s;
+          if (secU) secU.hidden = !U2.u;
+          const file = $('[data-rvfile]', R);
+          if (U2.u) {
+            file.hidden = false;
+            file.dataset.href = U2.u;
+            $('.rv-fn', file).textContent = U2.t || 'ملف المراجعة';
+          } else { file.hidden = true; file.dataset.href = '' }
+          if (secU) secU.hidden = !U2.u;
+          const ls = [],
+            box = null,
+            list = null,
+            canGo = flagOn('lectures', false);
+          if (box && list && ls.length) {
+            box.hidden = false;
+            list.innerHTML = ls.map((x, i) => canGo ?
+              '<a class="rv-li" href="lectures.html?l=' + encodeURIComponent(x.id) + '" target="_blank" rel="noopener"><i>' + (i + 1) + '</i><b dir="auto">' + rvEsc(x.title) + '</b><span class="rv-lgo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg></span></a>' :
+              '<div class="rv-li off"><i>' + (i + 1) + '</i><b dir="auto">' + rvEsc(x.title) + '</b></div>').join('');
+          } else if (box && list) { box.hidden = true; list.innerHTML = '' }
+          $('.rv-none', R).style.display = (U2.s || U2.u || ls.length) ? 'none' : '';
+          R.hidden = false;
+          R.classList.remove('off');
+          void R.offsetWidth;
+          R.classList.add('on');
+          $('.xs-card', R).scrollTop = 0;
+        }
+        function rvClose(cb) {
+          if (RV.hidden) { cb && cb(); return }
+          RV.classList.add('off');
+          RV.classList.remove('on');
+          setTimeout(() => {
+            RV.hidden = true;
+            RV.classList.remove('off');
+            cb && cb()
+          }, 300)
+        }
+        RV.addEventListener('click', e => {
+          if (e.target.closest('[data-rvx]')) { rvClose(); return }
+          const f = e.target.closest('[data-rvfile]');
+          if (f && f.dataset.href) { window.open(f.dataset.href, '_blank', 'noopener'); return }
+          const y = e.target.closest('[data-rvyes]');
+          if (y && rvL) {
+            const l = rvL;
+            rvL = null;
+            launchEx(l, y);
+            setTimeout(() => rvClose(), 200);
+          }
+        });
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && !RV.hidden) rvClose()
         });
 
         function startEx(l) {
@@ -15946,6 +16180,148 @@ html body body.dark .dx-jin p { color: #a3acd1; }
 })();
 
 </script>
+
+<style id="rx-style">
+:root{--rx-ink:#f2f5ff;--rx-ink2:#9aa6c9;--rx-card:rgba(255,255,255,.06);--rx-line:rgba(255,255,255,.11)}
+/* ── شاشة الاختيار: كارت واحد + زرار واحد + لينك صغير ── */
+#xsheet .xs-card,#rvsheet .xs-card{background:#0a0f22;color:#f2f5ff;border-radius:32px 32px 0 0;box-shadow:0 -26px 60px -24px rgba(0,0,0,.55)}
+#xsheet .xs-hd,#rvsheet .xs-hd{padding:16px 20px 24px;box-shadow:inset 0 -26px 34px -22px #0a0f22;
+  background:radial-gradient(circle at 20% 0,#ffffff42,transparent 55%),linear-gradient(150deg,var(--g1),var(--g2));
+  box-shadow:0 26px 54px -32px var(--g2)}
+#xsheet .xs-hd h2,#rvsheet .xs-hd h2{font-size:25px;line-height:1.3;margin-top:14px}
+#xsheet .xs-body{margin-top:0!important;padding:16px 20px 22px;display:flex;flex-direction:column;gap:16px}
+#xsheet .xs-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;background:none;box-shadow:none;padding:0;text-align:center;border-radius:0}
+#xsheet .xs-stats>div{background:var(--rx-card);border:1px solid var(--rx-line);border-radius:20px;padding:14px 6px}
+#xsheet .xs-stats b{display:block;font-size:21px;font-weight:800;color:var(--rx-ink);line-height:1.25}
+#xsheet .xs-stats small{font-size:10.5px;color:var(--rx-ink2);margin-top:4px;display:block}
+#xsheet .xs-note{background:transparent;border:1px solid var(--rx-line);color:var(--rx-ink2);border-radius:18px}
+#xsheet .xs-body>h3{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--rx-ink2);margin:0;text-align:start}
+#xsheet .xs-body>h3::before{content:"";width:14px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--g1),var(--g2))}
+#xsheet .xs-les{display:flex;flex-direction:column;gap:8px}
+#xsheet .xs-les{font-size:14px;color:var(--rx-ink)}
+#xsheet .xs-les b,#xsheet .xs-les strong{font-size:14px!important;font-weight:600!important;display:block;text-align:start}
+#xsheet .xs-les .ic{width:16px;height:16px;opacity:.7}
+#xsheet .xs-q{font-size:14.5px;font-weight:600;color:var(--rx-ink2);text-align:center;margin:0}
+#xsheet .xs-act{display:block}
+#xsheet .xs-yes,.rv2 .xs-yes{width:100%;height:62px;border-radius:22px;font-size:17px;font-weight:800;
+  background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;box-shadow:0 22px 40px -20px var(--g2)}
+.xs-sub{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:12px}
+.xs-sub .xs-rev,.xs-sub .xs-no{width:auto!important;background:none!important;border:0!important;
+  box-shadow:none!important;color:var(--rx-ink2)!important;font:600 13px inherit;padding:8px 2px!important;
+  border-radius:0!important;display:inline-flex;align-items:center}
+.xs-sub .xs-rev{border-bottom:1px solid var(--rx-line)!important}
+.xs-sub .xs-rev small,.xs-sub .xs-rev .xs-rv-ic,.xs-sub .xs-rv-go{display:none!important}
+/* ── صفحة المراجعة: إيقاع واحد لكل حاجة ── */
+.rv2{margin-top:0!important;padding:34px 20px 24px;display:flex;flex-direction:column;gap:18px}
+.rv-sec[hidden]{display:none}
+.rv2 h3{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--rx-ink2);margin:0 0 10px}
+.rv2 h3::before{content:"";width:14px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--g1),var(--g2))}
+.rv-sum{background:var(--rx-card);border:1px solid var(--rx-line);border-radius:22px;padding:18px;
+  font-size:14px;line-height:2;color:var(--rx-ink);box-shadow:none}
+.rv-sum h4{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:16px 0 8px;color:var(--rx-ink)}
+.rv-sum h4:first-child{margin-top:0}
+.rv-sum p{margin:0 0 10px}
+.rv-sum ul,.rv-sum ol{list-style:none;padding:0;margin:0 0 10px}
+.rv-sum ul li{padding-inline-start:0;margin-bottom:8px;line-height:1.95}
+.rv-sum ol li{position:relative;padding-inline-start:20px;margin-bottom:6px}
+.rv-file{display:flex;align-items:center;gap:12px;width:100%;padding:15px 16px;border-radius:22px;
+  background:var(--rx-card);border:1px solid var(--rx-line);text-align:start;box-shadow:none}
+.rv-fic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff}
+.rv-fic .ic{width:20px;height:20px}
+.rv-ft b{display:block;font-size:14.5px;font-weight:700;color:var(--rx-ink)}
+.rv-ft small{display:block;font-size:11.5px;color:var(--rx-ink2);margin-top:3px}
+.rv-fgo{margin-inline-start:auto;color:var(--rx-ink2);display:flex}
+.rv2 .xs-act{display:block;margin-top:2px}
+.rv2 .xs-sub{margin-top:10px}
+.rv2 .xs-sub .xs-no{background:none!important;border:0!important;box-shadow:none!important;
+  color:var(--rx-ink2)!important;font:600 13px inherit;padding:8px!important;border-radius:0!important}
+
+#rvsheet .rv-sum ul li{list-style:disc inside;padding-inline-start:0!important;margin-bottom:7px}
+#rvsheet .rv-sum ul li::marker{color:var(--g1);font-size:.85em}
+
+.rv-sum ul{list-style:none!important}
+.rv-sum ul li{list-style:none!important;padding-inline-start:0!important}
+.rvd{font-style:normal;color:var(--g1);margin-inline-end:7px;font-size:15px;line-height:1}
+
+#rvsheet .rv-sum ul,#rvsheet .rv-sum ol{direction:rtl;text-align:start;padding-inline-start:0!important}
+#rvsheet .rv-sum li{direction:rtl;text-align:start}
+
+#rvsheet .rv-sum ul li{position:relative}
+#rvsheet .rv-sum li .rvd{float:right;margin-right:0;margin-left:7px;line-height:1.5}
+
+#xsheet .xs-rev{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:62px;margin-top:10px;
+  border-radius:22px;font:700 16.5px inherit;color:#fff;cursor:pointer;
+  background:color-mix(in srgb,var(--g1) 18%, rgba(255,255,255,.05));
+  border:1px solid color-mix(in srgb,var(--g1) 60%, transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 16px 34px -24px var(--g1)}
+#xsheet .xs-rev[hidden]{display:none}
+#xsheet .xs-rev small{display:none}
+#xsheet .xs-sub{margin-top:4px}
+
+#xsheet .xs-yes{position:relative;height:64px;border-radius:23px;font-size:17.5px;font-weight:800;letter-spacing:-.01em;
+  display:flex;align-items:center;justify-content:center;gap:11px;overflow:hidden;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--g1) 88%, #fff) 0%,var(--g1) 34%,var(--g2) 100%);
+  box-shadow:0 24px 46px -20px var(--g2), 0 0 40px -18px var(--g1), inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(0,0,0,.18)}
+#xsheet .xs-yes::after{content:"";position:absolute;inset:-46% -12% auto -12%;height:110px;
+  background:radial-gradient(50% 100% at 50% 0, rgba(255,255,255,.5), transparent 72%);opacity:.55;pointer-events:none}
+#xsheet .xs-yes .ic{width:20px;height:20px}
+#xsheet .xs-rev{display:flex;align-items:center;gap:12px;width:100%;height:64px;margin-top:10px;padding:0 14px;
+  border-radius:23px;font:700 16px inherit;color:var(--rx-ink);cursor:pointer;text-align:start;
+  background:linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,.045));
+  border:1px solid rgba(255,255,255,.17);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 18px 34px -30px #000}
+#xsheet .xs-rev[hidden]{display:none}
+#xsheet .xs-rv-i{width:40px;height:40px;flex:none;border-radius:14px;display:grid;place-items:center;
+  color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));
+  box-shadow:0 10px 20px -12px var(--g2), inset 0 1px 0 rgba(255,255,255,.35)}
+#xsheet .xs-rv-i .ic{width:19px;height:19px}
+#xsheet .xs-rv-t{flex:1;min-width:0}
+#xsheet .xs-rv-c{flex:none;display:flex;color:rgba(255,255,255,.42)}
+#xsheet .xs-rv-c .ic{width:15px;height:15px}
+.rv-sum{padding:20px 20px 6px;font-size:14.5px;line-height:2.05}
+.rv-sum h4{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:800;color:#fff;
+  margin:24px 0 10px;letter-spacing:-.01em}
+.rv-sum h4:first-child{margin-top:2px}
+.rv-sum h4::before{content:"";width:3px;height:15px;border-radius:3px;flex:none;
+  background:linear-gradient(180deg,var(--g1),var(--g2))}
+.rv-sum h4:not(:first-child){padding-top:18px;border-top:1px solid rgba(255,255,255,.09);margin-top:26px}
+.rv-sum p{margin:0 0 12px;color:#dfe5f6}
+.rv-sum p:last-child{margin-bottom:14px}
+.rv-sum b,.rv-sum strong{color:#fff;font-weight:800}
+.rv-sum ul,.rv-sum ol{list-style:none;margin:0 0 14px;padding:0}
+.rv-sum ul li{position:relative;padding-inline-start:19px;margin-bottom:9px;color:#dfe5f6}
+.rv-sum ul li::before{content:"";position:absolute;top:12px;right:2px;left:auto;width:6px;height:6px;
+  border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g2));
+  box-shadow:0 0 10px -2px var(--g1)}
+.rv-sum ol{counter-reset:rvol}
+.rv-sum ol li{position:relative;padding-inline-start:26px;margin-bottom:9px;color:#dfe5f6;counter-increment:rvol}
+.rv-sum ol li::before{content:counter(rvol);position:absolute;top:2px;right:0;left:auto;
+  width:18px;height:18px;border-radius:6px;display:grid;place-items:center;
+  font-size:11px;font-weight:800;color:#fff;background:color-mix(in srgb,var(--g1) 55%, transparent)}
+
+#xsheet .xs-stats>div{position:relative;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.028));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 20px 40px -34px #000}
+#xsheet .xs-stats>div::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--g1),transparent);opacity:.75}
+.rv-sum{position:relative;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03))}
+.rv-sum::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--g1),var(--g2),transparent);opacity:.8}
+.rv-file{position:relative;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.035))}
+.rv-file::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--g1),transparent);opacity:.7}
+#rvsheet .rv-ex{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+#rvsheet .rv-sum ul li::before{content:""!important;display:block!important;position:absolute!important;
+  top:11px!important;right:2px!important;left:auto!important;inset-inline-start:2px!important;inset-inline-end:auto!important;
+  width:6px!important;height:6px!important;border-radius:50%!important;background:var(--g1)!important;
+  box-shadow:0 0 10px -2px var(--g1)!important}
+#rvsheet .rv-sum ul li{list-style:none!important;position:relative!important;padding-inline-start:19px!important;padding-right:19px!important}
+#rvsheet .rv-ex{white-space:normal!important;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-overflow:clip}
+</style>
 </body>
 </html>
 
