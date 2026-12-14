@@ -2241,7 +2241,12 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
 #lectPane .lgo.soon .lgo-chips em:first-child{background:#fff;color:#4a5578;box-shadow:none}
 #lectPane .lgo.soon:active{transform:none}
 </style>
-<style>.ec{contain:layout style}</style></head>
+<style>.ec{contain:layout style}</style><style id="emoji-icons">
+/* emoji -> drawn icon: inline, text-sized, inherits colour, no layout shift */
+.emi{display:inline-flex;align-items:center;justify-content:center;width:1em;height:1em;font-size:1em;line-height:1;vertical-align:-.13em;margin:0 .1em;flex:none}
+.emi::before{font-size:.92em}
+</style>
+</head>
   <body>
   <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">كل اللي يحتاجه الطالب للدرجات النهائية في مكان واحد: محاضرات منظمة، امتحانات تفاعلية، ونظام متابعة. تابع وتقدّم وشاهد مع BY HIM.</p>
 <div id="boot" role="status"><b>BY HIM</b><i></i><small></small><button type="button" hidden onclick="location.reload()">إعادة المحاولة</button></div><svg width="0" height="0" style="position:absolute">
@@ -2584,7 +2589,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             </div>
           </div>
           <div class="sp" data-go="curve">
-            <div class="f1"><b>منحنى التطور</b><small>أول محاولة ← آخر محاولة</small><span class="pill pg" style="margin-top:8px;display:inline-block"><bdi dir="ltr">+55</bdi> نقطة</span></div><svg class="spk" viewBox="0 0 120 44">
+            <div class="f1"><b>منحنى التطور</b><small>أول محاولة <i class="fa-solid fa-arrow-left emi"></i> آخر محاولة</small><span class="pill pg" style="margin-top:8px;display:inline-block"><bdi dir="ltr">+55</bdi> نقطة</span></div><svg class="spk" viewBox="0 0 120 44">
               <defs>
                 <linearGradient id="spg" x1="0" x2="1">
                   <stop offset="0" stop-color="#8a5cff" />
@@ -4626,12 +4631,12 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             var host = document.querySelector('#s-solve .sv') || document.querySelector('#s-solve');
             if (host) host.appendChild(SEND.el);
           }
-          var txt = state === 'sent' ? 'اتسلّمت إجاباتك ✓'
+          var txt = state === 'sent' ? 'اتسلّمت إجاباتك <i class="fa-solid fa-check emi"></i>'
             : state === 'retry' ? ('النت واقع — بنحاول نبعت تاني' + (n > 1 ? ' (' + n + ')' : ''))
             : state === 'warn' ? 'مش قادرين نحفظ على الجهاز — سيب الصفحة مفتوحة'
             : state === 'restored' ? 'رجّعنا إجاباتك اللي كانت محفوظة'
             : 'بنبعت إجاباتك…';
-          SEND.el.textContent = txt;
+          SEND.el.innerHTML = txt;
           SEND.el.className = 'on ' + state;
         }
         function sendHide() { if (SEND.el) SEND.el.className = '' }
@@ -4705,7 +4710,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
         }
 
         function pzAsk(icon, title, text, main, onMain, alt, onAlt) {
-          $('.pzm-i', PZM).textContent = icon;
+          $('.pzm-i', PZM).innerHTML = icon;
           $('h2', PZM).textContent = title;
           $('p', PZM).textContent = text;
           const a = $('.pzm-a', PZM),
@@ -4779,8 +4784,8 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
         function pzOpen(l) {
           const p = (U.paused || {})[l.id];
           if (!p) return;
-          if (p.status === 'approved') pzAsk('✓', 'الأستاذ وافق إنك تكمّل', 'هترجع للسؤال ' + ((+p.qi || 0) + 1) + ' ومعاك ' + pzClock(+p.left || 0) + ' من الوقت.', 'كمّل الامتحان', () => pzResume(l), 'مش دلوقتي');
-          else if (p.status === 'rejected') pzAsk('✕', 'الأستاذ رفض طلبك', 'كلّم الأستاذ، وبعدها ابعت الطلب تاني.', 'ابعت الطلب تاني', () => pzMark(l.id, p.why || 'exit'), 'قفل');
+          if (p.status === 'approved') pzAsk('<i class="fa-solid fa-check emi"></i>', 'الأستاذ وافق إنك تكمّل', 'هترجع للسؤال ' + ((+p.qi || 0) + 1) + ' ومعاك ' + pzClock(+p.left || 0) + ' من الوقت.', 'كمّل الامتحان', () => pzResume(l), 'مش دلوقتي');
+          else if (p.status === 'rejected') pzAsk('<i class="fa-solid fa-xmark emi"></i>', 'الأستاذ رفض طلبك', 'كلّم الأستاذ، وبعدها ابعت الطلب تاني.', 'ابعت الطلب تاني', () => pzMark(l.id, p.why || 'exit'), 'قفل');
           else if (p.status === 'expelled') pzAsk('!', 'اتطردت من الامتحان ده', 'مش هتقدر تدخله إلا لو الأستاذ رجّعك.', 'تمام');
           else if (p.status === 'active') pzAsk('!', 'الامتحان مفتوح على جهاز تاني', 'كمّل من الجهاز اللي بدأت عليه، أو كلّم الأستاذ.', 'تمام');
           else pzAsk('…', 'طلبك عند الأستاذ', 'مش هتقدر تدخل «' + l.title + '» غير لما يوافق. كلّمه.', 'تمام')
@@ -6518,7 +6523,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           if (it.wrongOnly) return '<div class="ps-ans"><span class="ps-k">إجابتك</span><b class="bad" dir="auto">' + esc(it.mine || 'من غير إجابة') + '</b><span class="ps-k">الصح</span><b class="good" dir="auto">' + esc(it.right || '—') + '</b></div>';
           if (it.t === 'mcq') return '<ul class="ps-os">' + it.os.map(function (o, i) {
             var right = i === it.a, mine = i === it.m;
-            return '<li class="' + (right ? 'good' : mine ? 'bad' : '') + '"><span class="ps-l">' + 'ABCDEF'[i] + '</span><em dir="auto">' + esc(o) + '</em>' + (right ? '<i class="ps-ic">✓</i>' : mine ? '<i class="ps-ic">✗</i>' : '') + '</li>';
+            return '<li class="' + (right ? 'good' : mine ? 'bad' : '') + '"><span class="ps-l">' + 'ABCDEF'[i] + '</span><em dir="auto">' + esc(o) + '</em>' + (right ? '<i class="ps-ic"><i class="fa-solid fa-check emi"></i></i>' : mine ? '<i class="ps-ic"><i class="fa-solid fa-xmark emi"></i></i>' : '') + '</li>';
           }).join('') + '</ul>';
           if (it.t === 'tf') return '<div class="ps-ans"><span class="ps-k">إجابتك</span><b class="' + (it.m === it.k ? 'good' : 'bad') + '">' + (it.m === 'T' ? 'صح' : it.m === 'F' ? 'غلط' : 'من غير إجابة') + '</b><span class="ps-k">الصح</span><b class="good">' + (it.k === 'T' ? 'صح' : it.k === 'F' ? 'غلط' : '—') + '</b></div>';
           if (it.t === 'fill') {
@@ -7459,7 +7464,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
             const lv = (done && o.level) || lvl,
               lc = /ممتاز/.test(lv) ? 'g' : /جيد/.test(lv) ? '' : /متوسط/.test(lv) ? 'o' : 'r';
             const trn = done ? o.trend : (A.slope > 1.5 ? 'صاعد' : A.slope < -1.5 ? 'هابط' : n > 1 ? 'ثابت' : '');
-            const tr = /صاعد/.test(trn) ? '↗ صاعد' : /هابط/.test(trn) ? '↘ هابط' : /ثابت/.test(trn) ? '→ ثابت' : '';
+            const tr = /صاعد/.test(trn) ? '<i class="fa-solid fa-arrow-trend-up emi"></i> صاعد' : /هابط/.test(trn) ? '<i class="fa-solid fa-arrow-trend-down emi"></i> هابط' : /ثابت/.test(trn) ? '<i class="fa-solid fa-arrow-right emi"></i> ثابت' : '';
             const sub = Z.st === 'loading' ? 'بيفكر بعمق في نتايجك...' : done ? 'تحليل مبني على ' + n + (n === 1 ? ' محاولة' : n === 2 ? ' محاولتين' : ' محاولات') : Z.st === 'error' ? 'مقدرش يكمل التحليل' : 'جاهز يحلل';
             let h = '<div class="rz-jhd"><span class="rz-orb' + (Z.st === 'loading' ? ' sp' : '') + '"></span><div><b>تحليل JIN العميق</b><small>' + sub + '</small></div><div class="rz-tags">' + (lv ? '<span class="rz-tag ' + lc + '">' + esc(lv) + '</span>' : '') + (tr ? '<span class="rz-tag n">' + tr + '</span>' : '') + '</div></div>';
             if (A.ins.length) h += '<div class="rz-q">' + A.ins.map(x => '<div style="--c:' + x.c + '"><i></i><span>' + esc(x.t) + '</span></div>').join('') + '</div>';
@@ -7573,7 +7578,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
                 foc = !!(RZ.foc || (window.__resEx && l.exId === window.__resEx));
               hero.className = 'rz-hero ' + rzTone(l.score);
               let hh = '<div class="rz-ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="rb"/><circle cx="22" cy="22" r="18" class="rf" stroke-dasharray="' + (Math.min(100, l.score) * 1.131).toFixed(1) + ' 113.1" transform="rotate(-90 22 22)"/></svg><div class="rz-num"><b>' + l.score + '<i>%</i></b><small>' + (foc ? 'الامتحان ده' : 'آخر نتيجة') + '</small></div></div>';
-              hh += '<div class="rz-hi"><span class="rz-lab">' + rzLab(l.score) + '</span><h2>' + esc(l.title) + '</h2><p>' + ago(l.time) + (l.dur ? ' · ' + rzMM(l.dur) + ' دقيقة' : '') + '</p><div class="rz-pills">' + (l.total ? '<span>' + l.ok + ' صحيحة</span><span>' + (l.total - l.ok) + ' خاطئة</span>' : '') + (d !== null ? '<span>' + (d > 0 ? '▲ +' + d : d < 0 ? '▼ ' + d : '= ' + d) + ' عن اللي قبله</span>' : '') + (n > 1 ? '<span>' + (l.score >= A.avg ? 'فوق' : 'تحت') + ' متوسطك بـ ' + Math.abs(l.score - A.avg) + '</span>' : '') + (l.timeout ? '<span>الوقت خلص</span>' : '') + (l.needsReview ? '<span>فيه مقالي مستني تصحيح</span>' : '') + '</div></div>';
+              hh += '<div class="rz-hi"><span class="rz-lab">' + rzLab(l.score) + '</span><h2>' + esc(l.title) + '</h2><p>' + ago(l.time) + (l.dur ? ' · ' + rzMM(l.dur) + ' دقيقة' : '') + '</p><div class="rz-pills">' + (l.total ? '<span>' + l.ok + ' صحيحة</span><span>' + (l.total - l.ok) + ' خاطئة</span>' : '') + (d !== null ? '<span>' + (d > 0 ? '<i class="fa-solid fa-caret-up emi"></i> +' + d : d < 0 ? '<i class="fa-solid fa-caret-down emi"></i> ' + d : '= ' + d) + ' عن اللي قبله</span>' : '') + (n > 1 ? '<span>' + (l.score >= A.avg ? 'فوق' : 'تحت') + ' متوسطك بـ ' + Math.abs(l.score - A.avg) + '</span>' : '') + (l.timeout ? '<span>الوقت خلص</span>' : '') + (l.needsReview ? '<span>فيه مقالي مستني تصحيح</span>' : '') + '</div></div>';
               window.__cert = { t: l.title, sc: l.score, ok: l.ok, tot: l.total, tm: l.time, g: rzLab(l.score), n: (typeof name === 'string' && name) || '' };
               { const cb = document.querySelector('#s-results .certh'); if (cb) cb.hidden = false }
               hh += '<div class="rz-act">' + (foc ? '<button type="button" data-rz="reset">رجوع لآخر نتيجة</button>' : '') + (n > 1 ? '<button type="button" class="g" data-go="curve">منحنى التطور</button>' : '') + '</div>';
@@ -10585,8 +10590,8 @@ function hxStart() {
 
           /* ───────── واجهة VS ───────── */
           document.body.insertAdjacentHTML('beforeend',
-            '<div id="vsx" hidden><div class="vsc"><button class="vsx" data-vsx aria-label="إغلاق">✕</button>' +
-            '<div class="vsh"><span class="vstag">⚡ محرك التحديات</span><h2>تحدي <i>VS</i></h2><p class="vse"></p></div>' +
+            '<div id="vsx" hidden><div class="vsc"><button class="vsx" data-vsx aria-label="إغلاق"><i class="fa-solid fa-xmark emi"></i></button>' +
+            '<div class="vsh"><span class="vstag"><i class="fa-solid fa-bolt emi"></i> محرك التحديات</span><h2>تحدي <i>VS</i></h2><p class="vse"></p></div>' +
             '<div class="vsa">' +
             '<div class="vsp me" data-vsm><div class="vph"><img alt="" hidden><span class="vi"></span></div><b class="vn"></b><div class="vidrow"><span class="vid"></span><button class="vcopy" type="button" data-vscopy>نسخ</button></div><button class="vsb" data-vsc>افتح التحدي</button></div>' +
             '<div class="vsm"><i>VS</i></div>' +
@@ -10594,7 +10599,7 @@ function hxStart() {
             '</div>' +
             '<div class="vsj" hidden><input class="vsi" inputmode="numeric" maxlength="6" placeholder="اكتب كود صاحبك (٦ أرقام)" autocomplete="off"><button class="vsg" data-vsg>دخول</button></div>' +
             '<p class="vscd" hidden>3</p><p class="vsst"></p></div></div>' +
-            '<div id="chd" hidden><div class="cd"><div class="ic">🏁</div><h2></h2><p></p><button type="button" data-chd-ok>تمام</button></div></div>' +
+            '<div id="chd" hidden><div class="cd"><div class="ic"><i class="fa-solid fa-flag-checkered emi"></i></div><h2></h2><p></p><button type="button" data-chd-ok>تمام</button></div></div>' +
             '<div id="chw2" hidden><div class="w"><div class="i">!</div><h2>تحذير أول</h2><p></p><button type="button" data-chw-ok>رجعت، كمّل</button></div></div>');
 
           var VX = document.getElementById('vsx');
@@ -11116,7 +11121,7 @@ function hxStart() {
               }
               chQ(base, up);
               var won = !rec.winner || rec.winner === side;
-              CD.querySelector('h2').textContent = won ? 'سلّمت الأول 🏁' : 'سلّمت';
+              CD.querySelector('h2').innerHTML = won ? 'سلّمت الأول <i class="fa-solid fa-flag-checkered emi"></i>' : 'سلّمت';
               CD.querySelector('p').textContent = 'إجاباتك وصلت. النتيجة بتظهر عند الأستاذ في محرك التحديات، وهو اللي يعتمدها.';
               CD.hidden = false;
             });
@@ -11232,7 +11237,7 @@ function hxStart() {
         }
         const lv = o.level || '';
         const cls = /ممتاز/.test(lv) ? 'g' : /جيد/.test(lv) ? 'b' : /متوسط/.test(lv) ? 'o' : 'r';
-        const tr = /صاعد/.test(o.trend) ? '↗ صاعد' : /هابط/.test(o.trend) ? '↘ هابط' : /ثابت/.test(o.trend) ? '→ ثابت' : '';
+        const tr = /صاعد/.test(o.trend) ? '<i class="fa-solid fa-arrow-trend-up emi"></i> صاعد' : /هابط/.test(o.trend) ? '<i class="fa-solid fa-arrow-trend-down emi"></i> هابط' : /ثابت/.test(o.trend) ? '<i class="fa-solid fa-arrow-right emi"></i> ثابت' : '';
         let h = '<div class="jxc"><div class="jxt">' + (lv ? '<span class="lv ' + cls + '">' + E(lv) + '</span>' : '') + (tr ? '<span class="tr">' + tr + '</span>' : '') + '</div>';
         if (o.headline) h += '<h3>' + E(o.headline) + '</h3>';
         if (o.summary) h += '<p class="sm">' + E(o.summary) + '</p>';
