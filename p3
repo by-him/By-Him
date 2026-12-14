@@ -1,0 +1,17 @@
+-            return '<li class="' + (right ? 'good' : mine ? 'bad' : '') + '"><span class="ps-l">' + 'ABCDEF'[i] + '</span><em dir="auto">' + esc(o) + '</em>' + (right ? '<i class="ps-ic">✓</i>' : mine ? '<i class="ps-ic">✗</i>' : '') + '</li>';
++            return '<li class="' + (right ? 'good' : mine ? 'bad' : '') + '"><span class="ps-l">' + 'ABCDEF'[i] + '</span><em dir="auto">' + esc(o) + '</em>' + (right ? '<i class="ps-ic"><i class="fa-solid fa-check emi"></i></i>' : mine ? '<i class="ps-ic"><i class="fa-solid fa-xmark emi"></i></i>' : '') + '</li>';
+           }).join('') + '</ul>';
+           if (it.t === 'tf') return '<div class="ps-ans"><span class="ps-k">إجابتك</span><b class="' + (it.m === it.k ? 'good' : 'bad') + '">' + (it.m === 'T' ? 'صح' : it.m === 'F' ? 'غلط' : 'من غير إجابة') + '</b><span class="ps-k">الصح</span><b class="good">' + (it.k === 'T' ? 'صح' : it.k === 'F' ? 'غلط' : '—') + '</b></div>';
+           if (it.t === 'fill') {
+@@ -7459,7 +7464,7 @@
+             const lv = (done && o.level) || lvl,
+               lc = /ممتاز/.test(lv) ? 'g' : /جيد/.test(lv) ? '' : /متوسط/.test(lv) ? 'o' : 'r';
+             const trn = done ? o.trend : (A.slope > 1.5 ? 'صاعد' : A.slope < -1.5 ? 'هابط' : n > 1 ? 'ثابت' : '');
+-            const tr = /صاعد/.test(trn) ? '↗ صاعد' : /هابط/.test(trn) ? '↘ هابط' : /ثابت/.test(trn) ? '→ ثابت' : '';
++            const tr = /صاعد/.test(trn) ? '<i class="fa-solid fa-arrow-trend-up emi"></i> صاعد' : /هابط/.test(trn) ? '<i class="fa-solid fa-arrow-trend-down emi"></i> هابط' : /ثابت/.test(trn) ? '<i class="fa-solid fa-arrow-right emi"></i> ثابت' : '';
+             const sub = Z.st === 'loading' ? 'بيفكر بعمق في نتايجك...' : done ? 'تحليل مبني على ' + n + (n === 1 ? ' محاولة' : n === 2 ? ' محاولتين' : ' محاولات') : Z.st === 'error' ? 'مقدرش يكمل التحليل' : 'جاهز يحلل';
+             let h = '<div class="rz-jhd"><span class="rz-orb' + (Z.st === 'loading' ? ' sp' : '') + '"></span><div><b>تحليل JIN العميق</b><small>' + sub + '</small></div><div class="rz-tags">' + (lv ? '<span class="rz-tag ' + lc + '">' + esc(lv) + '</span>' : '') + (tr ? '<span class="rz-tag n">' + tr + '</span>' : '') + '</div></div>';
+             if (A.ins.length) h += '<div class="rz-q">' + A.ins.map(x => '<div style="--c:' + x.c + '"><i></i><span>' + esc(x.t) + '</span></div>').join('') + '</div>';
+@@ -7573,7 +7578,7 @@
+                 foc = !!(RZ.foc || (window.__resEx && l.exId === window.__resEx));
+               hero.className = 'rz-hero ' + rzTone(l.score);
