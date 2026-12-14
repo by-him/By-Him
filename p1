@@ -1,0 +1,12 @@
+--- /tmp/lec_live2.html	2026-12-14 13:32:58.399748546 +0200
++++ /tmp/lec_fix.html	2026-12-14 13:32:58.421267313 +0200
+@@ -3687,5 +3687,9 @@
+ setTimeout(bootOff,8000);
+ 
+ </script>
++<style id="lec-play-blur-off">
++/* دائرة التشغيل في كارت الدرس: من غير backdrop-filter — الشكل زي ما هو، والليستة بقت أسرع */
++.lth .lpb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
++</style>
+ </body>
+ </html>
