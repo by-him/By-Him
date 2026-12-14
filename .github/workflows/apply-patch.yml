@@ -1,0 +1,37 @@
+name: apply-patch
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: assemble apply verify commit
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib
+          ps=[];i=1
+          while pathlib.Path("p%d"%i).exists():
+              t=pathlib.Path("p%d"%i).read_text(encoding="utf-8")
+              ps.append(t[:-1] if t.endswith("\n") else t)
+              i+=1
+          b=("\n".join(ps)+"\n").encode("utf-8")
+          h=hashlib.sha256(b).hexdigest()
+          assert len(b)==896, len(b)
+          assert h=="2bd859390f1a3980a94dd30ad689113f6eb82bbdf995d637af2f635ef09c4fe5", h
+          pathlib.Path("/tmp/x.patch").write_bytes(b)
+          print("pieces",i-1,"patch ok")
+          PY
+          if [ "$(md5sum index.html | cut -d' ' -f1)" != "f73cdc13b271d180006849bd7ce99ce8" ]; then patch index.html < /tmp/x.patch; fi
+          python3 - <<'PY'
+          import hashlib,pathlib
+          d=pathlib.Path("index.html").read_bytes()
+          assert len(d)==914523, len(d)
+          assert hashlib.md5(d).hexdigest()=="f73cdc13b271d180006849bd7ce99ce8"
+          print("index ok",len(d))
+          PY
+          git config user.email "actions@users.noreply.github.com"
+          git config user.name "apply-patch"
+          git add index.html
+          if git diff --cached --quiet; then echo "nothing to commit"; else git commit -m "apply panel patch" && git push; fi
