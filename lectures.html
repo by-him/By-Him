@@ -3705,5 +3705,24 @@ setTimeout(bootOff,8000);
 /* دائرة التشغيل في كارت الدرس: من غير backdrop-filter — الشكل زي ما هو، والليستة بقت أسرع */
 .lth .lpb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
+<script id="lect-gate">
+(function(){
+  /* نفس مفاتيح الأستاذ: settings/student/features
+     lectures !== true  = المحاضرات مقفولة، الطالب يرجع لصفحة الامتحانات.
+     lectnav === false  = زرار التنقل للمحاضرات والامتحانات يتشال. */
+  var R = 'omar_data', done = false;
+  function apply(f) {
+    f = f || {};
+    var nav = document.getElementById('toExams');
+    if (nav) nav.style.display = (f.lectnav === false) ? 'none' : '';
+    if (f.lectures !== true && !done) { done = true; try { location.replace('index.html'); } catch (e) {} }
+  }
+  try {
+    firebase.database().ref(R + '/settings/student/features').on('value', function (s) {
+      apply(s.val());
+    }, function () { apply({}); });
+  } catch (e) { apply({}); }
+})();
+</script>
 </body>
 </html>

@@ -2233,14 +2233,6 @@ body.dark #s-results .rz-pill.g{color:#7ae0bd}body.dark #s-results .rz-pill.a{co
 body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width:none!important;margin:0!important}
 @media(min-width:900px){body:not([data-s=login]) #s-results .rz .st4{grid-column:span 5!important}}
 </style>
-<style id="lect-soon">
-#lectPane .lgo.soon{cursor:default;pointer-events:none;user-select:none;-webkit-user-select:none;background:linear-gradient(135deg,#7b86a8,#5d6788);box-shadow:0 20px 34px -24px #5d6788,0 0 0 1px #ffffff1f inset;animation:lgoIn .6s cubic-bezier(.2,.9,.3,1) backwards}
-#lectPane .lgo.soon::after,#lectPane .lgo.soon .lgo-ring{display:none}
-#lectPane .lgo.soon .lgo-i{animation:none}
-#lectPane .lgo.soon .lgo-a{background:#ffffff2e;color:#fff;box-shadow:0 0 0 1px #ffffff33 inset}
-#lectPane .lgo.soon .lgo-chips em:first-child{background:#fff;color:#4a5578;box-shadow:none}
-#lectPane .lgo.soon:active{transform:none}
-</style>
 <style>.ec{contain:layout style}</style><style id="emoji-icons">
 /* emoji -> drawn icon: inline, text-sized, inherits colour, no layout shift */
 .emi{display:inline-flex;align-items:center;justify-content:center;width:1em;height:1em;font-size:1em;line-height:1;vertical-align:-.13em;margin:0 .1em;flex:none}
@@ -2392,7 +2384,18 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           <div id="exSlider" class="exs" hidden></div>
           <div class="eg"></div>
           <div class="eg-em" hidden><span class="uvo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h3z"/><path d="M9 13h6"/></svg></span><b>مفيش امتحانات هنا دلوقتي</b><small>أول ما الأستاذ يضيف امتحان هيظهر هنا</small></div>
-          <div id="lectPane"><div class="lgo soon" role="img" aria-disabled="true" aria-label="المحاضرات قريباً"><span class="lgo-bg" aria-hidden="true"></span><span class="lgo-top"><span class="lgo-i" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.7l5 3.3-5 3.3z"/></svg><i class="lgo-ring"></i></span><span class="lgo-t"><b>المحاضرات · قريباً</b><small>بنجهزلك المحاضرات ومش هتتأخر. استنّى الإعلان</small></span></span><span class="lgo-bot"><span class="lgo-chips" aria-hidden="true"><em>قريباً</em><em>فيديوهات</em><em>وقفات أسئلة</em></span><span class="lgo-a" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span></div></div>
+          <div id="lectPane"><div class="lg2" id="lg2" data-state="off">
+            <span class="lg2-bg" aria-hidden="true"></span>
+            <div class="lg2-hd">
+              <span class="lg2-i" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.7l5 3.3-5 3.3z"/></svg><i class="lg2-ring"></i></span>
+              <div class="lg2-tt"><b id="lg2T">المحاضرات</b><small id="lg2S">بنجهزلك المحاضرات</small></div>
+            </div>
+            <div class="lg2-chips" aria-hidden="true"><em>وحدات</em><em>فيديوهات</em><em>وقفات أسئلة</em><em>واجبات</em></div>
+            <div class="lg2-ft">
+              <a class="lg2-go" id="lg2Go" href="lectures.html" data-tx="lect" hidden><span>ادخل المحاضرات</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></a>
+              <div class="lg2-lock" id="lg2Lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>مقفولة دلوقتي</span></div>
+            </div>
+          </div></div>
         </div>
       </section>
       <section class="s" id="s-solve" data-ins="top">
@@ -13468,35 +13471,40 @@ ${JIN_ABOUT_OMAR_EXTRA}
 #s-exams .mt-b::after{display:none}
 .jt{transition:width .5s cubic-bezier(.2,.8,.2,1),height .5s cubic-bezier(.2,.8,.2,1),border-radius .5s,background-color .28s,box-shadow .28s}
 #s-exams .mt-b b svg{width:18px;height:18px;display:block;fill:currentColor;stroke:none}
-/* ═ زر المحاضرات: كبير وبارز ═ */
-#lectPane .lgo{--k1:var(--x-ac,#4b63ff);--k2:var(--x-ac2,#7a5cff);position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:22px;min-height:178px;margin:8px 0 4px;padding:20px 20px 18px;border-radius:30px;text-decoration:none;color:#fff;background:linear-gradient(135deg,var(--k1),var(--k2));box-shadow:0 24px 40px -22px var(--k1),0 0 0 1px #ffffff1f inset;transform:translateZ(0);transition:transform .35s cubic-bezier(.3,1.3,.5,1),box-shadow .3s;animation:lgoIn .6s cubic-bezier(.2,.9,.3,1) backwards}
-#lectPane .lgo:active{transform:scale(.97)}
-#lectPane .lgo-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120px 120px at 12% 10%,#ffffff33,transparent 70%),radial-gradient(180px 180px at 100% 100%,#00000033,transparent 70%)}
-#lectPane .lgo-bg::before,#lectPane .lgo-bg::after{content:"";position:absolute;border-radius:50%;border:1.5px solid #ffffff26}
-#lectPane .lgo-bg::before{width:190px;height:190px;inset-inline-start:-60px;bottom:-90px}
-#lectPane .lgo-bg::after{width:120px;height:120px;inset-inline-end:-30px;top:-44px;background:#ffffff14}
-#lectPane .lgo::after{content:"";position:absolute;top:0;bottom:0;inset-inline-start:0;width:46%;z-index:-1;pointer-events:none;background:linear-gradient(100deg,transparent,#ffffff40,transparent);transform:translateX(-160%) skewX(-18deg);animation:lgoShine 4.2s ease-in-out 1s infinite}
-#lectPane .lgo-top{display:flex;align-items:center;gap:16px}
-#lectPane .lgo-i{position:relative;flex:none;width:68px;height:68px;border-radius:24px;background:#ffffff2e;display:grid;place-items:center;box-shadow:0 0 0 1px #ffffff33 inset;animation:lgoFloat 3.4s ease-in-out infinite}
-#lectPane .lgo-i svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#lectPane .lgo-ring{position:absolute;inset:0;border-radius:inherit;border:2px solid #ffffff99;pointer-events:none;animation:lgoPing 2.4s cubic-bezier(.2,.6,.3,1) infinite}
-#lectPane .lgo-t{flex:1;min-width:0;display:grid;gap:4px}
-#lectPane .lgo-t b{font-size:22px;line-height:1.25;font-weight:800;color:#fff}
-#lectPane .lgo-t small{font-size:13px;color:#fff!important;opacity:.92;line-height:1.65;max-width:none}
-#lectPane .lgo-bot{display:flex;align-items:center;justify-content:space-between;gap:12px}
-#lectPane .lgo-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
-#lectPane .lgo-chips em{font-style:normal;font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:99px;background:#ffffff24;box-shadow:0 0 0 1px #ffffff2e inset;white-space:nowrap}
-#lectPane .lgo-a{flex:none;width:50px;height:50px;border-radius:50%;background:#fff;color:var(--k1);display:grid;place-items:center;box-shadow:0 10px 20px -8px #0006;transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
-#lectPane .lgo-a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-#lectPane .lgo:hover .lgo-a,#lectPane .lgo:focus-visible .lgo-a{transform:translateX(-5px)}
-#lectPane .lgo:focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* ═ تبويب المحاضرات: البطاقة الكبيرة ═ */
+#lectPane .lg2{--k1:var(--x-ac,#4b63ff);--k2:var(--x-ac2,#7a5cff);position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:16px;min-height:216px;margin:10px 0 6px;padding:22px 20px 20px;border-radius:30px;color:#fff;background:linear-gradient(135deg,var(--k1),var(--k2));box-shadow:0 26px 44px -24px var(--k1),0 0 0 1px #ffffff1f inset;animation:lgoIn .6s cubic-bezier(.2,.9,.3,1) backwards}
+#lectPane .lg2-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(150px 150px at 8% 6%,#ffffff38,transparent 70%),radial-gradient(210px 210px at 100% 108%,#00000033,transparent 70%)}
+#lectPane .lg2-bg::before,#lectPane .lg2-bg::after{content:"";position:absolute;border-radius:50%;border:1.5px solid #ffffff26}
+#lectPane .lg2-bg::before{width:215px;height:215px;inset-inline-start:-72px;bottom:-104px}
+#lectPane .lg2-bg::after{width:132px;height:132px;inset-inline-end:-34px;top:-50px;background:#ffffff14}
+#lectPane .lg2-hd{display:flex;align-items:center;gap:16px}
+#lectPane .lg2-i{position:relative;flex:none;width:72px;height:72px;border-radius:24px;background:#ffffff2e;display:grid;place-items:center;box-shadow:0 0 0 1px #ffffff33 inset}
+#lectPane .lg2-i svg{width:38px;height:38px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#lectPane .lg2-ring{position:absolute;inset:0;border-radius:inherit;border:2px solid #ffffff99;pointer-events:none;animation:lgoPing 2.4s cubic-bezier(.2,.6,.3,1) infinite}
+#lectPane .lg2-tt{flex:1;min-width:0;display:grid;gap:5px}
+#lectPane .lg2-tt b{font-size:24px;line-height:1.2;font-weight:800;color:#fff}
+#lectPane .lg2-tt small{font-size:13px;color:#fff!important;opacity:.92;line-height:1.7}
+#lectPane .lg2-chips{display:flex;flex-wrap:wrap;gap:7px}
+#lectPane .lg2-chips em{font-style:normal;font-size:11.5px;font-weight:700;padding:6px 12px;border-radius:99px;background:#ffffff24;box-shadow:0 0 0 1px #ffffff2e inset;white-space:nowrap}
+#lectPane .lg2-ft{display:flex;align-items:center;gap:10px;margin-top:auto}
+#lectPane .lg2-go{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;height:54px;border-radius:18px;background:#fff;color:var(--k1);font-size:15px;font-weight:800;text-decoration:none;box-shadow:0 14px 26px -14px #0007;transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
+#lectPane .lg2-go svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#lectPane .lg2-go:active{transform:scale(.97)}
+#lectPane .lg2-go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#lectPane .lg2-lock{display:flex;align-items:center;justify-content:center;gap:9px;flex:1;height:54px;border-radius:18px;background:#ffffff1f;box-shadow:0 0 0 1px #ffffff33 inset;font-size:14px;font-weight:800}
+#lectPane .lg2-lock svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#lectPane .lg2-go[hidden],#lectPane .lg2-lock[hidden]{display:none}
+#lectPane .lg2[data-state=off]{background:linear-gradient(135deg,#8791ad,#606b8b);box-shadow:0 22px 38px -26px #5d6788,0 0 0 1px #ffffff1f inset}
+#lectPane .lg2[data-state=off] .lg2-ring{display:none}
+#lectPane .lg2[data-state=on] .lg2-lock{display:none}
 @keyframes lgoIn{from{opacity:0;transform:translateY(22px) scale(.95)}}
 @keyframes lgoShine{0%,55%{transform:translateX(-160%) skewX(-18deg)}100%{transform:translateX(420%) skewX(-18deg)}}
 @keyframes lgoFloat{50%{transform:translateY(-4px)}}
 @keyframes lgoPing{0%{opacity:.7;transform:scale(1)}70%,100%{opacity:0;transform:scale(1.45)}}
-@media(max-width:380px){#lectPane .lgo{min-height:160px;padding:16px}#lectPane .lgo-i{width:58px;height:58px;border-radius:20px}#lectPane .lgo-t b{font-size:19px}#lectPane .lgo-chips em:nth-child(3){display:none}}
-@media(min-width:700px){#lectPane .lgo{min-height:200px;padding:26px 28px}#lectPane .lgo-t b{font-size:26px}}
-@media(prefers-reduced-motion:reduce){#lectPane .lgo,#lectPane .lgo::after,#lectPane .lgo-i,#lectPane .lgo-ring{animation:none}}
+@media(max-width:380px){#lectPane .lg2{min-height:200px;padding:18px 16px 16px;gap:13px}#lectPane .lg2-i{width:60px;height:60px;border-radius:20px}#lectPane .lg2-i svg{width:32px;height:32px}#lectPane .lg2-tt b{font-size:20px}#lectPane .lg2-chips em:nth-child(4){display:none}}
+@media(min-width:700px){#lectPane .lg2{display:grid;grid-template-columns:minmax(0,1fr) 240px;grid-template-rows:auto auto;align-items:center;column-gap:26px;row-gap:16px;min-height:250px;padding:30px 34px}#lectPane .lg2-hd{grid-area:1/1/2/2}#lectPane .lg2-chips{grid-area:2/1/3/2}#lectPane .lg2-ft{grid-area:1/2/3/3;margin:0;align-self:stretch;align-items:center}#lectPane .lg2-tt b{font-size:28px}#lectPane .lg2-tt small{font-size:14px}#lectPane .lg2-i{width:84px;height:84px;border-radius:28px}#lectPane .lg2-i svg{width:44px;height:44px}#lectPane .lg2-go,#lectPane .lg2-lock{flex:1;height:64px;font-size:15.5px}#lectPane .lg2-chips em{font-size:12.5px;padding:7px 14px}}
+@media(min-width:1280px){#lectPane .lg2-tt b{font-size:32px}#lectPane .lg2{grid-template-columns:minmax(0,1fr) 280px}}
+@media(prefers-reduced-motion:reduce){#lectPane .lg2,#lectPane .lg2-i,#lectPane .lg2-ring{animation:none}}
 /* ═ انتقال سلس بين الصفحات ═ */
 #txo{position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden}
 #txo .c{position:absolute;left:var(--cx,50%);top:var(--cy,50%);width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;transform:scale(0);transition:transform .62s cubic-bezier(.7,0,.2,1);will-change:transform}
@@ -13587,14 +13595,52 @@ ${JIN_ABOUT_OMAR_EXTRA}
   document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('a[data-tx]')) warm() }, { passive: true })
 })();
 </script>
-<script id="lect-lock">
+<script id="lect-gate">
 (function(){
-  /* المحاضرات قريباً: مفيش أي لينك من الصفحة دي يودّي لـ lectures.html */
-  document.addEventListener('click', function(e){
+  /* مفتاح الأستاذ: settings/student/features/lectures
+     true = المحاضرات مفتوحة للطالب. أي حاجة تانية أو مفيش قيمة = مقفولة. */
+  var R = 'omar_data', card = null, go = null, lock = null, ttl = null, sub = null, open = false;
+  function paint() {
+    if (!card) return;
+    card.setAttribute('data-state', open ? 'on' : 'off');
+    if (open) {
+      ttl.textContent = 'المحاضرات مفتوحة';
+      sub.textContent = 'ادخل شوف الوحدات والدروس — تقدّمك بيتسجّل لوحده.';
+    } else {
+      ttl.textContent = 'المحاضرات مقفولة';
+      sub.textContent = 'الأستاذ عمر قفلها دلوقتي — هتتفتح أول ما يفتحها من اللوحة.';
+    }
+    if (go) go.hidden = !open;
+    if (lock) lock.hidden = open;
+    document.querySelectorAll('a[href*="lectures.html"]').forEach(function (a) {
+      if (a === go) return;
+      if (open) a.setAttribute('data-tx', 'lect');
+      else { a.removeAttribute('href'); a.removeAttribute('data-tx'); a.setAttribute('aria-disabled', 'true'); }
+    });
+  }
+  function read() {
+    try {
+      firebase.database().ref(R + '/settings/student/features/lectures').on('value', function (s) {
+        open = s.val() === true; paint();
+      }, function () { open = false; paint(); });
+    } catch (e) { open = false; paint(); }
+  }
+  document.addEventListener('click', function (e) {
+    if (open) return;
     var a = e.target.closest && e.target.closest('a[href*="lectures.html"]');
     if (a) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
-  document.querySelectorAll('a[href*="lectures.html"]').forEach(function(a){ a.removeAttribute('href'); a.removeAttribute('data-tx'); a.setAttribute('aria-disabled','true'); });
+  function init() {
+    card = document.getElementById('lg2');
+    if (!card) return;
+    go = document.getElementById('lg2Go');
+    lock = document.getElementById('lg2Lock');
+    ttl = document.getElementById('lg2T');
+    sub = document.getElementById('lg2S');
+    paint();
+    read();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
 <style id="xpfix">
@@ -15502,24 +15548,6 @@ html body .dx-go {
     font-size: 12.5px; font-weight: 800; font-family: inherit; border: 0;
   }
 
-  /* ---------- 4. lectures band under the grid ---------- */
-html body #dx-band {
-    display: flex; align-items: center; gap: 18px; margin-top: 16px;
-    border-radius: 26px; padding: 18px 24px; color: #fff;
-    background: linear-gradient(120deg, #4b63ff, #7a5cff);
-    position: relative; overflow: hidden;
-  }
-html body #dx-band::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 40%; background: radial-gradient(220px 160px at 70% 30%, #ffffff2e, transparent 70%); pointer-events: none; }
-html body #dx-band .i { width: 52px; height: 52px; border-radius: 18px; background: #ffffff2e; box-shadow: 0 0 0 1px #ffffff33 inset; display: grid; place-items: center; flex: none; position: relative; z-index: 1; }
-html body #dx-band .i svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-html body #dx-band .tx { flex: 1; min-width: 0; position: relative; z-index: 1; }
-html body #dx-band .tx b { display: block; font-size: 17px; font-weight: 800; }
-html body #dx-band .tx small { display: block; font-size: 12px; opacity: .92; margin-top: 4px; }
-html body #dx-band .chips { display: flex; gap: 8px; position: relative; z-index: 1; }
-html body #dx-band .chips span { font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: 99px; background: #ffffff26; box-shadow: 0 0 0 1px #ffffff33 inset; white-space: nowrap; }
-html body #dx-band .a { width: 44px; height: 44px; border-radius: 50%; background: #fff; display: grid; place-items: center; flex: none; position: relative; z-index: 1; }
-html body #dx-band .a svg { width: 20px; height: 20px; fill: none; stroke: #4b63ff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-
   html body #dx-side { display: none; }
 
   @media (min-width:1280px) {
@@ -15527,7 +15555,6 @@ html body #dx-band .a svg { width: 20px; height: 20px; fill: none; stroke: #4b63
     html body #dx-side { display: flex; width: 340px; }
     html body #s-exams .eg { gap: 14px !important; }
     html body #s-exams .ec { min-height: 178px; }
-    html body #dx-band { margin-top: 12px; padding: 14px 20px; }
   }
   @media (min-width:1600px) {
     html body #s-exams .sc.xw { padding-left: 388px !important; }
@@ -15553,12 +15580,12 @@ html body body.dark .dx-jin p { color: #a3acd1; }
 </style>
 <script id="dx-desktop-js">
 /* ===== BY HIM — large-screen layout (option A), behaviour =====
-   Builds the context column and the lectures band only at >=1024px, and removes
-   them again below that, so the phone DOM stays exactly as it was. Read-only:
-   it never writes to the database. */
+   Builds the context column only at >=1024px, and removes it again below that,
+   so the phone DOM stays exactly as it was. Read-only: it never writes to the
+   database. */
 (function () {
   var MQ = window.matchMedia('(min-width:1024px)');
-  var hist = null, histFor = '', side = null, band = null;
+  var hist = null, histFor = '', side = null;
 
   function $(s, r) { return (r || document).querySelector(s); }
   function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
@@ -15607,17 +15634,6 @@ html body body.dark .dx-jin p { color: #a3acd1; }
     if (!side) {
       side = el('aside'); side.id = 'dx-side';
       host.appendChild(side);
-    }
-    if (!band) {
-      band = el('div'); band.id = 'dx-band';
-      band.innerHTML =
-        '<span class="i"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.7l5 3.3-5 3.3z"/></svg></span>' +
-        '<div class="tx"><b>المحاضرات · قريباً</b><small>بنجهزلك المحاضرات ومش هتتأخر — استنّى الإعلان</small></div>' +
-        '<div class="chips"><span>فيديوهات</span><span>وقفات أسئلة</span></div>' +
-        '<span class="a"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>';
-      var grid = $('#s-exams .eg');
-      if (grid && grid.parentNode) grid.parentNode.insertBefore(band, grid.nextSibling);
-      else host.appendChild(band);
     }
     paint();
     loadHistory(paint);
@@ -15673,7 +15689,6 @@ html body body.dark .dx-jin p { color: #a3acd1; }
 
   function teardown() {
     if (side) { side.remove(); side = null; }
-    if (band) { band.remove(); band = null; }
   }
 
   function sync() { if (MQ.matches) build(); else teardown(); }
