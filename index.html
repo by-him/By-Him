@@ -2238,6 +2238,58 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
 .emi{display:inline-flex;align-items:center;justify-content:center;width:1em;height:1em;font-size:1em;line-height:1;vertical-align:-.13em;margin:0 .1em;flex:none}
 .emi::before{font-size:.92em}
 </style>
+<style id="ah-css">
+/* ══ زرار «مش فاهم» — نسختين: صف تحت الإجابات، أو في شريط الأزرار تحت ══ */
+#s-solve{--ah-q:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.1 9.2a3 3 0 015.8 1c0 2-3 2.2-3 4'/%3E%3Cpath d='M12 17.4h.01'/%3E%3C/svg%3E");
+  --ah-ok:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.8 12.6l4.6 4.6L19.2 7'/%3E%3C/svg%3E")}
+#s-solve .ah-row{margin:0 0 var(--s3)}
+#s-solve .ah-row[hidden]{display:none!important}
+#s-solve .ah-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:54px;padding:0 14px;
+  border-radius:var(--r3);border:1.5px solid #cfdcf5;background:#fff;color:#1b2a52;
+  font-family:inherit;font-size:15px;font-weight:800;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  box-shadow:0 12px 26px -20px #0b1024;
+  transition:background .18s,border-color .18s,color .18s,transform .12s}
+#s-solve .ah-btn[hidden]{display:none!important}
+#s-solve .ah-btn:active{transform:scale(.985)}
+#s-solve .ah-btn .ah-ic{flex:none;width:29px;height:29px;border-radius:99px;display:grid;place-items:center;
+  background:#e7fbf2;color:#0b6b4e;transition:background .18s}
+#s-solve .ah-btn .ah-i{width:16px;height:16px;background:currentColor;
+  -webkit-mask:var(--ah-q) center/contain no-repeat;mask:var(--ah-q) center/contain no-repeat}
+#s-solve .ah-dots{display:inline-flex;gap:4px;align-items:center;direction:ltr}
+#s-solve .ah-dots i{width:6px;height:6px;border-radius:99px;background:#19c39a;transition:background .2s}
+#s-solve .ah-dots i.off{background:#c3cddf}
+#s-solve .ah-btn.sent{background:#eefdf7;border:1.5px solid #7fd9b8;color:#0b6b4e}
+#s-solve .ah-btn.sent .ah-ic{background:#c9f5e4}
+#s-solve .ah-btn.sent .ah-i{-webkit-mask:var(--ah-ok) center/contain no-repeat;mask:var(--ah-ok) center/contain no-repeat}
+#s-solve .ah-btn.out{opacity:.55;border-style:solid;cursor:default}
+#s-solve .ah-btn.wait{opacity:.65;pointer-events:none}
+body.dark #s-solve .ah-btn{background:linear-gradient(180deg,#1b2440,#151c33);border-color:#3a4a72;color:#dfe8ff}
+body.dark #s-solve .ah-dots i.off{background:#3c486a}
+/* رد الأستاذ */
+#s-solve .ah-card{position:absolute;inset-inline:var(--s3);bottom:96px;z-index:7;display:flex;gap:10px;align-items:flex-start;
+  padding:12px 13px;border-radius:var(--r3);background:#fff;color:#111a33;border:1px solid #dbe3f2;
+  box-shadow:0 20px 44px -20px #0b10246b;animation:ahIn .32s cubic-bezier(.22,1,.36,1);direction:rtl}
+#s-solve .ah-card[hidden]{display:none!important}
+#s-solve .ah-card::before{content:"";position:absolute;inset-block:12px;inset-inline-start:0;width:3px;border-radius:99px;background:#19c39a}
+#s-solve .ah-av{flex:none;width:30px;height:30px;border-radius:10px;background:#0f1730;color:#8effd2;display:grid;place-items:center;
+  font:800 13px 'Readex Pro',system-ui;transform:rotate(-4deg)}
+#s-solve .ah-bd{flex:1;min-width:0}
+#s-solve .ah-bd small{display:block;font-size:10.5px;font-weight:800;color:#7a869c}
+#s-solve .ah-bd p{margin:3px 0 0;font-size:13.5px;font-weight:700;line-height:1.6;color:#111a33;overflow-wrap:anywhere}
+#s-solve .ah-ac{display:flex;gap:6px;align-items:center;flex:none}
+#s-solve .ah-go{height:26px;padding:0 9px;border-radius:8px;border:1px solid #dbe3f2;background:#f4f7fd;color:#25314f;
+  font-family:inherit;font-size:11px;font-weight:800;cursor:pointer}
+#s-solve .ah-x{width:24px;height:24px;border-radius:8px;border:0;background:#eef2f9;color:#6d7891;font-size:12px;cursor:pointer;line-height:1}
+body.dark #s-solve .ah-card{background:#141c33;color:#eef3ff;border-color:#28324e}
+body.dark #s-solve .ah-bd p{color:#eef3ff}
+body.dark #s-solve .ah-go{background:#1d2745;border-color:#2b3555;color:#cfdcff}
+body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
+@keyframes ahIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#ah-toast{position:absolute;inset-inline:0;bottom:152px;z-index:8;margin:auto;width:max-content;max-width:calc(100% - 32px);
+  padding:9px 14px;border-radius:99px;background:#0f1730ee;color:#fff;font-size:12px;font-weight:700;text-align:center;
+  opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none}
+#ah-toast.on{opacity:1;transform:none}
+</style>
 </head>
   <body>
   <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">كل اللي يحتاجه الطالب للدرجات النهائية في مكان واحد: محاضرات منظمة، امتحانات تفاعلية، ونظام متابعة. تابع وتقدّم وشاهد مع BY HIM.</p>
@@ -2414,7 +2466,8 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
               <h2 class="qt">Manolin represents in Santiago’s life:</h2>
             </div>
           </header>
-          <div class="qbody"><div class="opl"></div></div>
+          <div class="qbody"><div class="opl"></div><div class="ah-row" hidden><button type="button" class="ah-btn" data-ah hidden aria-label="مش فاهم"><span class="ah-ic"><span class="ah-i"></span></span><span class="ah-t">مش فاهم</span><span class="ah-dots"><i></i><i></i></span></button></div></div>
+          <div class="ah-card" hidden></div>
           <div class="sv-nav"><button type="button" class="btn nav-prev" data-prev disabled><svg class="ic"><use href="#i-bk" /></svg><span>السابق</span></button><button type="button" class="btn nav-next" data-next><span>التالي</span><svg class="ic"><use href="#i-arr" /></svg></button><button type="button" class="btn nav-sub" data-submit aria-label="مراجعة وتسليم" title="مراجعة وتسليم"><svg class="ic" viewBox="0 0 24 24"><path d="M5.2 4.6h9.2L18.8 9v10.4a1 1 0 0 1-1 1H5.2a1 1 0 0 1-1-1V5.6a1 1 0 0 1 1-1z"/><path d="M14 4.6V9h4.6"/><path d="M9 14.3l2.1 2.1 4-4.1"/></svg></button></div>
         </div>
       </section>
@@ -5523,6 +5576,7 @@ body:not([data-s=login]) #s-results .sc>.rz{grid-column:1/-1!important;max-width
           FLAGS.features = (v && v.features) || {};
           FLAGS.exam = (v && v.exam) || {};
           try { if (uid) render() } catch (e) {}
+          try { ahSync() } catch (e) {}
         }, () => {});
         /* __FL_END__ */
 
@@ -11215,6 +11269,168 @@ function hxStart() {
           } catch (e) { }
           addEventListener('beforeunload', function () { clearInterval(CH.tickT) });
         })();
+
+        /* ══════════════════════════════════════════════════════════════
+           زرار «مش فاهم» — الطالب بيدوس، الأستاذ بيرد عليه وهو جوه الامتحان
+           مسار جديد لوحده: omar_data/askhelp/<exam>/<uid>/
+             used  : عدّاد المحاولتين (transaction، مايتعداش ٢ من أي جهاز)
+             items : السؤال اللي اتسأل + رد الأستاذ
+           مفيش أي مسار قديم اتغيّر.
+           ══════════════════════════════════════════════════════════════ */
+        var AH = { ex: '', u: '', used: 0, items: {}, dis: {}, ru: null, ri: null, sig: '' };
+
+        function ahOn() { try { return flagExam('askhelp', false) } catch (e) { return false } }
+
+        function ahKey(q) {
+          if (!q) return '';
+          if (q.i != null && isFinite(+q.i)) return 'q' + (+q.i);
+          var s = String(q.q || '').replace(/\s+/g, ' ').trim().toLowerCase(), h = 0;
+          for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+          return 'h' + (h >>> 0).toString(36)
+        }
+
+        function ahEls() {
+          var S = document.getElementById('s-solve');
+          return { S: S, b: S && S.querySelector('[data-ah]'), c: S && S.querySelector('.ah-card') }
+        }
+
+        function ahOff() {
+          try { if (AH.ru) AH.ru.off() } catch (e) {}
+          try { if (AH.ri) AH.ri.off() } catch (e) {}
+          AH.ru = null; AH.ri = null; AH.ex = ''; AH.u = ''; AH.used = 0; AH.items = {}; AH.sig = ''
+        }
+
+        function ahBind() {
+          var ex = (cur && cur.id != null) ? String(cur.id) : '', u = uid ? String(uid) : '';
+          if (!ex || !u) { if (AH.ex) ahOff(); return }
+          if (AH.ex === ex && AH.u === u) return;
+          ahOff();
+          AH.ex = ex; AH.u = u;
+          AH.ru = database.ref(R + '/askhelp/' + ex + '/' + u + '/used');
+          AH.ru.on('value', function (s) { AH.used = Math.min(2, Math.max(0, +s.val() || 0)); ahPaint() });
+          AH.ri = database.ref(R + '/askhelp/' + ex + '/' + u + '/items');
+          AH.ri.on('value', function (s) { AH.items = s.val() || {}; ahPaint(); ahCard() })
+        }
+
+        function ahSync() {
+          var e = ahEls(); if (!e.S) return;
+          var ok = false;
+          try { ok = ahOn() && !!cur && CUR === 'solve' && !window.__gr && !window.__rvBack } catch (er) { ok = false }
+          if (!ok) {
+            if (e.b) e.b.hidden = true;
+            var rr = e.S.querySelector('.ah-row'); if (rr) rr.hidden = true;
+            if (e.c) { e.c.hidden = true; e.c.innerHTML = '' }
+            return
+          }
+          ahBind();
+          var row = e.S.querySelector('.ah-row'); if (row) row.hidden = false;
+          if (e.b) e.b.hidden = false;
+          ahPaint(); ahCard()
+        }
+
+        function ahPaint() {
+          var e = ahEls(); if (!e.b) return;
+          var q = (cur && cur.questions) ? cur.questions[qi] : null;
+          if (!q) { e.b.hidden = true; return }
+          var k = ahKey(q), mine = null;
+          for (var id in AH.items) { var it = AH.items[id]; if (it && it.k === k) { mine = it; break } }
+          var left = Math.max(0, 2 - AH.used), answered = !!(mine && mine.r && mine.r.t);
+          var label = answered ? 'الأستاذ رد عليك' : (mine ? 'وصلت للأستاذ' : (left > 0 ? 'مش فاهم' : 'خلصت مرتينك'));
+          e.b.hidden = false;
+          e.b.disabled = left <= 0;
+          e.b.classList.toggle('sent', !!mine);
+          e.b.classList.toggle('out', left <= 0);
+          e.b.setAttribute('aria-label', label + ' — فاضل ' + left + ' من اتنين');
+          e.b.innerHTML = '<span class="ah-ic"><span class="ah-i"></span></span><span class="ah-t">' + label + '</span>' +
+            '<span class="ah-dots"><i class="' + (AH.used >= 1 ? 'off' : '') + '"></i><i class="' + (AH.used >= 2 ? 'off' : '') + '"></i></span>'
+        }
+
+        function ahAgo(t) {
+          var s = Math.max(0, Math.round((Date.now() - (+t || 0)) / 1000));
+          if (s < 45) return 'دلوقتي';
+          var m = Math.round(s / 60);
+          if (m < 60) return 'قبل ' + m + ' دقيقة';
+          var h = Math.round(m / 60);
+          return h < 24 ? 'قبل ' + h + ' ساعة' : 'قبل ' + Math.round(h / 24) + ' يوم'
+        }
+
+        function ahCard() {
+          var e = ahEls(); if (!e.c) return;
+          if (!ahOn()) { e.c.hidden = true; e.c.innerHTML = ''; AH.sig = ''; return }
+          var best = null, bid = '';
+          for (var id in AH.items) {
+            var it = AH.items[id];
+            if (!it || !it.r || !it.r.t || AH.dis[id]) continue;
+            if (!best || (+it.r.at || 0) > (+best.r.at || 0)) { best = it; bid = id }
+          }
+          if (!best) { e.c.hidden = true; e.c.innerHTML = ''; AH.sig = ''; return }
+          var q0 = (cur && cur.questions) ? cur.questions[qi] : null, curK = q0 ? ahKey(q0) : '';
+          var sig = bid + '|' + (+best.r.at || 0) + '|' + (best.k === curK ? '1' : '0');
+          if (AH.sig === sig && !e.c.hidden) return;   /* نفس الرد معروض خلاص — منعيدش البناء */
+          AH.sig = sig;
+          e.c.hidden = false;
+          e.c.innerHTML = '<span class="ah-av">أ</span>' +
+            '<div class="ah-bd"><small>الأستاذ · سؤال ' + esc(best.n) + (best.h ? ' · ' + esc(best.h) : '') + ' · ' + ahAgo(best.r.at) + '</small><p dir="auto"></p></div>' +
+            '<div class="ah-ac">' + (best.k !== curK ? '<button type="button" class="ah-go" data-ahgo="' + esc(best.k) + '">السؤال</button>' : '') +
+            '<button type="button" class="ah-x" data-ahx="' + esc(bid) + '" aria-label="قفل">✕</button></div>';
+          var p = e.c.querySelector('p'); if (p) p.textContent = best.r.t
+        }
+
+        var AHT = null;
+        function ahToast(t) {
+          try {
+            var S = document.getElementById('s-solve'); if (!S) return;
+            var sv = S.querySelector('.sv'); if (!sv) return;
+            var d = document.getElementById('ah-toast');
+            if (!d) { d = document.createElement('div'); d.id = 'ah-toast'; sv.appendChild(d) }
+            d.textContent = t; d.classList.add('on');
+            clearTimeout(AHT); AHT = setTimeout(function () { d.classList.remove('on') }, 2800)
+          } catch (e) {}
+        }
+
+        async function ahTap() {
+          if (!ahOn() || !cur || CUR !== 'solve' || window.__gr || window.__rvBack) return;
+          var q = cur.questions[qi]; if (!q) return;
+          var e = ahEls(), ex = String(cur.id), k = ahKey(q), u = AH.u || (uid ? String(uid) : '');
+          if (!u) return;
+          if (AH.used >= 2) { ahToast('استخدمت مرتين في الامتحان ده'); ahPaint(); return }
+          if (e.b) { e.b.classList.add('wait'); e.b.disabled = true }
+          try {
+            var r = await database.ref(R + '/askhelp/' + ex + '/' + u + '/used').transaction(function (v) {
+              v = +v || 0;
+              if (v >= 2) return;            /* abort: مفيش تالتة */
+              return v + 1
+            });
+            if (!r || !r.committed || r.snapshot.val() == null) {
+              AH.used = 2; ahPaint(); ahToast('استخدمت مرتين في الامتحان ده — مفيش تالتة'); return
+            }
+            AH.used = Math.min(2, +r.snapshot.val() || 1);
+            await database.ref(R + '/askhelp/' + ex + '/' + u + '/items').push({
+              k: k, n: qi + 1, t: q.t || 'mcq',
+              q: String(q.q || '').slice(0, 400),
+              h: (window.__hn && q.h && window.__hn[q.h]) || '',
+              at: Date.now(), name: String(name || '').slice(0, 60)
+            });
+            ahPaint(); ahToast('وصلت للأستاذ — هيرد عليك هنا')
+          } catch (err) {
+            ahToast('مش قادر أبعت دلوقتي — جرّب تاني')
+          } finally {
+            if (e.b) e.b.classList.remove('wait');
+            ahPaint()
+          }
+        }
+
+        document.addEventListener('click', function (ev) {
+          var t = ev.target && ev.target.closest ? ev.target.closest('[data-ah],[data-ahx],[data-ahgo]') : null;
+          if (!t) return;
+          if (t.hasAttribute('data-ah')) { ev.preventDefault(); ahTap(); return }
+          if (t.hasAttribute('data-ahx')) { AH.dis[t.getAttribute('data-ahx')] = 1; ahCard(); return }
+          var k = t.getAttribute('data-ahgo'), Q = (cur && cur.questions) || [];
+          for (var i = 0; i < Q.length; i++) if (ahKey(Q[i]) === k) { qi = i; showQ(); break }
+        }, true);
+
+        (function () { var _sq = showQ; showQ = function () { _sq.apply(this, arguments); try { ahSync() } catch (e) {} } })();
+        /* __AH_END__ */
 
       })();
 
