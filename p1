@@ -1,0 +1,36 @@
+--- /tmp/i3.html	2026-12-14 14:51:47.222266304 +0200
++++ BYHIM-index-emoji-icons-ac6ee241.html	2026-12-14 14:55:36.524778473 +0200
+@@ -2241,7 +2241,12 @@
+ #lectPane .lgo.soon .lgo-chips em:first-child{background:#fff;color:#4a5578;box-shadow:none}
+ #lectPane .lgo.soon:active{transform:none}
+ </style>
+-<style>.ec{contain:layout style}</style></head>
++<style>.ec{contain:layout style}</style><style id="emoji-icons">
++/* emoji -> drawn icon: inline, text-sized, inherits colour, no layout shift */
++.emi{display:inline-flex;align-items:center;justify-content:center;width:1em;height:1em;font-size:1em;line-height:1;vertical-align:-.13em;margin:0 .1em;flex:none}
++.emi::before{font-size:.92em}
++</style>
++</head>
+   <body>
+   <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">كل اللي يحتاجه الطالب للدرجات النهائية في مكان واحد: محاضرات منظمة، امتحانات تفاعلية، ونظام متابعة. تابع وتقدّم وشاهد مع BY HIM.</p>
+ <div id="boot" role="status"><b>BY HIM</b><i></i><small></small><button type="button" hidden onclick="location.reload()">إعادة المحاولة</button></div><svg width="0" height="0" style="position:absolute">
+@@ -2584,7 +2589,7 @@
+             </div>
+           </div>
+           <div class="sp" data-go="curve">
+-            <div class="f1"><b>منحنى التطور</b><small>أول محاولة ← آخر محاولة</small><span class="pill pg" style="margin-top:8px;display:inline-block"><bdi dir="ltr">+55</bdi> نقطة</span></div><svg class="spk" viewBox="0 0 120 44">
++            <div class="f1"><b>منحنى التطور</b><small>أول محاولة <i class="fa-solid fa-arrow-left emi"></i> آخر محاولة</small><span class="pill pg" style="margin-top:8px;display:inline-block"><bdi dir="ltr">+55</bdi> نقطة</span></div><svg class="spk" viewBox="0 0 120 44">
+               <defs>
+                 <linearGradient id="spg" x1="0" x2="1">
+                   <stop offset="0" stop-color="#8a5cff" />
+@@ -4626,12 +4631,12 @@
+             var host = document.querySelector('#s-solve .sv') || document.querySelector('#s-solve');
+             if (host) host.appendChild(SEND.el);
+           }
+-          var txt = state === 'sent' ? 'اتسلّمت إجاباتك ✓'
++          var txt = state === 'sent' ? 'اتسلّمت إجاباتك <i class="fa-solid fa-check emi"></i>'
+             : state === 'retry' ? ('النت واقع — بنحاول نبعت تاني' + (n > 1 ? ' (' + n + ')' : ''))
+             : state === 'warn' ? 'مش قادرين نحفظ على الجهاز — سيب الصفحة مفتوحة'
+             : state === 'restored' ? 'رجّعنا إجاباتك اللي كانت محفوظة'
+             : 'بنبعت إجاباتك…';
+-          SEND.el.textContent = txt;
