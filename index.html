@@ -7,25 +7,42 @@
     <meta name="application-name" content="BY HIM">
     <meta name="apple-mobile-web-app-title" content="BY HIM">
     <meta name="theme-color" content="#4f5bff">
+    <script id="theme-boot">
+      /* الثيم الغامق قبل أول رسمة: بنقرا آخر وضع محفوظ على الجهاز بدل ما نستنى سكريبت آخر الصفحة */
+      (function(){try{
+        var t=null; try{t=JSON.parse(localStorage.getItem('byhim-theme-last')||'null')}catch(e){}
+        var m=null; try{m=localStorage.getItem('byhim-theme')}catch(e){}
+        if((t&&t.m==='dark')||m==='dark') document.documentElement.classList.add('dark');
+        var A={blue:'#2d5bff',purple:'#6a4bff',teal:'#0b7f8a',green:'#0d7d52',orange:'#c25a17',pink:'#b83b6e',red:'#d81b3f',amber:'#9a6c09',fuchsia:'#a21caf',sky:'#0b74d1',lime:'#478000',cocoa:'#8a4a24'};
+        if(t&&A[t.a]) document.documentElement.style.setProperty('--acc',A[t.a]);
+      }catch(e){}})();
+    </script>
+    <style id="theme-boot-css">
+      :root.dark{color-scheme:dark}
+      :root.dark body{background:#0a0f2b}
+      :root.dark #boot{background:#0a0f2b;color:#9db4ff}
+      :root.dark #boot i{border-color:#9db4ff33;border-top-color:#9db4ff}
+      :root.dark #boot small{color:#9aa6c8}
+    </style>
     <meta name="description" content="كل اللي يحتاجه الطالب للدرجات النهائية في مكان واحد: محاضرات منظمة، امتحانات تفاعلية، ونظام متابعة. تابع وتقدّم وشاهد مع BY HIM.">
     <meta name="robots" content="index, follow">
     <meta name="google-site-verification" content="Cg84AAjs0x3UhWnbih9q44zuS69KtYXalxjWKEpS_vU">
-    <link rel="canonical" href="https://by-him.github.io/By-Him/">
-    <link rel="icon" type="image/png" sizes="192x192" href="https://by-him.github.io/By-Him/favicon-192.png">
-    <link rel="apple-touch-icon" href="https://by-him.github.io/By-Him/favicon-192.png">
+    <link rel="canonical" href="https://by-him.vercel.app/">
+    <link rel="icon" type="image/png" sizes="192x192" href="https://by-him.vercel.app/favicon-192.png">
+    <link rel="apple-touch-icon" href="https://by-him.vercel.app/favicon-192.png">
     <link rel="manifest" href="manifest.webmanifest">
     <meta property="og:site_name" content="BY HIM">
     <meta property="og:title" content="BY HIM | منصة مخصصة لك">
     <meta property="og:description" content="كل اللي يحتاجه الطالب للدرجات النهائية في مكان واحد: محاضرات منظمة، امتحانات تفاعلية، ونظام متابعة. تابع وتقدّم وشاهد مع BY HIM.">
-    <meta property="og:url" content="https://by-him.github.io/By-Him/">
+    <meta property="og:url" content="https://by-him.vercel.app/">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="ar_EG">
-    <meta property="og:image" content="https://by-him.github.io/By-Him/logo.jpg">
+    <meta property="og:image" content="https://by-him.vercel.app/logo.jpg">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="BY HIM | منصة مخصصة لك">
-    <meta name="twitter:image" content="https://by-him.github.io/By-Him/logo.jpg">
+    <meta name="twitter:image" content="https://by-him.vercel.app/logo.jpg">
     <script type="application/ld+json">
-    {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://by-him.github.io/By-Him/#website","name":"BY HIM","alternateName":["BY HIM","By Him","منصة BY HIM"],"url":"https://by-him.github.io/By-Him/","inLanguage":"ar"},{"@type":"Organization","@id":"https://by-him.github.io/By-Him/#org","name":"BY HIM","url":"https://by-him.github.io/By-Him/","logo":"https://by-him.github.io/By-Him/favicon-192.png"}]}
+    {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://by-him.vercel.app/#website","name":"BY HIM","alternateName":["BY HIM","By Him","منصة BY HIM"],"url":"https://by-him.vercel.app/","inLanguage":"ar"},{"@type":"Organization","@id":"https://by-him.vercel.app/#org","name":"BY HIM","url":"https://by-him.vercel.app/","logo":"https://by-him.vercel.app/favicon-192.png"}]}
     </script>
     <script id="jin-ai">
 (() => {
@@ -3408,6 +3425,19 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
 
     </script>
     <script id="byhim-app">
+      /* لو مكتبة فايربيز مجاتش من النت (شبكة بطيئة أو محجوبة) الصفحة كانت بتقف على التحميل للأبد */
+      if (!window.firebase) {
+        try {
+          window.__bootFatal = 1;
+          var _b = document.getElementById('boot');
+          if (_b) {
+            var _s = _b.querySelector('small'); if (_s) _s.textContent = 'مكتبة فايربيز مجاتش من النت. اضغط إعادة المحاولة.';
+            var _bt = _b.querySelector('button'); if (_bt) _bt.hidden = false;
+            _b.style.display = ''; _b.classList.remove('bye');
+          }
+        } catch (e) {}
+        throw new Error('firebase-sdk-missing');
+      }
       const firebaseConfig = {
         apiKey: "AIzaSyDD7qteBijzuhKLqZuxUt0NAGNz9t3Mf5U",
         authDomain: "omqr-8a2ba.firebaseapp.com",
@@ -4533,7 +4563,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
         
         /* قايمة الامتحانات بقت من الـ worker — القايمة نفسها مفيهاش أسئلة ولا إجابات */
         function loadPapers() {
-          if (!ANS.has()) return Promise.resolve(null);
+          if (!ANS.has()) { try { bootStep('c') } catch (e) {} return Promise.resolve(null); }
           return ANS.papers().then(res => {
             const o = {};
             (res.exams || []).forEach(x => {
@@ -4547,6 +4577,8 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             return o
           }).catch(err => {
             if (err && err.code === 'auth') banner('سجّل دخول تاني', 'جلسة الامتحانات انتهت. اخرج وادخل برقمك تاني.');
+            else { try { window.__exLoadErr = 1 } catch (e) {}
+              try { banner('مش قادر أجيب الامتحانات', 'الاتصال بسيرفر الامتحانات فشل. اتأكد من النت وجرّب تحديث الصفحة.') } catch (e) {} }
             bootStep('c');
             return null
           })
@@ -16651,11 +16683,18 @@ body.dark #qlc .qlnk{color:#a5b4fc;border-color:rgba(165,180,252,.35)}
   var shown = false, t0 = 0;
   function boot(){ return document.getElementById('boot') }
   function hasCards(){ return !!document.querySelector('#s-exams .eg > *') }
-  function resolvedEmpty(){ return false }
+  function resolvedEmpty(){
+    /* القايمة خلصت وطلعت فاضية فعلاً: بنقفل الـ splash بدل ما يفضل يرجع كل ما تدخل الامتحانات */
+    try{ if(window.__exResolved) return true;
+      if(window.__exLoadErr) return true;
+      var sx=document.getElementById('s-exams'); if(sx&&sx.classList.contains('ex-ready')) return true }catch(e){}
+    return false
+  }
   function show(){ var b=boot(); if(!b||shown) return; shown=true; t0=Date.now(); b.style.display=''; b.classList.remove('bye') }
   function hide(){ var b=boot(); if(!b||!shown) return; shown=false; b.classList.add('bye'); setTimeout(function(){ b.style.display='none' },340) }
   function poll(){
     if(!shown) return;
+    if(window.__bootFatal) return;
     if(hasCards()||resolvedEmpty()) return hide();
     if(Date.now()-t0 > 4000) return hide()
   }
@@ -16672,6 +16711,28 @@ body.dark #qlc .qlnk{color:#a5b4fc;border-color:rgba(165,180,252,.35)}
   }
   hook(); setTimeout(hook,600); setTimeout(hook,2000);
   setTimeout(function(){ if(!hasCards() && !(document.getElementById('s-login')||{}).classList.contains('on')) show() }, 400);
+})();
+</script>
+<script id="boot-watchdog">
+/* حرس الشاشة: لو التطبيق مات في النص أو اتعلق، الشاشة بتقول للطالب يعمل إيه بدل ما تفضل فاضية */
+(function(){
+  var t0 = Date.now();
+  var iv = setInterval(function(){
+    var b = document.getElementById('boot');
+    if (!b) { clearInterval(iv); return; }
+    var alive = document.body.classList.contains('booted') && !!document.querySelector('.s.on');
+    if (alive && Date.now() - t0 > 15000) { clearInterval(iv); return; }
+    if (alive) return;
+    if (Date.now() - t0 < 9000) return;
+    clearInterval(iv);
+    window.__bootFatal = 1;
+    try {
+      b.style.display = ''; b.classList.remove('bye');
+      var s = b.querySelector('small');
+      if (s && !s.textContent) s.textContent = 'مش قادر أحمّل التطبيق. اتأكد من النت واضغط إعادة المحاولة.';
+      var bt = b.querySelector('button'); if (bt) bt.hidden = false;
+    } catch (e) {}
+  }, 500);
 })();
 </script>
 <style id="rv-clean">
