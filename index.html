@@ -10942,7 +10942,7 @@ function hxStart() {
           const lc0 = L0.querySelector('.lc:not(.qlc)'), d = $('#qlc');
           if (!lc0) return;
           if (d) d.style.display = 'none';
-          lc0.style.display = '';
+          lc0.style.display = 'flex';
           const inp = lc0.querySelector('input:not([type=password])');
           if (inp && phone) { inp.value = fmtPhone(normPhone(phone)); inp.dispatchEvent(new Event('input')) }
           const le = $('#lerr');
