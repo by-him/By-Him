@@ -15,14 +15,22 @@
         window.__BUILD = "B2026-12-16-1500";
         var dark = true, acc = '';
         try {
-          for (var i = 0; i < localStorage.length; i++) {
-            var k = localStorage.key(i);
-            if (!k || k.toLowerCase().indexOf('theme') < 0) continue;
-            var v = localStorage.getItem(k) || '';
-            if (/"m"\s*:\s*"light"/.test(v) || /^light$/.test(v)) { dark = false; }
-            else if (/dark/.test(v)) { dark = true; }
-            var am = v.match(/"a"\s*:\s*"([a-z]+)"/);
-            if (am) acc = am[1];
+          /* آخر وضع محفوظ هو المرجع، والمسح القديم fallback للأجهزة اللي عندها المفتاح القديم بس */
+          var lv = localStorage.getItem('byhim-theme-last');
+          if (lv) {
+            var lo = JSON.parse(lv) || {};
+            if (lo.m === 'light') { dark = false; } else if (lo.m === 'dark') { dark = true; }
+            if (lo.a) { acc = lo.a; }
+          } else {
+            for (var i = 0; i < localStorage.length; i++) {
+              var k = localStorage.key(i);
+              if (!k || k.toLowerCase().indexOf('theme') < 0) continue;
+              var v = localStorage.getItem(k) || '';
+              if (/"m"\s*:\s*"light"/.test(v) || /^light$/.test(v)) { dark = false; }
+              else if (/dark/.test(v)) { dark = true; }
+              var am = v.match(/"a"\s*:\s*"([a-z]+)"/);
+              if (am) acc = am[1];
+            }
           }
         } catch (e) {}
         var R = document.documentElement;
@@ -164,7 +172,7 @@
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{padding-top:env(safe-area-inset-top, 0px);padding-bottom:env(safe-area-inset-bottom, 0px)}
 :root{--pg:#e7e7ea;--pt:#222}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--pg:#141416;--pt:#ddd}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]):not(.light){--pg:#141416;--pt:#ddd}}
 body{background:var(--pg);color:var(--pt);font-family:system-ui, sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:16px;padding:20px 8px}
 .idx{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:430px;direction:rtl}
 .idx button{font:12px system-ui;padding:5px 10px;border-radius:99px;border:1px solid #8886;background:none;color:inherit;cursor:pointer}
@@ -3527,16 +3535,31 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
         function call(path, body, method) {
           const h = { 'content-type': 'application/json' };
           if (tok) h.authorization = 'Bearer ' + tok;
+          /* مهلة صارمة للطلب. من غيرها، طلب بيتعلق (شبكة الموبايل بتقطع أو بتنقل)
+             كان بيسيب الشاشة على التحميل للأبد ومحدش بيرجّعها غير ريفريش. */
+          let ac = null, tm = 0;
+          try {
+            if (window.AbortController) {
+              ac = new AbortController();
+              tm = setTimeout(function () { try { ac.abort() } catch (e) {} }, 15000)
+            }
+          } catch (e) {}
+          const done = function () { if (tm) { clearTimeout(tm); tm = 0 } };
           return fetch(API + path, {
             method: method || (body ? 'POST' : 'GET'),
             headers: h,
             body: body ? JSON.stringify(body) : undefined,
-            cache: 'no-store'
+            cache: 'no-store',
+            signal: ac ? ac.signal : undefined
           }).then(r => r.json().catch(() => ({})).then(j => {
+            done();
             if (r.status === 401) { tok = ''; if (uidc) lsDel(TK + uidc); throw Object.assign(new Error('auth'), { code: 'auth' }) }
             if (!r.ok || !j || !j.ok) throw Object.assign(new Error((j && j.error) || ('http_' + r.status)), { code: (j && j.error) || ('http_' + r.status) });
             return j
-          }))
+          }), e => {
+            done();
+            throw Object.assign(new Error('net'), { code: (e && e.name === 'AbortError') ? 'timeout' : 'net' })
+          })
         }
         return {
           on: true,
@@ -4645,9 +4668,22 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
         /* قايمة الامتحانات بقت من الـ worker — القايمة نفسها مفيهاش أسئلة ولا إجابات */
         function loadPapers() {
           if (!ANS.has()) { try { bootStep('c') } catch (e) {} return Promise.resolve(null); }
-          try { window.__exLoading = 1 } catch (e) {}
+          try { window.__exLoading = 1; window.__exLoadingAt = Date.now() } catch (e) {}
+          /* حرس: لو القايمة ما رجعتش في ٢٠ ثانية، بنفكّ حالة التحميل ونقول للطالب ونعيد
+             المحاولة لوحدنا — بدل ما الشاشة تفضل فاضية لحد ما يعمل ريفريش. */
+          let guard = 0;
+          try {
+            clearTimeout(window.__exGuard);
+            guard = window.__exGuard = setTimeout(function () {
+              if (!window.__exLoading) return;
+              window.__exLoading = 0; window.__exLoadErr = 1;
+              try { banner('مش قادر أجيب الامتحانات', 'سيرفر الامتحانات واخد وقت في الرد. بنحاول تاني لوحدنا، ولو فضل كده اضغط تحديث الصفحة.') } catch (e) {}
+              try { bootStep('c') } catch (e) {}
+              setTimeout(function () { if (ANS.has()) loadPapers() }, 8000);
+            }, 20000)
+          } catch (e) {}
           return ANS.papers().then(res => {
-            try { window.__exLoading = 0 } catch (e) {}
+            try { clearTimeout(guard); clearTimeout(window.__exGuard); window.__exLoading = 0 } catch (e) {}
             const o = {};
             (res.exams || []).forEach(x => {
               o[x.id] = { title: x.title, desc: x.desc, n: x.n, createdAt: x.createdAt, updatedAt: x.updatedAt }
@@ -16751,7 +16787,11 @@ html body #s-exams .ec[data-k="open"] .ec-f{background:linear-gradient(135deg,co
   var DEF = 'blue';
   var A1 = ['cc','aa','66','55','33','30','29','26','24','1f','1a','14','0f'];
   var A2 = ['cc','66','55','40','2e'];
-  var SITE = {mode:'light', acc:DEF, at:0};
+  /* الوضع بيبدأ من آخر وضع محفوظ على الجهاز (نفس اللي الهيد رسم بيه السبلاش)،
+     مش من «فاتح» ثابت — عشان مفيش تبديل بين السبلاش والتطبيق. */
+  var SITE = {mode:(function(){ try { var v = JSON.parse(ls('byhim-theme-last') || 'null'); if (v && (v.m === 'dark' || v.m === 'light')) return v.m; } catch(e){} return 'light'; })(), acc:DEF, at:0};
+  /* الوضع ميتطبقش على الشاشة قبل ما إعدادات الأستاذ توصل */
+  var MODE_OK = false;
   var root = document.documentElement;
 
   function hex2rgb(h){h=h.replace('#','');return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)];}
@@ -16781,7 +16821,9 @@ html body #s-exams .ec[data-k="open"] .ec-f{background:linear-gradient(135deg,co
     /* شاشة التحميل تاخد نفس الوضع النهائي، عشان مفيش تبديل بين السبلاش والتطبيق */
     try { window.__bootPaint && window.__bootPaint(modeNow() === 'dark') } catch (e) {}
     paint(SITE.acc);
-    try { localStorage.setItem('byhim-theme-last', JSON.stringify({ m: document.body.classList.contains('dark') ? 'dark' : 'light', a: SITE.acc })) } catch (e) {}
+    /* بنكتب الوضع في المتصفح بس لما يبقى معروف من إعدادات الأستاذ (أو من اختيار الطالب).
+       الكتابة قبل كده كانت بتخزّن «فاتح» غلط، وده اللي كان بيعمل فلاش فاتح في كل تحميل. */
+    if (MODE_OK || allowStu()) { try { localStorage.setItem('byhim-theme-last', JSON.stringify({ m: document.body.classList.contains('dark') ? 'dark' : 'light', a: SITE.acc })) } catch (e) {} }
     var t = document.getElementById('themeToggle');
     if (t) {
       var ok = allowStu();
@@ -16800,16 +16842,32 @@ html body #s-exams .ec[data-k="open"] .ec-f{background:linear-gradient(135deg,co
   };
   window.accTheme = {
     site: function(v){ if (v && (v.mode || v.acc)) { SITE.mode = v.mode === 'dark' ? 'dark' : 'light';
-      SITE.acc = ACC[v.acc] ? v.acc : DEF; } apply(); },
+      SITE.acc = ACC[v.acc] ? v.acc : DEF; } MODE_OK = true; apply(); },
     apply: apply,
     state: function(){ return {mode: modeNow(), site: {mode: SITE.mode, acc: SITE.acc}}; },
     accents: ACC
   };
 
   function boot(){
-    apply();
+    /* لو إعدادات الأستاذ لسه ما وصلتش، منقلبش الوضع لفاتح — بنسيب وضع الهيد زي ما هو.
+       apply() بيتنادى أول ما site() توصل، والسبلاش بيتصبغ بنفس اللون. */
+    if (MODE_OK) apply();
+    else {
+      paint(SITE.acc);
+      try { window.__bootPaint && window.__bootPaint(modeNow() === 'dark') } catch (e) {}
+    }
     if (window.__accSite) window.accTheme.site(window.__accSite);
     }
+  /* إعدادات الأستاذ بنقراها بدري (مش مستنيين تسجيل دخول) عشان الوضع يبقى معروف
+     قبل ما السبلاش يتشال. قراءة بس من نفس المسار اللي الصفحة بتقراه. */
+  try {
+    if (window.firebase && firebase.database) {
+      firebase.database().ref('omar_data/settings/theme').on('value', function (sn) {
+        window.__accSite = sn.val() || {};
+        try { window.accTheme.site(window.__accSite) } catch (e) {}
+      }, function () { MODE_OK = true; try { apply() } catch (e) {} });
+    }
+  } catch (e) {}
   try { var _last = JSON.parse(localStorage.getItem('byhim-theme-last') || 'null'); if (_last && _last.a) { SITE.acc = _last.a } } catch(e) {}
   try { paint(SITE.acc); } catch(e) {}
   try { var _l2 = JSON.parse(localStorage.getItem('byhim-theme-last') || 'null'); if (_l2 && _l2.m === 'dark') document.body.classList.add('dark') } catch(e) {}
@@ -16930,7 +16988,8 @@ body.dark #qlc .qlnk{color:#a5b4fc;border-color:rgba(165,180,252,.35)}
     var scr = document.querySelector('.s.on');
     if (booted && scr) {
       /* التطبيق فتح: بنسيب الشاشة لحالها، بس لو شاشة الامتحانات فضلت فاضية من غير إجابة بنقول للطالب */
-      if (scr.id === 's-exams' && !document.querySelector('#s-exams .eg > *') && !window.__exResolved && !window.__exLoadErr && !window.__exLoading && el > 12000) {
+      var stillLoading = !!window.__exLoading && (Date.now() - (window.__exLoadingAt || t0)) < 20000;
+      if (scr.id === 's-exams' && !document.querySelector('#s-exams .eg > *') && !window.__exResolved && !window.__exLoadErr && !stillLoading && el > 12000) {
         fatal(b, 'مش قادر أجيب الامتحانات. اتأكد من النت واضغط إعادة المحاولة.');
         stop = 1; clearInterval(iv);
         return;
