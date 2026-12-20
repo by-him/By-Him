@@ -206,6 +206,8 @@
     #s-exams .eg>*.exi[data-k=up],#s-exams .eg>*.exi[data-k=lock]{animation-name:exsInDim}
     @keyframes exsInDim{from{opacity:0;transform:translateY(14px)}to{opacity:.8;transform:none}}
     #s-exams.ex-in .eg-em:not([hidden]){animation:exsIn .5s .18s cubic-bezier(.2,.9,.25,1.05) both}
+    /* كارت رسالة المعلم جوه الشاشة كان بيظهر فوراً قبل الهيدر — بقى جزء من نفس الدخول */
+    #s-exams.ex-in .tcard{animation:exsIn .5s .12s cubic-bezier(.2,.9,.25,1.05) both}
     /* الكروت مش بتترسم ولا بتتبني بصرياً غير بعد ما شاشة التحميل تختفي بالكامل */
     #s-exams.ex-hold .eg{visibility:hidden}
     /* شاشة الامتحانات كلها مستخبية طول التسلسل: مفيش أي عنصر بيترسم قبل شاشة التحميل */
