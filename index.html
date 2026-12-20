@@ -201,11 +201,17 @@
     #s-exams.ex-in #mtabs{animation:exsIn .5s .06s cubic-bezier(.2,.9,.25,1.05) both}
     #s-exams.ex-in #exSlider:not([hidden]){animation:exsIn .5s .12s cubic-bezier(.2,.9,.25,1.05) both}
     #s-exams .eg>*.exi{animation:exsIn .5s cubic-bezier(.2,.9,.25,1.05) both;animation-delay:calc(.18s + var(--ei,0)*.05s)}
+    /* الكروت المقفولة/الجاية شفافيتها الطبيعية ٠.٨ — فالأنيميشن لازم يخلص على ٠.٨ كمان،
+       وإلا لحظة ما كلاس exi يتشال الكارت بينط من ١ لـ٠.٨ (وميض متأخر) */
+    #s-exams .eg>*.exi[data-k=up],#s-exams .eg>*.exi[data-k=lock]{animation-name:exsInDim}
+    @keyframes exsInDim{from{opacity:0;transform:translateY(14px)}to{opacity:.8;transform:none}}
     #s-exams.ex-in .eg-em:not([hidden]){animation:exsIn .5s .18s cubic-bezier(.2,.9,.25,1.05) both}
     /* الكروت مش بتترسم ولا بتتبني بصرياً غير بعد ما شاشة التحميل تختفي بالكامل */
     #s-exams.ex-hold .eg{visibility:hidden}
+    /* شاشة الامتحانات كلها مستخبية طول التسلسل: مفيش أي عنصر بيترسم قبل شاشة التحميل */
+    body.ex-seq #s-exams{visibility:hidden}
     #s-exams.ex-done .eg{animation:none!important}
-    body.ex-in-nav nav.nv{animation:exsIn .5s .24s cubic-bezier(.2,.9,.25,1.05) both}
+    /* الدوك (nav.nv) بيتحرك من JS بـWAAPI — قاعدة الـCSS دي كانت مش بتتنفّذ على العنصر الحقيقي */
     </style>
     <style id="qlc-css">
 /* كارت التسجيل السريع: تنسيقه بيوصل مع أول الصفحة عشان يظهر متنسّق من أول لحظة */
@@ -1954,6 +1960,8 @@ body.dark #s-calls.co .ex small{color:#3fe0b8}
 .exs-s.on .exs-ic{animation-delay:.06s}
 .exs-s.on .exs-tx{animation-delay:.12s}
 .exs-s.on .exs-go{animation-delay:.2s}
+/* بعد أول ظهور، لفّات السلايدر مش بتعيد أنيميشن محتوى الشريحة تاني */
+#s-exams .exs-still .exs-s.on .exs-tag,#s-exams .exs-still .exs-s.on .exs-ic,#s-exams .exs-still .exs-s.on .exs-tx,#s-exams .exs-still .exs-s.on .exs-go{animation:none!important}
 @keyframes exsIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .exs-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
 .exs-dots i{position:relative;overflow:hidden;width:26px;height:4px;border-radius:4px;background:var(--acc-26)}
@@ -3578,7 +3586,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           const prev = last;
           last = id;
           if ((prev === 'login' || prev === '') && id === 'exams') {
-            enter();
+            /* الدخول بقى واحد: تسلسل الشاشة (كل عنصر بنفسه) — الـ FLIP القديم كان بيعمل دخول تاني فوقه */
             return
           }
           const a = TAB.indexOf(tb(prev)),
@@ -4148,7 +4156,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
         }
         /* الدخول بينتهي لكل كارت لوحده (exsIn)، وبعده على طول الهبوط والباونس */
         document.addEventListener('animationend', e => {
-          if (e.animationName !== 'exsIn') return;
+          if (e.animationName !== 'exsIn' && e.animationName !== 'exsInDim') return;
           const t = e.target,
             p = t && t.parentElement;
           if (!p || !p.classList || !p.classList.contains('eg')) return;
@@ -4160,12 +4168,22 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
         function staggerExams(S) {
           clearTimeout(_exInT);
           S.classList.remove('ex-hold');
+          document.body.classList.remove('ex-seq');
           S.classList.remove('ex-in');
           void S.offsetWidth;
           const cards = [...S.querySelectorAll('.eg > *')];
           cards.forEach((c, i) => { c.style.setProperty('--ei', i); c.classList.add('exi') });
           S.classList.add('ex-in', 'ex-done');
           document.body.classList.add('ex-in-nav');
+          /* دخل الدوك مع نفس تسلسل الشاشة: بيبدأ بعد ٠.٢٤ ثانية وبياخد ٠.٥ ثانية، مرة واحدة */
+          const _nv = document.querySelector('nav.nv');
+          if (_nv && _nv.animate) {
+            try {
+              _nv.animate([{opacity: 0, transform: 'translateY(14px)'}, {opacity: 1, transform: 'none'}], {
+                duration: 500, delay: 240, easing: 'cubic-bezier(.2,.9,.25,1.05)', fill: 'both'
+              })
+            } catch (e) {}
+          }
           /* بعد ما الدخول يخلص: الكلاس بيتشال من كل عنصر، وأي كارت جديد بعد كده
              (رندر تاني بعد ما البيانات توصل) بيظهر ثابت من غير ما يعيد الأنيميشن */
           _exInT = setTimeout(() => {
@@ -4207,9 +4225,10 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
                  ما يحصلش وسط الفيد ويقطع الأنيميشن */
               setTimeout(() => {
                 try { const SX = $('#s-exams'); if (SX) SX.classList.add('ex-hold') } catch (e) {}
+                document.body.classList.add('ex-seq');
                 go('exams');
                 /* شبكة أمان: لو حصل أي حاجة منعت الدخول، الشبكة تظهر بعد ٥ ثواني على الأقل */
-                setTimeout(() => { try { const SX = $('#s-exams'); if (SX) SX.classList.remove('ex-hold') } catch (e) {} }, 5000)
+                setTimeout(() => { try { const SX = $('#s-exams'); if (SX) SX.classList.remove('ex-hold'); document.body.classList.remove('ex-seq') } catch (e) {} }, 5000)
               }, 450);
               setTimeout(() => {
                 if (b) { b.classList.add('bye'); setTimeout(() => { b.style.display = 'none' }, 340) }
@@ -5949,6 +5968,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             (sl.length > 1 ? '<div class="exs-dots">' + sl.map(() => '<i></i>').join('') + '</div>' : '');
           const paintSlider = () => {
             box.innerHTML = html;
+            if (!box.classList.contains('exs-still')) setTimeout(() => { try { box.classList.add('exs-still') } catch (e) {} }, 1800);
             exsBind(box);
             EXS.i = Math.min(EXS.i, sl.length - 1);
             const tr = $('.exs-tr', box);
