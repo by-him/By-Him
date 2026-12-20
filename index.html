@@ -186,6 +186,11 @@
        شاشة التحميل هي آخر حاجة المفروض تظهر لوحدها. */
     body:has(#boot:not(.bye)) .byp-s,
     body:has(#boot:not(.bye)) .byp-t{display:none!important}
+    /* كارت تفعيل الإشعارات مودال بشاشة معتمة — ممنوع يظهر على شاشة الامتحانات خالص،
+       وممنوع يعتم أو يغطي أي حاجة وقت الدخول */
+    html body[data-s=exams] .byp-s{display:none!important}
+    html body .byp-s::before{display:none!important;opacity:0!important}
+    html body.ex-seq .byp-t, html body.ex-enter .byp-t{display:none!important}
     </style>
     <style id="signup-flow-css">
     /* ═══ تسلسل بعد التسجيل: خروج معاكس للدخول ← صفحة بيضا ٠.٧ث ← شاشة التحميل ٠.٧ث ← دخول عناصر الامتحانات ═══ */
