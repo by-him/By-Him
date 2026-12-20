@@ -213,6 +213,10 @@ body.dark #qlc .qlnk{color:#a5b4fc;border-color:rgba(165,180,252,.35)}
 /* مفتاح مدخل «عندك كود من الأستاذ؟»: off = مخفي من الشاشة، والكود نفسه شغّال زي ما هو —
    الرجوع بسطر واحد: غيّر off لـ on في data-code-entry على #s-login */
 #s-login[data-code-entry="off"] #qcode{display:none!important}
+/* بدل ما المحتوى يختفي ويظهر: العنصر بيصغر شوية، المحتوى بيتغيّر وهو أصغر، وبعدها يكبر طبيعي */
+.soft-swap{transform-origin:50% 10%;transition:transform .26s cubic-bezier(.2,.9,.25,1.05);will-change:transform}
+.soft-swap.soft-out{transform:scale(.965);transition:transform .18s cubic-bezier(.4,0,.2,1)}
+@media (prefers-reduced-motion:reduce){.soft-swap,.soft-swap.soft-out{transition:none;transform:none;will-change:auto}}
 #s-login .lc .qback{margin-top:10px;width:100%;background:transparent;border:0;color:#8b93c7;font:inherit;font-size:12.5px;cursor:pointer;padding:6px}
     </style>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap">
@@ -3406,16 +3410,16 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
                 ms.forEach(r => r.addedNodes.forEach(n => {
                   if (n.nodeType !== 1 || seen.has(n)) return;
                   seen.add(n);
+                  /* بدل ما الكارت يختفي (opacity 0) وينزل من تحت ويرجع:
+                     بيصغر شوية ويكبر طبيعي، بنفس توقيت وإيزينج باقي الدخول */
                   n.animate([{
-                    opacity: 0,
-                    transform: 'translateY(60px) scale(.8)'
+                    transform: 'scale(.965)'
                   }, {
-                    opacity: 1,
-                    transform: 'none'
+                    transform: 'scale(1)'
                   }], {
-                    duration: 700,
-                    delay: i++ * 70,
-                    easing: 'cubic-bezier(.2,.9,.3,1.2)',
+                    duration: 420,
+                    delay: i++ * 45,
+                    easing: 'cubic-bezier(.2,.9,.25,1.05)',
                     fill: 'backwards'
                   })
                 }))
@@ -4754,6 +4758,22 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           }
         });
 
+        /* تبديل محتوى من غير اختفاء وظهور: يصغر شوية (0.18s)، المحتوى يتغيّر، ويرجع طبيعي (0.26s) */
+        function softSwap(el, apply) {
+          if (!el) { try { apply() } catch (e) {} return }
+          const instant = !el.children.length || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+          if (instant) { try { apply() } catch (e) {} return }
+          clearTimeout(el.__sw);
+          el.classList.add('soft-swap');
+          void el.offsetWidth;
+          el.classList.add('soft-out');
+          el.__sw = setTimeout(() => {
+            try { apply() } catch (e) {}
+            el.classList.remove('soft-out');
+            el.__sw2 = setTimeout(() => el.classList.remove('soft-swap'), 320)
+          }, 180)
+        }
+
         function setH(el, h) {
           if (el.__h !== h) {
             el.__h = h;
@@ -5880,7 +5900,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             return
           }
           box.hidden = false;
-          box.innerHTML = '<div class="exs-vp"><div class="exs-tr">' + sl.map(x =>
+          const html = '<div class="exs-vp"><div class="exs-tr">' + sl.map(x =>
             '<article class="exs-s k-' + x.k + (x.img ? ' has-img' : '') + '" style="--g1:' + esc(x.g1) + ';--g2:' + esc(x.g2) + '">' +
             (x.img ? '<span class="exs-img" style="background-image:url(' + esc(x.img) + ')"></span>' : '') +
             '<span class="exs-c1"></span><span class="exs-c2"></span>' +
@@ -5894,11 +5914,15 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             (x.cta ? '<button type="button" class="exs-go" ' + (x.go ? 'data-go="' + esc(x.go) + '"' : 'data-lvl="' + esc(x.id) + '"') + '>' + esc(x.cta) + EXS_ARR + '</button>' : '') +
             '</div></article>')).join('') + '</div></div>' +
             (sl.length > 1 ? '<div class="exs-dots">' + sl.map(() => '<i></i>').join('') + '</div>' : '');
-          exsBind(box);
-          EXS.i = Math.min(EXS.i, sl.length - 1);
-          const tr = $('.exs-tr', box);
-          tr.style.transition = 'none';
-          exsGo(EXS.i, box);
+          const paintSlider = () => {
+            box.innerHTML = html;
+            exsBind(box);
+            EXS.i = Math.min(EXS.i, sl.length - 1);
+            const tr = $('.exs-tr', box);
+            if (tr) tr.style.transition = 'none';
+            exsGo(EXS.i, box)
+          };
+          if (typeof softSwap === 'function') softSwap(box, paintSlider); else paintSlider();
           void tr.offsetWidth;
           tr.style.transition = ''
         }
