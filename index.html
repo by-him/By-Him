@@ -179,6 +179,12 @@
     <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-messaging-compat.js"></script>
     <script src="by-push.js" defer></script>
+    <style id="cleanup-css">
+    /* كارت تفعيل الإشعارات والرسايل اللي بتطلع فوق كل حاجة كان بيبان فوق شاشة التحميل.
+       شاشة التحميل هي آخر حاجة المفروض تظهر لوحدها. */
+    body:has(#boot:not(.bye)) .byp-s,
+    body:has(#boot:not(.bye)) .byp-t{display:none!important}
+    </style>
     <style id="signup-flow-css">
     /* ═══ تسلسل بعد التسجيل: خروج معاكس للدخول ← صفحة بيضا ٠.٧ث ← شاشة التحميل ٠.٧ث ← دخول عناصر الامتحانات ═══ */
     @keyframes lgDownOut{from{transform:none}to{transform:translateY(-100%)}}
@@ -189,7 +195,6 @@
     #fwhite{position:fixed;inset:0;z-index:99998;background:#fff;display:none}
     #fwhite.on{display:block}
     /* دخول عناصر شاشة الامتحانات: نفس انميشين الدخول، كل عنصر بدوره، مرة واحدة */
-    #s-exams.ex-in .eg{animation:none!important}
     #s-exams.ex-in .xw-hd{animation:exsIn .5s cubic-bezier(.2,.9,.25,1.05) both}
     #s-exams.ex-in #mtabs{animation:exsIn .5s .06s cubic-bezier(.2,.9,.25,1.05) both}
     #s-exams.ex-in #exSlider:not([hidden]){animation:exsIn .5s .12s cubic-bezier(.2,.9,.25,1.05) both}
@@ -988,9 +993,6 @@ body.dark #s-login label input{background-color:#252c55;border-color:#343d70}
 #s-login .lh{background:repeating-radial-gradient(circle at 18% 36%, transparent 0 39px, #ffffff0c 40px 41px), linear-gradient(155deg, var(--acc-2) 0, var(--acc) 50%, var(--acc-deep) 100%)}
 #s-login .lg{background:linear-gradient(180deg, #fff 45%, #cfd9ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 10px 18px #16206b59)}
 #s-login .lc .btn{position:relative;overflow:hidden;background:linear-gradient(135deg, var(--acc), var(--acc-deep))}
-#s-login.on .lh{animation:lgDown .8s cubic-bezier(.2, .9, .25, 1.08) both}
-#s-login.on .lc{animation:lgUp .8s .18s cubic-bezier(.2, .9, .25, 1.08) both}
-#s-login.on .lh .tg{animation:lgDrop .6s .35s both}
 #s-login.on .lx i{animation:lgPop .55s .65s cubic-bezier(.34, 1.56, .64, 1) backwards}
 #s-login.on .lx i:nth-child(2){animation-delay:.8s}
 #s-login.on .lx i:nth-child(3){animation-delay:.95s}
@@ -13324,7 +13326,7 @@ ${JIN_ABOUT_OMAR_EXTRA}
       })();
 
     </script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
     
     <script id="callkit-js">
       (function() {
