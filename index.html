@@ -162,12 +162,32 @@
   };
 })();
 </script>
+    <script id="sl-mode">
+    /* وضع التسجيل (تسجيل سريع / دخول بالرقم والكود): قراءة واحدة سريعة من نفس مسار الإعدادات
+       بتبدأ قبل أي حاجة تانية، عشان شاشة الدخول تعرف شكلها من أول لحظة. */
+    window.__SLMODE_P = (function () {
+      try {
+        return fetch('https://omqr-8a2ba-default-rtdb.firebaseio.com/omar_data/settings/studentLogin.json', { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null })
+          .then(function (v) { return v && typeof v === 'object' ? (v.mode === 'quick' ? 'quick' : 'full') : null })
+          .catch(function () { return null });
+      } catch (e) { return Promise.resolve(null) }
+    })();
+    </script>
     <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-messaging-compat.js"></script>
     <script src="by-push.js" defer></script>
+    <style id="qlc-css">
+/* كارت التسجيل السريع: تنسيقه بيوصل مع أول الصفحة عشان يظهر متنسّق من أول لحظة */
+#qlc .qlnk{margin-top:10px;width:100%;background:transparent;border:1px dashed rgba(99,102,241,.45);color:#6366f1;font:inherit;font-weight:700;font-size:13px;padding:11px;border-radius:14px;cursor:pointer}
+body.dark #qlc .qlnk{color:#a5b4fc;border-color:rgba(165,180,252,.35)}
+#qlc .qcodeb{margin-top:10px;width:100%;background:#6366f1;color:#fff;border:0;border-radius:12px;padding:9px 14px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+#s-login .lc .qback{margin-top:10px;width:100%;background:transparent;border:0;color:#8b93c7;font:inherit;font-size:12.5px;cursor:pointer;padding:6px}
+    </style>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap">
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://omqr-8a2ba-default-rtdb.firebaseio.com" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin>
     <style id="app-css">
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{padding-top:env(safe-area-inset-top, 0px);padding-bottom:env(safe-area-inset-bottom, 0px)}
@@ -2579,9 +2599,79 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
               </svg></div>
           </div>
           <div class="lc"><b>أهلاً بعودتك</b><label>اسم المستخدم<input autocomplete="username" placeholder="اكتب اسمك"></label><label>كلمة المرور<input type="password" autocomplete="current-password" placeholder="••••••••"></label><button class="btn" data-go="exams">دخول</button></div>
+          <div class="lc qlc" id="qlc" style="display:none"><b>دخول الطالب</b><label>رقم الموبايل<input id="qph" type="tel" inputmode="numeric" maxlength="14" dir="ltr" autocomplete="tel" placeholder="01X XXXX XXXX"></label><label>الاسم الثلاثي<input id="qnm" type="text" autocomplete="name" placeholder="اسمك واسم الأب والجد"></label><label>رقم ولي الأمر<input id="qgp" type="tel" inputmode="numeric" maxlength="14" dir="ltr" autocomplete="tel" placeholder="01X XXXX XXXX"></label><button type="button" class="btn" id="qgo" data-snext>دخول</button><div id="qerr" style="color:#ff6a55;font-size:13px;min-height:18px;text-align:center"></div><button type="button" id="qcode" class="qlnk">عندك كود من الأستاذ؟ ادخل بالكود</button></div>
           <footer class="lcr"><small>جميع حقوق الطبع والنشر محفوظة لدى <bdi dir="ltr">OM%R</bdi></small></footer>
         </div>
       </section>
+      <script id="login-shell">
+      /* ═══ شاشة الدخول تظهر أول ما توصل، مش بعد ما الملف كله يتحلل ═══
+         نفس الشكل ونفس الوضع (تسجيل سريع / دخول بالرقم والكود) من نفس المسار،
+         والتطبيق بعد كده بيكمّل على نفس الكارت — مفيش كارت تاني ولا منطق جديد. */
+      (function () {
+        var shown = 0;
+        function show() {
+          if (shown) return;
+          shown = 1;
+          var S = document.getElementById('s-login');
+          if (S) {
+            var all = document.querySelectorAll('.s');
+            for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i] === S);
+            try { document.body.dataset.s = 'login' } catch (e) {}
+          }
+          var b = document.getElementById('boot');
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              if (!b || b.classList.contains('bye')) return;
+              b.classList.add('bye');
+              try { document.body.classList.add('booted') } catch (e) {}
+              setTimeout(function () { b.style.display = 'none' }, 350);
+            });
+          });
+          /* الأنيميشن يبدأ بعد ما شاشة التحميل تختفي بالكامل — نفس التوقيت القديم */
+          setTimeout(function () { try { document.body.classList.add('rdy') } catch (e) {} }, 380);
+        }
+        var fonts = document.fonts && document.fonts.load ? Promise.race([
+          Promise.all([document.fonts.load('400 16px "Readex Pro"'), document.fonts.load('700 16px "Readex Pro"')]).then(function () { return document.fonts.ready }),
+          new Promise(function (r) { setTimeout(r, 1500) })
+        ]) : Promise.resolve();
+        fonts.then(show, show);
+        setTimeout(show, 1800);
+
+        /* وضع التسجيل: قراءة واحدة من نفس مسار الإعدادات، بدري عن التطبيق */
+        var L = document.getElementById('s-login'),
+          card = L && L.querySelector('.lc:not(.qlc)'),
+          q = document.getElementById('qlc');
+        function mode(m) {
+          if (!card || !q) return;
+          if (m === 'quick') { card.style.display = 'none'; q.style.display = '' }
+          else { q.style.display = 'none'; card.style.display = '' }
+        }
+        try { if (window.__SLMODE_P) window.__SLMODE_P.then(mode) } catch (e) {}
+
+        /* زرار الدخول قبل ما التطبيق يجهّز: بنستنى جاهزيته بدل ما يبقى ميت */
+        function later(get) {
+          var n = 0;
+          (function tick() {
+            var f = null;
+            try { f = get() } catch (e) {}
+            if (f) { try { f() } catch (e) {} return }
+            if (n++ < 150) setTimeout(tick, 200);
+          })();
+        }
+        if (L) L.addEventListener('click', function (e) {
+          var t = e.target && e.target.closest ? e.target : null;
+          if (!t) return;
+          var b = t.closest('#qgo'), c = t.closest('#qcode');
+          if (!b && !c) return;
+          if (b && window.__qSubmit) return;
+          if (c && window.__qCodeSubmit) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (b) later(function () { return window.__qSubmit });
+          else later(function () { return window.__qCodeSubmit });
+        }, true);
+      })();
+      </script>
       <section class="s" id="s-exams">
         <div class="sc xw">
           <header class="hd xw-hd">
@@ -10903,17 +10993,19 @@ function hxStart() {
           const L0 = $('#s-login'),
             lc0 = L0 && $('.lc:not(.qlc)', L0);
           if (!lc0) return null;
-          const d = document.createElement('div');
+          /* الكارت موجود في الصفحة من الأول (عشان يظهر بدري) — بناخده ونربطه بدل ما نعمل واحد تاني */
+          const pre = document.getElementById('qlc');
+          const d = pre || document.createElement('div');
           d.className = 'lc qlc';
           d.id = 'qlc';
-          d.innerHTML = '<b>دخول الطالب</b>' +
+          if (!pre) d.innerHTML = '<b>دخول الطالب</b>' +
             '<label>رقم الموبايل<input id="qph" type="tel" inputmode="numeric" maxlength="14" dir="ltr" autocomplete="tel" placeholder="01X XXXX XXXX"></label>' +
             '<label>الاسم الثلاثي<input id="qnm" type="text" autocomplete="name" placeholder="اسمك واسم الأب والجد"></label>' +
             '<label>رقم ولي الأمر<input id="qgp" type="tel" inputmode="numeric" maxlength="14" dir="ltr" autocomplete="tel" placeholder="01X XXXX XXXX"></label>' +
             '<button type="button" class="btn" id="qgo" data-snext>دخول</button>' +
             '<div id="qerr" style="color:#ff6a55;font-size:13px;min-height:18px;text-align:center"></div>' +
             '<button type="button" id="qcode" class="qlnk">عندك كود من الأستاذ؟ ادخل بالكود</button>';
-          lc0.parentNode.insertBefore(d, lc0.nextSibling);
+          if (!pre) lc0.parentNode.insertBefore(d, lc0.nextSibling);
           QCARD = d;
           const pe = $('#qph', d), ge = $('#qgp', d), ne = $('#qnm', d), er = $('#qerr', d);
           pe.addEventListener('input', () => { pe.value = fmtPhone(normPhone(pe.value)); er.textContent = '' });
@@ -10926,8 +11018,12 @@ function hxStart() {
           });
           const btn0 = () => $('#qgo', d);
           $('#qgo', d).addEventListener('click', qLogin);
+          window.__qSubmit = qLogin;
           const _cb = $('#qcode', d);
-          if (_cb) _cb.addEventListener('click', () => qShowCode(($('#qph', d) || {}).value));
+          if (_cb) {
+            _cb.addEventListener('click', () => qShowCode(($('#qph', d) || {}).value));
+            window.__qCodeSubmit = () => qShowCode(($('#qph', d) || {}).value);
+          }
           d.addEventListener('keydown', e => {
             if (e.key !== 'Enter') return;
             e.preventDefault();
@@ -16877,10 +16973,6 @@ html body #s-exams .ec[data-k="open"] .ec-f{background:linear-gradient(135deg,co
 </script>
 
 <style id="login-fix-css">
-#qlc .qlnk{margin-top:10px;width:100%;background:transparent;border:1px dashed rgba(99,102,241,.45);color:#6366f1;font:inherit;font-weight:700;font-size:13px;padding:11px;border-radius:14px;cursor:pointer}
-body.dark #qlc .qlnk{color:#a5b4fc;border-color:rgba(165,180,252,.35)}
-#qlc .qcodeb{margin-top:10px;width:100%;background:#6366f1;color:#fff;border:0;border-radius:12px;padding:9px 14px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
-#s-login .lc .qback{margin-top:10px;width:100%;background:transparent;border:0;color:#8b93c7;font:inherit;font-size:12.5px;cursor:pointer;padding:6px}
 
 
 
