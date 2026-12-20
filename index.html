@@ -210,6 +210,8 @@
     #s-exams.ex-hold .eg{visibility:hidden}
     /* شاشة الامتحانات كلها مستخبية طول التسلسل: مفيش أي عنصر بيترسم قبل شاشة التحميل */
     body.ex-seq #s-exams{visibility:hidden}
+    /* كارت تفعيل الإشعارات وكارت الرسايل ما يغطوش الشاشة وقت دخول عناصرها */
+    body.ex-enter .byp-s, body.ex-enter .byp-t{display:none!important}
     #s-exams.ex-done .eg{animation:none!important}
     /* الدوك (nav.nv) بيتحرك من JS بـWAAPI — قاعدة الـCSS دي كانت مش بتتنفّذ على العنصر الحقيقي */
     </style>
@@ -4175,6 +4177,10 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           cards.forEach((c, i) => { c.style.setProperty('--ei', i); c.classList.add('exi') });
           S.classList.add('ex-in', 'ex-done');
           document.body.classList.add('ex-in-nav');
+          /* طول ما الدخول شغال: مفيش توست ولا كارت إشعارات فوق الشاشة */
+          window.__exEnter = true;
+          document.body.classList.add('ex-enter');
+          try { document.querySelectorAll('.ph .tban.on').forEach(b => { b.classList.remove('on'); setTimeout(() => { if (!b.classList.contains('on')) b.style.display = 'none' }, 420) }) } catch (e) {}
           /* دخل الدوك مع نفس تسلسل الشاشة: بيبدأ بعد ٠.٢٤ ثانية وبياخد ٠.٥ ثانية، مرة واحدة */
           const _nv = document.querySelector('nav.nv');
           if (_nv && _nv.animate) {
@@ -4189,7 +4195,9 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           _exInT = setTimeout(() => {
             cards.forEach(c => { c.classList.remove('exi'); c.style.removeProperty('--ei') });
             S.classList.remove('ex-in');
-            document.body.classList.remove('ex-in-nav')
+            document.body.classList.remove('ex-in-nav');
+            document.body.classList.remove('ex-enter');
+            window.__exEnter = false
           }, exSpan(cards.length))
         }
         function revealExams() {
@@ -4235,8 +4243,8 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
                 if (L0) L0.classList.remove('bye-out');
                 revealExams();
               }, 700)
-            }, 700)
-          }, 450)
+            }, 400)
+          }, 250)
         }
 
         function start(id, nm, go1, phone, save) {
@@ -4380,7 +4388,9 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           setTimeout(() => { if (!ban.classList.contains('on')) ban.style.display = 'none' }, 420)
         }
         function banner(t, m, red) {
-          if (inExamNow()) { banPend = { t: t, m: m, red: red }; return }
+          /* على شاشة الامتحانات الرسالة بتظهر كارت جوه الشاشة نفسها، فالتوست الطاير
+             كان بيغطي الهيدر أول ثواني الدخول ويخليه يبان متأخر — بنأجله */
+          if (inExamNow() || window.__exEnter || (document.body.dataset.s === 'exams')) { banPend = { t: t, m: m, red: red }; return }
           banPend = null;
           ban.style.display = '';
           $('b', ban).textContent = t;
@@ -4391,7 +4401,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           ban.classList.add('on');
           banShownAt = Date.now()
         }
-        setInterval(() => { if (banPend && !inExamNow()) { const p = banPend; banPend = null; banner(p.t, p.m, p.red) } }, 1200);
+        setInterval(() => { if (banPend && !inExamNow() && !window.__exEnter && document.body.dataset.s !== 'exams') { const p = banPend; banPend = null; banner(p.t, p.m, p.red) } }, 1200);
         setInterval(() => { if (banShownAt && ban.classList.contains('on') && Date.now() - banShownAt > 6000) { banShownAt = 0; banHide() } }, 500);
         $('button', ban).onclick = () => banHide();
         const cleanT = t => String(t).replace(/^(رسالة من المعلم|إعلان جديد)\s*[:：]\s*/, '');
