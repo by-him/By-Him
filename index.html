@@ -179,6 +179,25 @@
     <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-messaging-compat.js"></script>
     <script src="by-push.js" defer></script>
+    <style id="signup-flow-css">
+    /* ═══ تسلسل بعد التسجيل: خروج معاكس للدخول ← صفحة بيضا ٠.٧ث ← شاشة التحميل ٠.٧ث ← دخول عناصر الامتحانات ═══ */
+    @keyframes lgDownOut{from{transform:none}to{transform:translateY(-100%)}}
+    @keyframes lgUpOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(420px)}}
+    #s-login.bye-out .lh{animation:lgDownOut .45s cubic-bezier(.4,0,.2,1) both!important}
+    #s-login.bye-out .lh .tg{animation:none!important}
+    #s-login.bye-out .lc{animation:lgUpOut .45s cubic-bezier(.4,0,.2,1) both!important}
+    #fwhite{position:fixed;inset:0;z-index:99998;background:#fff;display:none}
+    #fwhite.on{display:block}
+    /* دخول عناصر شاشة الامتحانات: نفس انميشين الدخول، كل عنصر بدوره، مرة واحدة */
+    #s-exams.ex-in .eg{animation:none!important}
+    #s-exams.ex-in .xw-hd{animation:exsIn .5s cubic-bezier(.2,.9,.25,1.05) both}
+    #s-exams.ex-in #mtabs{animation:exsIn .5s .06s cubic-bezier(.2,.9,.25,1.05) both}
+    #s-exams.ex-in #exSlider:not([hidden]){animation:exsIn .5s .12s cubic-bezier(.2,.9,.25,1.05) both}
+    #s-exams.ex-in .eg>*{animation:exsIn .5s cubic-bezier(.2,.9,.25,1.05) both;animation-delay:calc(.18s + var(--ei,0)*.05s)}
+    #s-exams.ex-in .eg-em:not([hidden]){animation:exsIn .5s .18s cubic-bezier(.2,.9,.25,1.05) both}
+    #s-exams.ex-done .eg{animation:none!important}
+    body.ex-in-nav nav.nv{animation:exsIn .5s .24s cubic-bezier(.2,.9,.25,1.05) both}
+    </style>
     <style id="qlc-css">
 /* كارت التسجيل السريع: تنسيقه بيوصل مع أول الصفحة عشان يظهر متنسّق من أول لحظة */
 #qlc .qlnk{margin-top:10px;width:100%;background:transparent;border:1px dashed rgba(99,102,241,.45);color:#6366f1;font:inherit;font-weight:700;font-size:13px;padding:11px;border-radius:14px;cursor:pointer}
@@ -2476,7 +2495,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
 <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin></head>
   <body>
   <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">كل اللي يحتاجه الطالب للدرجات النهائية في مكان واحد: محاضرات منظمة، امتحانات تفاعلية، ونظام متابعة. تابع وتقدّم وشاهد مع BY HIM.</p>
-<div id="boot" role="status"><b>BY HIM</b><i></i><small></small><button type="button" hidden onclick="location.reload()">إعادة المحاولة</button></div><svg width="0" height="0" style="position:absolute">
+<div id="boot" role="status"><b>BY HIM</b><i></i><small></small><button type="button" hidden onclick="location.reload()">إعادة المحاولة</button></div><div id="fwhite" aria-hidden="true"></div><svg width="0" height="0" style="position:absolute">
       <defs>
         <symbol id="i-home" viewBox="0 0 24 24">
           <path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" />
@@ -4071,6 +4090,59 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           })
         }
 
+        /* ══════════════════════════════════════════════════════════════════
+           بعد التسجيل: عكس انميشين الدخول (الزخارف لفوق والفورم لتحت) ← صفحة بيضا ٠.٧ث
+           ← شاشة BY HIM ٠.٧ث ← دخول كل عناصر شاشة الامتحانات بانميشين الدخول نفسه،
+           كل عنصر بدوره مرة واحدة، من غير ما حاجة تتعمل مرتين.
+           ══════════════════════════════════════════════════════════════════ */
+        let _exInT = 0;
+        function staggerExams(S) {
+          clearTimeout(_exInT);
+          S.classList.remove('ex-in');
+          void S.offsetWidth;
+          S.classList.add('ex-in', 'ex-done');
+          document.body.classList.add('ex-in-nav');
+          [...S.querySelectorAll('.eg > *')].forEach((c, i) => c.style.setProperty('--ei', i));
+          _exInT = setTimeout(() => {
+            S.classList.remove('ex-in');
+            document.body.classList.remove('ex-in-nav')
+          }, 1500)
+        }
+        function revealExams() {
+          const S = $('#s-exams');
+          if (!S) return;
+          let n = 0;
+          (function wait() {
+            const b = document.getElementById('boot');
+            const up = b && getComputedStyle(b).display !== 'none' && !b.classList.contains('bye');
+            const cards = S.querySelectorAll('.eg > *').length;
+            /* بنستنى شاشة التحميل تختفي والكروت تكون موجودة — أو نكمل بالعناصر الثابتة بعد مهلة */
+            if ((!up && cards) || n > 50 || (!up && n > 5)) { staggerExams(S); return }
+            n++;
+            setTimeout(wait, 100)
+          })();
+        }
+        function enterExams() {
+          const L0 = $('#s-login'),
+            b = document.getElementById('boot'),
+            W = document.getElementById('fwhite');
+          if (L0) L0.classList.add('bye-out');
+          setTimeout(() => {
+            if (W) W.classList.add('on');
+            setTimeout(() => {
+              /* الأبيض يفضل تحت شاشة التحميل لحد ما تظهر بالكامل، عشان الانتقال يبقى نضيف */
+              if (b) { b.style.display = ''; b.classList.remove('bye') }
+              setTimeout(() => { if (W) W.classList.remove('on') }, 220);
+              setTimeout(() => {
+                if (b) { b.classList.add('bye'); setTimeout(() => { b.style.display = 'none' }, 340) }
+                if (L0) L0.classList.remove('bye-out');
+                go('exams');
+                revealExams();
+              }, 700)
+            }, 700)
+          }, 450)
+        }
+
         function start(id, nm, go1, phone, save) {
 
           uid = id;
@@ -4166,7 +4238,9 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             else pzWatch();
             render();
             if (isFirst) {
-              go('exams');
+              /* من شاشة الدخول/التسجيل بنمشي بالتسلسل، وغير كده زي الأول */
+              if (CUR === 'login') enterExams();
+              else go('exams');
               bootStep('u')
             }
           })
