@@ -4223,6 +4223,11 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             b = document.getElementById('boot'),
             W = document.getElementById('fwhite');
           if (L0) L0.classList.add('bye-out');
+          /* من أول لحظة الخروج من اللوجين: مفيش توست ولا كارت إشعارات فوق شاشة التحميل
+             ولا فوق دخول عناصر الامتحانات */
+          window.__exEnter = true;
+          document.body.classList.add('ex-enter');
+          try { document.querySelectorAll('.ph .tban.on').forEach(b => { b.classList.remove('on'); setTimeout(() => { if (!b.classList.contains('on')) b.style.display = 'none' }, 420) }) } catch (e) {}
           setTimeout(() => {
             if (W) W.classList.add('on');
             setTimeout(() => {
@@ -4238,7 +4243,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
                 document.body.classList.add('ex-seq');
                 go('exams');
                 /* شبكة أمان: لو حصل أي حاجة منعت الدخول، الشبكة تظهر بعد ٥ ثواني على الأقل */
-                setTimeout(() => { try { const SX = $('#s-exams'); if (SX) SX.classList.remove('ex-hold'); document.body.classList.remove('ex-seq') } catch (e) {} }, 5000)
+                setTimeout(() => { try { const SX = $('#s-exams'); if (SX) SX.classList.remove('ex-hold'); document.body.classList.remove('ex-seq'); document.body.classList.remove('ex-enter'); window.__exEnter = false } catch (e) {} }, 5000)
               }, 450);
               setTimeout(() => {
                 if (b) { b.classList.add('bye'); setTimeout(() => { b.style.display = 'none' }, 340) }
