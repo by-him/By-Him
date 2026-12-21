@@ -3976,11 +3976,9 @@ html.warming .s.warm{display:block!important;position:absolute!important;inset:0
             if (ban.parentNode !== sc || ban.previousElementSibling !== hd) hd.insertAdjacentElement('afterend', ban);
             ban.classList.add('inflow');
             try {
-              var nx = ban.nextElementSibling;
-              if (nx) {
-                var g = nx.getBoundingClientRect().top - ban.getBoundingClientRect().bottom - 6;
-                if (g > 0 && g < 40) ban.style.setProperty('--bgap', Math.round(g) + 'px');
-              }
+              var cst = getComputedStyle(sc);
+              var gv = parseFloat(cst.rowGap || cst.gap) || 0;
+              if (gv > 0 && gv < 40) ban.style.setProperty('--bgap', Math.round(gv) + 'px');
             } catch (e) {}
             return true;
           } catch (e) { return false }
