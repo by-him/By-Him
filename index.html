@@ -1580,43 +1580,45 @@ body.dark .pzm-b{background:#2a336b;color:#fff}
 @media(max-width:600px){html body .ph .s:not(#s-exams,#s-login,#s-voice,#s-video){line-height:1.7}}
 body:not([data-s]) #tbar, body:not([data-s]) .nv, body:not([data-s]) .idxb{display:none!important}
 body[data-s=login] #tbar, body[data-s=login] .nv{display:none!important}
-/* ═══ شاشات التحميل: #boot ورقة إجابة · #boot2 تجهيز الصفحات ═══ */
-#boot,#boot2{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Readex Pro',system-ui,sans-serif;transition:opacity .3s ease}
-#boot.bye,#boot2.bye{opacity:0;pointer-events:none}
-
-/* أول دخول: ورقة إجابة */
-#boot{color:#16204a;background:linear-gradient(90deg,#0000 calc(100% - 45px),#e5484d59 0 calc(100% - 43px),#0000 0),repeating-linear-gradient(#0000 0 33px,#2f4ce814 0 34px),#f8f9fd}
-.ob-brand{direction:ltr;text-align:center}
-.ob-brand b{display:block;font-size:44px;font-weight:700;letter-spacing:-1px;line-height:1.2}
-.ob-brand span{display:block;direction:rtl;font-size:14px;color:#5a6691}
-.ob-row{display:flex;gap:16px;margin-top:38px}
-.ob-row i{position:relative;width:44px;height:44px;border-radius:50%;border:2px solid #2f4ce8;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:17px;color:#2f4ce8}
-.ob-row i::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#2f4ce8;mix-blend-mode:multiply;transform:scale(0);animation:obFill 1.6s ease-in-out infinite}
-.ob-row i:nth-child(2)::after{animation-delay:.2s}
-.ob-row i:nth-child(3)::after{animation-delay:.4s}
-.ob-row i:nth-child(4)::after{animation-delay:.6s}
-#boot small{margin-top:22px;font-size:13px;color:#5a6691;min-height:18px;text-align:center;padding:0 34px}
-#boot button{margin-top:10px;border:0;border-radius:99px;padding:11px 26px;font:inherit;font-weight:700;background:#2f4ce8;color:#fff;cursor:pointer}
+/* ═══ شاشات التحميل: #boot كروت بتتبدل · #boot2 كل كارت بيتقلب لما حاجته تجهز ═══ */
+#boot,#boot2{position:fixed;inset:0;z-index:99999;overflow:hidden;font-family:'Readex Pro',system-ui,sans-serif;background:#f5f7fd;color:#171d3d;text-align:start;transition:transform .8s cubic-bezier(.75,0,.2,1);--card:#fff;--ink:#171d3d;--mute:#6b778c;--track:#e3e8fb}
+:root.dark #boot,body.dark #boot,:root.dark #boot2,body.dark #boot2{background:#0d1020;color:#eef0ff;--card:#1a1f38;--ink:#eef0ff;--mute:#9aa4bd;--track:#232946}
+#boot.bye,#boot2.bye{transform:translateY(-105%);pointer-events:none}
+.bl-hero{position:absolute;inset:0 0 auto;height:62%;background:linear-gradient(150deg,#2d5bff,#8a5cff);border-radius:0 0 48px 48px;overflow:hidden}
+.bl-hero::before,.bl-hero::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;border:38px solid #ffffff1c;top:-70px;left:-70px;animation:blBob 4s ease-in-out infinite alternate}
+.bl-hero::after{width:150px;height:150px;top:auto;bottom:-50px;left:auto;right:-40px;animation-delay:-2s}
+@keyframes blBob{to{transform:translate(24px,30px) scale(1.12)}}
+.bl-deck{position:absolute;top:calc(31% - 128px);left:50%;width:196px;height:256px;margin-left:-98px;perspective:900px}
+.bl-c{position:absolute;inset:0;border-radius:28px;background:var(--card);color:var(--ink);box-shadow:0 30px 50px -22px #0b1450aa;overflow:hidden;animation:blShuffle 2.8s cubic-bezier(.6,0,.2,1) infinite}
+.bl-c::before{content:"";position:absolute;width:110px;height:110px;border-radius:50%;background:var(--t);top:-28px;left:-22px}
+.bl-c b{position:absolute;bottom:58px;right:20px;font-size:32px;direction:ltr}
+.bl-c span{position:absolute;bottom:30px;right:20px;font-size:13px;color:var(--mute)}
+.bl-c:nth-child(1){--t:#ffb84d;animation-delay:-1.87s}.bl-c:nth-child(2){--t:#19c39a;animation-delay:-.93s}.bl-c:nth-child(3){--t:#ff6a55}
+@keyframes blShuffle{0%,22%{transform:none;z-index:3}34%{transform:translateX(150px) rotate(16deg) rotateY(-30deg);z-index:3}35%{z-index:1}50%,55%{transform:translateY(-34px) scale(.86) rotate(-7deg);z-index:1}67%,88%{transform:translateY(-18px) scale(.93) rotate(6deg);z-index:2}100%{transform:none;z-index:3}}
+.bl-foot{position:absolute;bottom:calc(40px + env(safe-area-inset-bottom,0px));left:0;right:0;width:min(100% - 56px,420px);margin:auto}
+.bl-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:12px}
+.bl-row strong{font-size:15px}.bl-row em{font-style:normal;font-size:40px;font-weight:700;color:#2d5bff;direction:ltr;line-height:1;font-variant-numeric:tabular-nums}
+.bl-bar{height:14px;border-radius:99px;background:var(--track);overflow:hidden}
+.bl-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8a5cff,#2d5bff);transition:width .6s cubic-bezier(.3,1.2,.4,1)}
+#boot small{display:block;min-height:18px;margin-top:10px;font-size:13px;color:var(--mute);text-align:center}
+#boot button{display:block;margin:6px auto 0;border:0;border-radius:12px;padding:10px 26px;font:inherit;font-weight:700;background:#2d5bff;color:#fff;cursor:pointer}
 #boot button[hidden]{display:none}
-:root.dark #boot,body.dark #boot{color:#eef0ff;background:repeating-linear-gradient(#0000 0 33px,#ffffff0d 0 34px),#0d1228}
-:root.dark .ob-brand span,body.dark .ob-brand span,:root.dark #boot small,body.dark #boot small{color:#a9b3d8}
-:root.dark .ob-row i,body.dark .ob-row i{border-color:#8fa0ff;color:#eef0ff}
-
-/* بعد التسجيل: كل صفحة بتنوّر لما تجهز */
-#boot2{padding:28px;background:#0b211d;color:#eafff8}
-.pr-box{width:min(100%,330px)}
-#boot2 strong{display:block;font-size:24px;font-weight:700;line-height:1.6}
-#boot2 p{margin:2px 0 26px;font-size:13px;color:#93bdb0}
-#boot2 ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#boot2 li{position:relative;height:96px;display:flex;align-items:flex-end;padding:14px;border-radius:18px;border:1px solid #2a4d44;font-size:14px;font-weight:700;color:#7fa89c;isolation:isolate}
-#boot2 li::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:#4fe0b0;opacity:0;transform:scale(.85);transition:opacity .25s,transform .25s}
-#boot2 li.ok{color:#06251c;border-color:#0000}
-#boot2 li.ok::before{opacity:1;transform:none}
-.pr-bar{height:4px;margin-top:22px;border-radius:4px;background:#1d3b34;overflow:hidden}
-.pr-bar i{display:block;height:100%;background:#4fe0b0;transform:scaleX(0);transform-origin:right;transition:transform .3s ease}
-
-@keyframes obFill{0%,100%{transform:scale(0)}35%,65%{transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){.ob-row i::after{animation:none}.ob-row i:first-child::after{transform:scale(1)}}
+#boot2 .bl-hero{height:min(32%,230px)}
+.bl-title{position:absolute;top:calc(34px + env(safe-area-inset-top,0px));left:0;right:0;width:min(100% - 48px,420px);margin:auto;color:#fff}
+.bl-title h2{margin:0;font-size:25px}.bl-title p{margin:4px 0 0;font-size:13px;opacity:.9}
+.bl-grid{position:absolute;top:clamp(110px,19%,150px);left:0;right:0;bottom:150px;width:min(100% - 36px,420px);margin:auto;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(0,118px));align-content:start;gap:12px;perspective:900px}
+.bl-t{position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.35,.4,1)}
+.bl-t>div{position:absolute;inset:0;border-radius:24px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 18px 28px -20px #1a2a80cc;overflow:hidden}
+.bl-back{background:var(--card);display:grid;place-items:center;font-size:13px;color:var(--mute)}
+.bl-back::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 35%,#2d5bff1f 50%,#fff0 65%);animation:blShine 1.3s linear infinite}
+@keyframes blShine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.bl-front{transform:rotateY(180deg);background:var(--t);color:#fff;font-weight:700;font-size:15px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:14px}
+.bl-front::before{content:"✓";position:absolute;top:-12px;left:-10px;width:64px;height:64px;border-radius:50%;background:#ffffff33;display:grid;place-items:center;font-size:22px}
+.bl-t.ok,.bl-t.late{transform:rotateY(180deg)}
+.bl-t.late .bl-front{background:#8a93ad}.bl-t.late .bl-front::before{content:"…"}
+/* أي أنيميشن في الصفحات واقف لحد ما التحميل يخلص */
+html.booting .ph .s,html.booting .ph .s *,html.booting .ph .s *::before,html.booting .ph .s *::after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){#boot,#boot2,#boot *,#boot2 *,.bl-hero::before,.bl-hero::after{animation:none!important;transition:none!important}}
 body:has(#boot2:not(.bye)) .byp-s,body:has(#boot2:not(.bye)) .byp-t{display:none!important}
 html.booting #s-login .lh,html.booting #s-login .lc,html.booting #s-login .lh .tg,html.booting #s-login .lx i,html.booting #s-login .lc>*,html.booting #s-login .ld{animation:none!important;opacity:0!important}
 .nv{animation:none!important}
@@ -2476,37 +2478,76 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
 <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin></head>
   <body>
   <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">كل اللي يحتاجه الطالب للدرجات النهائية في مكان واحد: محاضرات منظمة، امتحانات تفاعلية، ونظام متابعة. تابع وتقدّم وشاهد مع BY HIM.</p>
-<div id="boot" role="status" aria-live="polite"><div class="ob-brand"><b>BY HIM</b><span>منصة الامتحانات</span></div><div class="ob-row" aria-hidden="true"><i>أ</i><i>ب</i><i>ج</i><i>د</i></div><small></small><button type="button" hidden onclick="location.reload()">إعادة المحاولة</button></div><div id="boot2" role="status" aria-live="polite" style="display:none"><div class="pr-box"><strong>حسابك جاهز تقريباً</strong><p>بنجهّز صفحاتك</p><ul><li data-k="exams">الامتحانات</li><li data-k="chat">الشات</li><li data-k="jin">JIN</li><li data-k="results">نتايجك وملفك</li></ul><div class="pr-bar"><i></i></div></div></div><script id="boot-ctrl">
+<div id="boot" role="status" aria-live="polite"><div class="bl-hero"></div><div class="bl-deck" aria-hidden="true"><div class="bl-c"><b>BY HIM</b><span>منصة الامتحانات</span></div><div class="bl-c"><b>BY HIM</b><span>منصة الامتحانات</span></div><div class="bl-c"><b>BY HIM</b><span>منصة الامتحانات</span></div></div><div class="bl-foot"><div class="bl-row"><strong class="b1-step">بنفتح المنصة</strong><em class="b1-pct">0%</em></div><div class="bl-bar"><i></i></div><small></small><button type="button" hidden onclick="location.reload()">إعادة المحاولة</button></div></div><div id="boot2" role="status" aria-live="polite" style="display:none"><div class="bl-hero"></div><div class="bl-title"><h2>أهلاً بيك</h2><p>بنرصّلك صفحتك</p></div><div class="bl-grid"><div class="bl-t" data-k="account" style="--t:#2d5bff"><div class="bl-back" aria-hidden="true">حسابك</div><div class="bl-front">حسابك</div></div><div class="bl-t" data-k="exams" style="--t:#ff6a55"><div class="bl-back" aria-hidden="true">الامتحانات</div><div class="bl-front">الامتحانات</div></div><div class="bl-t" data-k="results" style="--t:#19c39a"><div class="bl-back" aria-hidden="true">نتايجك</div><div class="bl-front">نتايجك</div></div><div class="bl-t" data-k="chat" style="--t:#f29a1f"><div class="bl-back" aria-hidden="true">الشات</div><div class="bl-front">الشات</div></div><div class="bl-t" data-k="jin" style="--t:#8a5cff"><div class="bl-back" aria-hidden="true">JIN</div><div class="bl-front">JIN</div></div><div class="bl-t" data-k="fx" style="--t:#252c55"><div class="bl-back" aria-hidden="true">شكل الصفحة</div><div class="bl-front">شكل الصفحة</div></div></div><div class="bl-foot"><div class="bl-row"><strong>بنجهّز</strong><em class="b2-pct">0%</em></div><div class="bl-bar"><i></i></div></div></div><script id="boot-ctrl">
 (function(){
-  /* شاشتين تحميل: #boot أول ما الموقع يفتح (٠.٧ث)، و #boot2 بعد التسجيل (٠.٦ث) */
   var b1=document.getElementById('boot'),b2=document.getElementById('boot2'),R=document.documentElement,
-      cur=b1,until=performance.now()+700,t=0,cbs=[];
+      cur=b1,until=performance.now()+700,t=0,ready=false,done1=false;
   R.classList.add('booting');
-  /* طالب مسجل قبل كده: الشاشة تفضل لحد ما الامتحانات تيجي، عشان شاشة الدخول ما تظهرش في النص */
-  var hold=/(^|; )byhim_sess=/.test(document.cookie);
-  if(hold)setTimeout(function(){window.bootHide(true)},9000);
-  window.bootHide=function(force){
-    if(force===true)hold=false;
-    if(hold||cur.classList.contains('bye'))return;
+
+  /* شاشة قبل الدخول: كل خطوة حقيقية، والنسبة بتمشي معاها */
+  function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  function when(test){return new Promise(function(r){(function w(){if(test())r();else setTimeout(w,80)})()})}
+  var fb=when(function(){return window.firebase&&firebase.apps&&firebase.apps.length});
+  function once(path){return fb.then(function(){return firebase.database().ref(path).once('value')})}
+  var steps=[
+    ['بنشغّل فايربيز',fb],
+    ['بنحمّل الخطوط',document.fonts?document.fonts.ready:Promise.resolve()],
+    ['بنتصل بالسيرفر',fb.then(function(){return new Promise(function(r){
+      var c=firebase.database().ref('.info/connected');
+      var h=c.on('value',function(s){if(s.val()===true){c.off('value',h);r()}})})})],
+    ['بنجيب إعدادات المنصة',Promise.all([once('omar_data/settings/theme'),once('omar_data/settings/studentLogin')])],
+    ['بنجيب بياناتك',fb.then(function(){
+      var x=null;try{x=JSON.parse(localStorage.getItem('byhim_uid')||'null')}catch(e){}
+      return x&&x.uid?once('omar_data/users/'+x.uid):null})]
+  ];
+  var n=0,done=steps.map(function(){return false});
+  function paint(label){
+    var p=n/steps.length;
+    b1.querySelector('.bl-bar i').style.width=p*100+'%';
+    b1.querySelector('.b1-pct').textContent=Math.round(p*100)+'%';
+    var i=done.indexOf(false);
+    b1.querySelector('.b1-step').textContent=label||(i<0?'جاهزين':steps[i][0]);
+  }
+  paint();
+  var all=Promise.all(steps.map(function(s,i){
+    function f(){if(done1)return;done[i]=true;n++;paint()}
+    return Promise.resolve(s[1]).then(f,f);
+  }));
+  /* حد أقصى ٧ ثواني: نت ضعيف ما يحبسش الطالب على الشاشة */
+  Promise.race([all,sleep(7000)]).then(function(){
+    done1=true;n=steps.length;paint('جاهزين');
+    if(ready&&cur===b1)close();
+  });
+
+  function close(){
     clearTimeout(t);
     t=setTimeout(function(){
-      if(window.__bootFatal)return;
+      if(window.__bootFatal||cur.classList.contains('bye'))return;
       var c=cur;
-      /* الأنيميشن بتتحجز لحد ما شاشة التحميل تختفي (320ms) */
-      if(window._pendEnter&&window.__enter){window._pendEnter=0;window.__enter(340)}
+      /* دخول عناصر الصفحة بيبدأ بعد ما التحميل يخلص */
+      if(window._pendEnter&&window.__enter){window._pendEnter=0;window.__enter(800)}
       c.classList.add('bye');
-      t=setTimeout(function(){c.style.display='none';R.classList.remove('booting');document.body.classList.add('booted')},320);
+      t=setTimeout(function(){c.style.display='none';R.classList.remove('booting');document.body.classList.add('booted')},850);
     },Math.max(0,until-performance.now()));
+  }
+  window.bootHide=function(force){
+    if(cur===b1){ready=true;if(done1)close()}
+    else if(force===true)close();
   };
-  window.bootShow=function(ms){
-    clearTimeout(t);
+  var safe=0;
+  window.bootShow=function(ms,name){
+    clearTimeout(t);clearTimeout(safe);
     until=performance.now()+ms;
-    hold=true;
+    if(cur===b1){b1.classList.add('bye');b1.style.display='none'}
     cur=b2;R.classList.add('booting');
-    b2.querySelectorAll('li').forEach(function(l){l.classList.remove('ok')});
-    b2.querySelector('.pr-bar i').style.transform='';
+    b2.querySelector('.bl-bar i').style.width='0';
+    b2.querySelector('.bl-row strong').textContent='بنجهّز';
+    b2.querySelectorAll('.bl-t').forEach(function(l){l.classList.remove('ok','late')});
+    b2.querySelector('.b2-pct').textContent='0%';
+    b2.querySelector('h2').textContent=name?'أهلاً يا '+String(name).trim().split(/\s+/)[0]:'أهلاً بيك';
+    b2.querySelector('p').textContent='بنرصّلك صفحتك';
     b2.style.display='';void b2.offsetWidth;b2.classList.remove('bye');
-    setTimeout(function(){if(cur===b2)window.bootHide(true)},9000);
+    safe=setTimeout(function(){if(cur===b2)close()},25000);
   };
   window.bootUp=function(){return !cur.classList.contains('bye')};
 })();
@@ -3853,37 +3894,65 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
         };
         const BOOT = {};
         const bootOff = () => window.bootHide(true);
-        /* تجهيز الصفحات ورا شاشة التحميل: كل صفحة بتترسم مرة وهي متغطية */
+        /* بعد التسجيل: بنحمّل كل حاجة، وبعدين نرسم الصفحات، وبعدين بس نفتح */
         let bootBusy = 0;
-        const bootMark = k => {
-          const li = document.querySelector('#boot2 li[data-k="' + k + '"]');
-          if (li) li.classList.add('ok');
-          const n = document.querySelectorAll('#boot2 li.ok').length;
-          const bar = document.querySelector('#boot2 .pr-bar i');
-          if (bar) bar.style.transform = 'scaleX(' + n / 4 + ')'
-        };
+        const bootUntil = test => new Promise(r => { (function w() { test() ? r() : setTimeout(w, 80) })() });
+        const bootFrames = () => new Promise(r => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 200) });
+        const bootImg = src => { if (!src) return null; const i = new Image(); i.src = src; return i.decode ? i.decode() : null };
         const bootWarm = () => {
-          if (bootBusy || !window.bootUp()) return;
-          if (CUR === 'login' || window.__exLoading) { setTimeout(bootWarm, 100); return }
+          const box = document.getElementById('boot2');
+          if (bootBusy || !window.bootUp() || box.style.display === 'none') return;
           bootBusy = 1;
-          bootMark('exams');
-          const ids = ['chat', 'jin', 'results', 'profile'];
-          const next = () => {
-            const id = ids.shift();
-            if (!id) { bootBusy = 0; window.bootHide(true); return }
-            const el = document.getElementById('s-' + id), lent = !el.classList.contains('on');
-            if (lent) el.classList.add('xo');
-            requestAnimationFrame(() => requestAnimationFrame(() => {
-              if (lent) el.classList.remove('xo');
-              if (id !== 'profile') bootMark(id);
-              next()
-            }))
+          const me = uid;
+          let n = 0;
+          const task = (k, job, max) => {
+            let tm;
+            return Promise.race([
+              Promise.resolve().then(job).then(() => true, () => false),
+              new Promise(r => { tm = setTimeout(() => r(false), max) })
+            ]).then(ok => {
+              clearTimeout(tm);
+              const el = box.querySelector('[data-k="' + k + '"]');
+              el.classList.add(ok ? 'ok' : 'late');
+              const pc = Math.round(++n / 6 * 100) + '%';
+              box.querySelector('.b2-pct').textContent = pc;
+              box.querySelector('.bl-bar i').style.width = pc;
+              if (n === 6) box.querySelector('.bl-row strong').textContent = 'كله جاهز';
+              if (!ok) box.querySelector('p').textContent = el.lastChild.textContent + ' هيكمّل تحميل في الخلفية'
+            })
           };
-          next()
+          const get = p => database.ref(R + p).once('value');
+          Promise.all([
+            task('account', () => get('/users/' + me + '/google/photo').then(s => bootImg(s.val())), 5000),
+            task('exams', () => bootUntil(() => BOOT.m && BOOT.c && !window.__exLoading).then(() => { if (window.__exLoadErr) throw new Error('exams') }), 20000),
+            task('results', () => get('/users/' + me + '/history'), 6000),
+            task('chat', () => database.ref(R + '/messages').limitToLast(150).once('value'), 6000),
+            /* تسخين worker الخاص بـ JIN والـ service worker بتاع الإشعارات */
+            task('jin', () => Promise.all([
+              fetch('https://by-him-jin.omarkakrotot.workers.dev', { mode: 'no-cors', cache: 'no-store' }),
+              navigator.serviceWorker ? navigator.serviceWorker.getRegistration() : null
+            ]), 4000)
+          ]).then(() => bootUntil(() => CUR !== 'login' || uid !== me))
+            .then(() => task('fx', async () => {
+              if (uid !== me) return;
+              for (const id of ['chat', 'jin', 'results', 'profile']) {
+                const el = document.getElementById('s-' + id);
+                if (!el) continue;
+                const lent = !el.classList.contains('on');
+                if (lent) el.classList.add('xo');
+                await bootFrames();
+                if (lent) el.classList.remove('xo')
+              }
+              if (document.fonts) await document.fonts.ready;
+              await Promise.all([...document.querySelectorAll('.ph img')].filter(i => i.getAttribute('src') && i.loading !== 'lazy' && i.decode).map(i => i.decode().catch(() => {})));
+              await bootFrames()
+            }, 6000))
+            .then(() => new Promise(r => setTimeout(r, 700))) /* آخر كارت يلحق يتقلب */
+            .then(() => { bootBusy = 0; window.bootHide(true) })
         };
         const bootStep = k => {
           BOOT[k] = 1;
-          if (BOOT.u && BOOT.m && BOOT.c) bootWarm()
+          if (k === 'u') bootWarm()
         };
         setTimeout(() => {
           const b = document.getElementById('boot');
@@ -4248,16 +4317,9 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             else pzWatch();
             render();
             if (isFirst) {
-              /* من شاشة الدخول/التسجيل: شاشة التحميل بتغطي، والدخول بيشتغل لما تتشال */
-              const fromLogin = CUR === 'login';
-              if (!fromLogin) go('exams');
-              else if (window.bootUp()) go('exams')
-              else {
-                /* بعد التسجيل: شاشة تحميل ٠.٦ث، والامتحانات بتتجهز وراها */
-                window.bootShow(600);
-                setTimeout(() => go('exams'), 300)
-              }
-              bootStep('u')
+              window.bootShow(900, name);
+              setTimeout(() => { if (uid) go('exams'); bootStep('u') }, 280)
+
             }
           })
         }
