@@ -16586,9 +16586,11 @@ html body #s-exams .exs.hold .exs-dots i.on::after{animation-play-state:paused!i
     clearTimeout(t);
     t = setTimeout(function(){ if (!window.__exEnter) html.classList.remove('is-anim') }, 160);
   }
+  /* scroll مابيعملش bubble، والسايت بيسكرول جوه div مش الصفحة — فالسمع بقى في كابشر */
+  document.addEventListener('scroll', moving, { passive: true, capture: true });
+  document.addEventListener('touchmove', moving, { passive: true, capture: true });
+  document.addEventListener('wheel', moving, { passive: true, capture: true });
   addEventListener('scroll', moving, { passive: true });
-  addEventListener('touchmove', moving, { passive: true });
-  addEventListener('wheel', moving, { passive: true });
 })();
 </script>
 <style id="jin-shimmer-transform">
