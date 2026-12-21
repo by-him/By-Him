@@ -79,15 +79,21 @@
 
   async function call(body) {
     try {
-      const response = await _fetch(API, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(body)
-      });
-
-      const data = await response.json();
+      let response, data;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        response = await _fetch(API, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(body)
+        });
+        data = await response.json();
+        const message = String(data?.error?.message || "");
+        const retryable = response.status === 503 || response.status === 429 || /high demand|overloaded|unavailable|quota/i.test(message);
+        if (!retryable || attempt === 2) break;
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+      }
 
       if (!response.ok || data.error) {
         return bad(
