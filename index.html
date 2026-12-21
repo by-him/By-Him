@@ -1799,7 +1799,7 @@ body.dark #s-exams{--x-card:#161c3b;--x-ink:#eef0ff;--x-mu:#a3acd1;--x-ln:#28306
 #s-exams .hdu .avt.gph{font-size:0;color:transparent}
 #s-exams .hdu .avt::after{content:"";position:absolute;inset-inline-end:2px;bottom:2px;width:9px;height:9px;border-radius:50%;background:#19c39a;border:2px solid var(--x-card)}
 #s-exams .hun{display:flex;flex-direction:column;gap:2px;min-width:0;flex:0 1 auto;line-height:1.25}
-#s-exams .hun b{font-size:14px;font-weight:800;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right;unicode-bidi:plaintext}
+#s-exams .hun b{font-size:14px;font-weight:800;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip;direction:ltr;text-align:right;unicode-bidi:plaintext}
 #s-exams .hun small{font-size:10.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #s-exams .hdu .bel{width:34px;height:34px;border-radius:50%;border:0;box-shadow:none;position:relative}
 #s-exams .hdu .bel svg{width:18px;height:18px}
@@ -3617,6 +3617,8 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
 
     </script>
     <script id="byhim-app">
+    /* اسم الطالب في كبسولة هيدر الامتحانات: أول اسمين بس (الاسم واسم الأب). الاسم الثلاثي كامل في البروفايل وباقي الشاشات. */
+    function pillName(n) { var p = String(n == null ? '' : n).replace(/\s+/g, ' ').trim().split(' '); return p.length > 2 ? p.slice(0, 2).join(' ') : p.join(' ') }
       /* لو مكتبة فايربيز مجاتش من النت (شبكة بطيئة أو محجوبة) الصفحة كانت بتقف على التحميل للأبد */
       if (!window.firebase) {
         try {
@@ -5955,7 +5957,9 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           const ap = U.approved || {},
             pe = U.pending || {};
           const S = $('#s-exams');
-          $('.hun b', S).textContent = name;
+          var pillN = $('.hun b', S);
+          pillN.textContent = pillName(name);
+          pillN.dataset.full = name;
           const s = stats();
           $('.hun small', S).textContent = (U.profile && U.profile.gradeLabel) || 'طالب';
           $('.avt', S).textContent = name.charAt(0);
@@ -11035,7 +11039,10 @@ function hxStart() {
               e.style.backgroundImage = ph0 ? 'url("' + ph0.replace(/["\\]/g, '') + '")' : ''
             });
             if (g && g.name) $$('#s-exams .hun b,#s-profile h1,#mycard h2,#tbar .tnm b').forEach(e => {
-              if (e.textContent !== g.name) e.textContent = g.name
+              var inPill = !!e.closest('#s-exams'),
+                v = inPill ? pillName(g.name) : g.name;
+              if (e.textContent !== v) e.textContent = v;
+              if (inPill) e.dataset.full = g.name
             })
           }
           const RD = render;
@@ -16796,7 +16803,8 @@ html body body.dark .dx-jin p { color: #a3acd1; }
   function paint() {
     if (!side || !MQ.matches) return;
     var host = $('#s-exams');
-    var name = ($('#s-exams .hun b') || {}).textContent || '';
+    var nb0 = $('#s-exams .hun b');
+    var name = (nb0 && nb0.dataset && nb0.dataset.full) || (nb0 ? nb0.textContent : '') || '';
     var grade = ($('#s-exams .hun small') || {}).textContent || '';
     var s = stats(), t = total();
     var last = s.last;
