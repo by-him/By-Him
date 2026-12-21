@@ -1799,7 +1799,7 @@ body.dark #s-exams{--x-card:#161c3b;--x-ink:#eef0ff;--x-mu:#a3acd1;--x-ln:#28306
 #s-exams .hdu .avt.gph{font-size:0;color:transparent}
 #s-exams .hdu .avt::after{content:"";position:absolute;inset-inline-end:2px;bottom:2px;width:9px;height:9px;border-radius:50%;background:#19c39a;border:2px solid var(--x-card)}
 #s-exams .hun{display:flex;flex-direction:column;gap:2px;min-width:0;flex:0 1 auto;line-height:1.25}
-#s-exams .hun b{font-size:14px;font-weight:800;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip;direction:ltr;text-align:right;unicode-bidi:plaintext}
+#s-exams .hun b{font-size:14px;font-weight:800;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right;unicode-bidi:plaintext}
 #s-exams .hun small{font-size:10.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #s-exams .hdu .bel{width:34px;height:34px;border-radius:50%;border:0;box-shadow:none;position:relative}
 #s-exams .hdu .bel svg{width:18px;height:18px}
@@ -3617,8 +3617,6 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
 
     </script>
     <script id="byhim-app">
-    /* اسم الطالب في كبسولة هيدر الامتحانات: أول اسمين بس (الاسم واسم الأب). الاسم الثلاثي كامل في البروفايل وباقي الشاشات. */
-    function pillName(n) { var p = String(n == null ? '' : n).replace(/\s+/g, ' ').trim().split(' '); return p.length > 2 ? p.slice(0, 2).join(' ') : p.join(' ') }
       /* لو مكتبة فايربيز مجاتش من النت (شبكة بطيئة أو محجوبة) الصفحة كانت بتقف على التحميل للأبد */
       if (!window.firebase) {
         try {
@@ -4127,6 +4125,8 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           void S.offsetWidth;
           S.classList.add('ex-in', 'ex-done');
           document.body.classList.add('ex-in-nav');
+          /* طول الدخول: البلور مقفول (نفس بوابة is-anim) — العناصر بتتحرك، فمفيش إعادة تركيب كل فريم */
+          document.documentElement.classList.add('is-anim');
           /* طول ما الدخول شغال: مفيش توست ولا كارت إشعارات فوق الشاشة */
           window.__exEnter = true;
           document.body.classList.add('ex-enter');
@@ -4145,7 +4145,9 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             S.classList.remove('ex-in');
             document.body.classList.remove('ex-in-nav');
             document.body.classList.remove('ex-enter');
-            window.__exEnter = false
+            window.__exEnter = false;
+            /* الدخول خلص: البلور بيرجع على كل كارت في نفس اللحظة */
+            document.documentElement.classList.remove('is-anim')
           }, exSpan())
         }
         function revealExams() {
@@ -5953,9 +5955,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           const ap = U.approved || {},
             pe = U.pending || {};
           const S = $('#s-exams');
-          var pillN = $('.hun b', S);
-          pillN.textContent = pillName(name);
-          pillN.dataset.full = name;
+          $('.hun b', S).textContent = name;
           const s = stats();
           $('.hun small', S).textContent = (U.profile && U.profile.gradeLabel) || 'طالب';
           $('.avt', S).textContent = name.charAt(0);
@@ -11035,10 +11035,7 @@ function hxStart() {
               e.style.backgroundImage = ph0 ? 'url("' + ph0.replace(/["\\]/g, '') + '")' : ''
             });
             if (g && g.name) $$('#s-exams .hun b,#s-profile h1,#mycard h2,#tbar .tnm b').forEach(e => {
-              var inPill = !!e.closest('#s-exams'),
-                v = inPill ? pillName(g.name) : g.name;
-              if (e.textContent !== v) e.textContent = v;
-              if (inPill) e.dataset.full = g.name
+              if (e.textContent !== g.name) e.textContent = g.name
             })
           }
           const RD = render;
@@ -16568,11 +16565,25 @@ html body #s-exams .exs.hold .exs-dots i.on::after{animation-play-state:paused!i
 .nb.jn .jt .s2{animation:jnPulseOp 2.4s ease-in-out infinite!important}
 </style>
 <style id="ec-glass-static">
-/* كروت الامتحانات: بلور ستاتيك بدل تلات طبقات backdrop-filter — نفس الشكل، من غير إعادة تركيب كل فريم */
-#s-exams .ec-gp,#s-exams .ec-st,#s-exams .ec-ic{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-#s-exams .ec-gp{background:linear-gradient(172deg,rgba(255,255,255,.86),rgba(255,255,255,.62) 62%,rgba(255,255,255,.56))!important}
-body.dark #s-exams .ec-gp{background:linear-gradient(172deg,rgba(255,255,255,.17),rgba(255,255,255,.08) 62%,rgba(255,255,255,.06))!important}
+/* كروت الامتحانات: الزجاج السائل رجع زي تعريفه الأصلي — ec-gp بلور 14px saturate(1.7)،
+   ec-st و ec-ic بلور 8px، والكروت المقفولة/الجاية 18px grayscale. القاعدة الثابتة اللي كانت
+   بتلغي البلور وبتخلي الخلفية مصمتة اتشالت خلاص.
+   الأداء متغطي بـhtml.is-anim: البلور بيسقط وقت أي أنيميشن أو حركة (سكرول/سحب)،
+   وبيرجع أول ما الحركة تهدى — فالكارت ساكن = زجاج، الكارت بيتحرك = بدون بلور. */
 </style>
+<script id="glass-motion-gate">
+(function(){
+  var html = document.documentElement, t = 0;
+  function moving(){
+    html.classList.add('is-anim');
+    clearTimeout(t);
+    t = setTimeout(function(){ if (!window.__exEnter) html.classList.remove('is-anim') }, 160);
+  }
+  addEventListener('scroll', moving, { passive: true });
+  addEventListener('touchmove', moving, { passive: true });
+  addEventListener('wheel', moving, { passive: true });
+})();
+</script>
 <style id="jin-shimmer-transform">
 /* نص حالة JIN: نفس التدرّج، بس من غير حركة background-position */
 .jstx b{animation:none!important;background-position:50% 50%!important}
@@ -16785,8 +16796,7 @@ html body body.dark .dx-jin p { color: #a3acd1; }
   function paint() {
     if (!side || !MQ.matches) return;
     var host = $('#s-exams');
-    var nb0 = $('#s-exams .hun b');
-    var name = (nb0 && nb0.dataset && nb0.dataset.full) || (nb0 ? nb0.textContent : '') || '';
+    var name = ($('#s-exams .hun b') || {}).textContent || '';
     var grade = ($('#s-exams .hun small') || {}).textContent || '';
     var s = stats(), t = total();
     var last = s.last;
