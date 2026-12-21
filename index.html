@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#4f5bff">
     <meta name="by-build" content="B2026-12-16-1500">
     <script id="theme-boot">
-      /* أول سكريبت في الصفحة: بيحسم الوضع الداكن وبيرسم شاشة التحميل قبل أي طلب نت.
+      /* أول سكريبت في الصفحة: بيحسم الوضع الداكن قبل أي طلب نت.
          بيقرا أي مفتاح في المتصفح فيه كلمة theme، مش مفتاح واحد بس. */
       (function(){
         window.__BUILD = "B2026-12-16-1500";
@@ -37,57 +37,12 @@
         if (dark) { R.classList.add('dark'); } else { R.classList.add('light'); }
         var A = {blue:'#2d5bff',purple:'#6a4bff',teal:'#0b7f8a',green:'#0d7d52',orange:'#c25a17',pink:'#b83b6e',red:'#d81b3f',amber:'#9a6c09',fuchsia:'#a21caf',sky:'#0b74d1',lime:'#478000',cocoa:'#8a4a24'};
         if (acc && A[acc]) { R.style.setProperty('--acc', A[acc]); }
-        /* شاشة التحميل نفسها، بترسم قبل ما <body> يتعمل */
-        try {
-          var st = document.createElement('style');
-          st.id = 'boot-early-css';
-          st.textContent = 'html{background:' + (dark ? '#0a0f2b' : '#f2f4fa') + '}html.light{background:#f2f4fa}'
-            + '#boot-early{transition:background-color .24s linear,color .24s linear;position:fixed;inset:0;z-index:99998;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;'
-            + 'background:' + (dark ? '#0a0f2b' : '#f2f4fa') + ';color:' + (dark ? '#9db4ff' : '#2d5bff') + ';font-family:system-ui,-apple-system,"Segoe UI",sans-serif}'
-            + '#boot-early b{font-size:26px;font-weight:800;letter-spacing:.5px}'
-            + '#boot-early i{width:30px;height:30px;border-radius:50%;border:3px solid ' + (dark ? '#9db4ff33' : '#2d5bff33') + ';border-top-color:' + (dark ? '#9db4ff' : '#2d5bff') + ';animation:beSpin .8s linear infinite;display:block}'
-            + '@keyframes beSpin{to{transform:rotate(360deg)}}';
-          R.appendChild(st);
-          var el = document.createElement('div');
-          el.id = 'boot-early';
-          el.setAttribute('role', 'status');
-          el.innerHTML = '<b>BY HIM</b><i></i>';
-          R.appendChild(el);
-          window.__bootPaint = function (dark) {
-            try {
-              el.style.background = dark ? '#0a0f2b' : '#f2f4fa';
-              el.style.color = dark ? '#9db4ff' : '#2d5bff';
-              var sp = el.querySelector('i');
-              if (sp) { sp.style.borderColor = dark ? '#9db4ff33' : '#2d5bff33'; sp.style.borderTopColor = dark ? '#9db4ff' : '#2d5bff'; }
-              R.style.background = dark ? '#0a0f2b' : '#f2f4fa';
-              if (dark) { R.classList.add('dark'); R.classList.remove('light'); } else { R.classList.remove('dark'); R.classList.add('light'); }
-            } catch (e) {}
-          };
-          var iv = setInterval(function () {
-            var b = document.getElementById('boot');
-            var bUp = b && getComputedStyle(b).display !== 'none' && !b.classList.contains('bye');
-            var booted = document.body && document.body.classList.contains('booted');
-            if (bUp || booted) { clearInterval(iv); try { el.parentNode.removeChild(el); } catch (e) {} }
-          }, 80);
-          setTimeout(function () { try { if (el.parentNode) { el.parentNode.removeChild(el); } } catch (e) {} }, 25000);
-        } catch (e) {}
+        R.style.background = dark ? '#0a0f2b' : '#f2f4fa';
       })();
     </script>
-    <style id="rdy-css">
-      /* أنيميشن الدخول مبيبدأش غير لما الشاشة تخلص تحميل */
-      body:not(.rdy) #s-login .lh,body:not(.rdy) #s-login .lc,body:not(.rdy) #s-login .lh .tg{animation:none!important;opacity:0!important}
-      body.rdy #s-login.on .lh{animation:lgDown .8s cubic-bezier(.2, .9, .25, 1.08) both}
-      body.rdy #s-login.on .lc{animation:lgUp .8s .18s cubic-bezier(.2, .9, .25, 1.08) both}
-      body.rdy #s-login.on .lh .tg{animation:lgDrop .6s .35s both}
-      /* خلال الأنيميشن بس: الطبقات بتترسم مرة واحدة وتتحرك على الكومبوزيتور، مش بتترسم كل فريم */
-      body.entering #s-login .lh,body.entering #s-login .lc{will-change:transform,opacity}
-    </style>
     <style id="theme-boot-css">
       :root.dark{color-scheme:dark}
       :root.dark body{background:#0a0f2b}
-      :root.dark #boot{background:#0a0f2b;color:#9db4ff}
-      :root.dark #boot i{border-color:#9db4ff33;border-top-color:#9db4ff}
-      :root.dark #boot small{color:#9aa6c8}
     </style>
     <meta name="description" content="كل اللي يحتاجه الطالب للدرجات النهائية في مكان واحد: محاضرات منظمة، امتحانات تفاعلية، ونظام متابعة. تابع وتقدّم وشاهد مع BY HIM.">
     <meta name="robots" content="index, follow">
@@ -190,35 +145,6 @@
        وممنوع يعتم أو يغطي أي حاجة وقت الدخول */
     html body[data-s=exams] .byp-s{display:none!important}
     html body .byp-s::before{display:none!important;opacity:0!important}
-    html body.ex-seq .byp-t, html body.ex-enter .byp-t{display:none!important}
-    </style>
-    <style id="signup-flow-css">
-    /* ═══ تسلسل بعد التسجيل: خروج معاكس للدخول ← صفحة بيضا ٠.٧ث ← شاشة التحميل ٠.٧ث ← دخول عناصر الامتحانات ═══ */
-    @keyframes lgDownOut{from{transform:none}to{transform:translateY(-100%)}}
-    @keyframes lgUpOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(420px)}}
-    #s-login.bye-out .lh{animation:lgDownOut .45s cubic-bezier(.4,0,.2,1) both!important}
-    #s-login.bye-out .lh .tg{animation:none!important}
-    #s-login.bye-out .lc{animation:lgUpOut .45s cubic-bezier(.4,0,.2,1) both!important}
-    #fwhite{position:fixed;inset:0;z-index:99998;background:#fff;display:none}
-    #fwhite.on{display:block}
-    /* دخول شاشة الامتحانات = انميشين الدخول اللي في ملف عمر نفسه: exsIn ٠.٦ ثانية،
-       نفس الإيزينج، على كل عنصر بيدخل الشاشة (الهيدر، التابات، السلايدر، شبكة الكروت،
-       الحالة الفاضية، كارت رسالة المعلم). مفيش تأخير لكل عنصر ومفيش نسخة تانية من الكيفريمز. */
-    #s-exams.ex-in .xw-hd,
-    #s-exams.ex-in #mtabs,
-    #s-exams.ex-in #exSlider:not([hidden]),
-    #s-exams.ex-in[data-mt] .eg,
-    #s-exams.ex-in .eg,
-    #s-exams.ex-in .eg-em:not([hidden]),
-    #s-exams.ex-in .tcard{animation:exsIn .6s cubic-bezier(.2,.9,.25,1.05) both}
-    /* الكروت مش بتترسم ولا بتتبني بصرياً غير بعد ما شاشة التحميل تختفي بالكامل */
-    #s-exams.ex-hold .eg{visibility:hidden}
-    /* شاشة الامتحانات كلها مستخبية طول التسلسل: مفيش أي عنصر بيترسم قبل شاشة التحميل */
-    body.ex-seq #s-exams{visibility:hidden}
-    /* كارت تفعيل الإشعارات وكارت الرسايل ما يغطوش الشاشة وقت دخول عناصرها */
-    body.ex-enter .byp-s, body.ex-enter .byp-t{display:none!important}
-    #s-exams.ex-done:not(.ex-in) .eg{animation:none!important}
-    /* الدوك (nav.nv) بيتحرك من JS بـWAAPI — قاعدة الـCSS دي كانت مش بتتنفّذ على العنصر الحقيقي */
     </style>
     <style id="qlc-css">
 /* كارت التسجيل السريع: تنسيقه بيوصل مع أول الصفحة عشان يظهر متنسّق من أول لحظة */
@@ -1017,6 +943,9 @@ body.dark #s-login label input{background-color:#252c55;border-color:#343d70}
 #s-login .lh{background:repeating-radial-gradient(circle at 18% 36%, transparent 0 39px, #ffffff0c 40px 41px), linear-gradient(155deg, var(--acc-2) 0, var(--acc) 50%, var(--acc-deep) 100%)}
 #s-login .lg{background:linear-gradient(180deg, #fff 45%, #cfd9ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 10px 18px #16206b59)}
 #s-login .lc .btn{position:relative;overflow:hidden;background:linear-gradient(135deg, var(--acc), var(--acc-deep))}
+#s-login.on .lh{animation:lgDown .8s cubic-bezier(.2, .9, .25, 1.08) both}
+#s-login.on .lc{animation:lgUp .8s .18s cubic-bezier(.2, .9, .25, 1.08) both}
+#s-login.on .lh .tg{animation:lgDrop .6s .35s both}
 #s-login.on .lx i{animation:lgPop .55s .65s cubic-bezier(.34, 1.56, .64, 1) backwards}
 #s-login.on .lx i:nth-child(2){animation-delay:.8s}
 #s-login.on .lx i:nth-child(3){animation-delay:.95s}
@@ -1652,16 +1581,22 @@ body.dark .pzm-b{background:#2a336b;color:#fff}
 @media(max-width:600px){html body .ph .s:not(#s-exams,#s-login,#s-voice,#s-video){line-height:1.7}}
 body:not([data-s]) #tbar, body:not([data-s]) .nv, body:not([data-s]) .idxb{display:none!important}
 body[data-s=login] #tbar, body[data-s=login] .nv{display:none!important}
-#boot{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#f2f4fa;color:var(--acc);font-family:'Readex Pro',system-ui,sans-serif;transition:opacity .3s}
+#boot{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(120% 90% at 50% 35%,var(--acc,#2d5bff),var(--acc-deep,#16206b));color:#fff;font-family:'Readex Pro',system-ui,sans-serif;transition:opacity .3s ease;--bd:.7s}
+#boot.again{--bd:.6s}
+:root.dark #boot,body.dark #boot{background:radial-gradient(120% 90% at 50% 35%,#27308a,#0a0f2b)}
 #boot.bye{opacity:0;pointer-events:none}
-#boot b{font-size:26px;font-weight:800;letter-spacing:.5px}
-#boot i{width:30px;height:30px;border-radius:50%;border:3px solid var(--acc-33);border-top-color:var(--acc);animation:jspin .8s linear infinite}
-#boot small{font-size:13px;color:#6b778c;min-height:18px;text-align:center;padding:0 20px}
-#boot button{border:0;border-radius:14px;padding:10px 20px;font:inherit;font-weight:700;background:var(--acc);color:#fff;cursor:pointer}
+#boot b{display:flex;direction:ltr;font-size:40px;font-weight:800;letter-spacing:2px}
+#boot b span{animation:bootUp .42s cubic-bezier(.22,1,.36,1) calc(var(--n)*35ms) both}
+#boot b span:nth-child(3){margin-left:14px}
+#boot i{width:150px;height:4px;border-radius:4px;background:#ffffff33;overflow:hidden}
+#boot i::after{content:"";display:block;height:100%;background:#fff;border-radius:4px;transform-origin:left;animation:bootBar var(--bd) cubic-bezier(.45,0,.25,1) both}
+@keyframes bootUp{from{opacity:0;transform:translateY(18px)}}
+@keyframes bootBar{from{transform:scaleX(0)}}
+#boot small{font-size:13px;color:#ffffffcc;min-height:18px;text-align:center;padding:0 20px}
+#boot button{border:0;border-radius:14px;padding:10px 20px;font:inherit;font-weight:700;background:#fff;color:var(--acc-deep,#16206b);cursor:pointer}
 #boot button[hidden]{display:none}
-body:not(.booted) #s-exams,body:not(.booted) nav.nv{visibility:hidden}
-body.dark #boot{background:#0a0f2b;color:#9db4ff}
-body.dark #boot i{border-color:#9db4ff33;border-top-color:#9db4ff}
+html.booting #s-login .lh,html.booting #s-login .lc,html.booting #s-login .lh .tg,html.booting #s-login .lx i,html.booting #s-login .lc>*,html.booting #s-login .ld{animation:none!important;opacity:0!important}
+@media(prefers-reduced-motion:reduce){#boot b span,#boot i::after{animation:none}}
 .nv{animation:none!important}
 #tbar .tnm{width:auto;max-width:none}
 #tbar .tnm b, #tbar .tnm small{overflow:visible;text-overflow:clip}
@@ -1965,8 +1900,6 @@ body.dark #s-calls.co .ex small{color:#3fe0b8}
 .exs-go{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;background:#fff;color:var(--g1);font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 10px 18px -10px #0006;transition:transform .2s}
 .exs-go:active{transform:scale(.95)}
 .exs-go .ic{width:16px;height:16px}
-/* السلايدر بيدخل مرة واحدة كعنصر واحد (شوف قاعدة ex-in) — ومحتوى الشريحة نفسه
-   مابيعملش أنيميشن مع كل لفّة، فاللفّ بيغيّر المحتوى بس من غير أي إعادة دخول */
 @keyframes exsIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .exs-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
 .exs-dots i{position:relative;overflow:hidden;width:26px;height:4px;border-radius:4px;background:var(--acc-26)}
@@ -2521,7 +2454,34 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
 <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin></head>
   <body>
   <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">كل اللي يحتاجه الطالب للدرجات النهائية في مكان واحد: محاضرات منظمة، امتحانات تفاعلية، ونظام متابعة. تابع وتقدّم وشاهد مع BY HIM.</p>
-<div id="boot" role="status"><b>BY HIM</b><i></i><small></small><button type="button" hidden onclick="location.reload()">إعادة المحاولة</button></div><div id="fwhite" aria-hidden="true"></div><svg width="0" height="0" style="position:absolute">
+<div id="boot" role="status"><b aria-label="BY HIM"><span style="--n:0">B</span><span style="--n:1">Y</span><span style="--n:2">H</span><span style="--n:3">I</span><span style="--n:4">M</span></b><i></i><small></small><button type="button" hidden onclick="location.reload()">إعادة المحاولة</button></div><script id="boot-ctrl">
+(function(){
+  var b=document.getElementById('boot'),R=document.documentElement,until=performance.now()+700,t=0,cbs=[];
+  R.classList.add('booting');
+  /* طالب مسجل قبل كده: الشاشة تفضل لحد ما الامتحانات تيجي، عشان شاشة الدخول ما تظهرش في النص */
+  var hold=/(^|; )byhim_sess=/.test(document.cookie);
+  if(hold)setTimeout(function(){if(hold){hold=false;window.bootHide()}},5000);
+  window.bootHide=function(cb){
+    if(cb){cbs.push(cb);hold=false}
+    else if(hold||b.classList.contains('bye'))return;
+    clearTimeout(t);
+    t=setTimeout(function(){
+      if(window.__bootFatal)return;
+      R.classList.remove('booting');
+      document.body.classList.add('booted');
+      b.classList.add('bye');
+      cbs.splice(0).forEach(function(f){f()});
+      t=setTimeout(function(){b.style.display='none'},320);
+    },Math.max(0,until-performance.now()));
+  };
+  window.bootShow=function(ms){
+    clearTimeout(t);
+    until=performance.now()+ms;
+    b.classList.add('again');b.style.display='';void b.offsetWidth;b.classList.remove('bye');
+  };
+  window.bootUp=function(){return !b.classList.contains('bye')};
+})();
+</script><svg width="0" height="0" style="position:absolute">
       <defs>
         <symbol id="i-home" viewBox="0 0 24 24">
           <path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" />
@@ -2663,28 +2623,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i] === S);
             try { document.body.dataset.s = 'login' } catch (e) {}
           }
-          var b = document.getElementById('boot');
-          requestAnimationFrame(function () {
-            requestAnimationFrame(function () {
-              if (!b || b.classList.contains('bye')) return;
-              b.classList.add('bye');
-              try { document.body.classList.add('booted') } catch (e) {}
-              setTimeout(function () { b.style.display = 'none' }, 350);
-            });
-          });
-          /* الأنيميشن يبدأ بعد ما شاشة التحميل تختفي بالكامل — نفس التوقيت القديم */
-          /* الأنيميشن يبدأ بعد ما شاشة التحميل تختفي فعلاً — مش وهي لسه بتتلاشى،
-             عشان أول الأنيميشن ما يتقطعش وهو مستخبي ورا شاشة التحميل */
-          (function rdy(t0) {
-            var b = document.getElementById('boot');
-            var gone = !b || getComputedStyle(b).display === 'none';
-            if ((gone && Date.now() - t0 >= 380) || Date.now() - t0 > 2500) {
-              try { document.body.classList.add('rdy', 'entering') } catch (e) {}
-              setTimeout(function () { try { document.body.classList.remove('entering') } catch (e) {} }, 2600);
-              return
-            }
-            setTimeout(function () { rdy(t0) }, 50)
-          })(Date.now());
+          window.bootHide();
         }
         var fonts = document.fonts && document.fonts.load ? Promise.race([
           Promise.all([document.fonts.load('400 16px "Readex Pro"'), document.fonts.load('700 16px "Readex Pro"')]).then(function () { return document.fonts.ready }),
@@ -3812,17 +3751,6 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             done = 1;
             go('login');
             requestAnimationFrame(() => requestAnimationFrame(bootOff));
-            /* الأنيميشن يبدأ بعد ما شاشة التحميل تختفي بالكامل */
-            (function rdy(t0) {
-              const b = document.getElementById('boot');
-              const gone = !b || getComputedStyle(b).display === 'none';
-              if ((gone && Date.now() - t0 >= 380) || Date.now() - t0 > 2500) {
-                try { document.body.classList.add('rdy', 'entering') } catch (e) {}
-                setTimeout(() => { try { document.body.classList.remove('entering') } catch (e) {} }, 2600);
-                return
-              }
-              setTimeout(() => rdy(t0), 50)
-            })(Date.now());
           };
           
           const fonts = document.fonts && document.fonts.load ? Promise.race([
@@ -3833,12 +3761,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           setTimeout(show, 1800)
         };
         const BOOT = {};
-        const bootOff = () => {
-          const b = document.getElementById('boot');
-          if (!b || b.classList.contains('bye')) return;
-          b.classList.add('bye'); try { document.body.classList.add('booted') } catch (e) {}
-          setTimeout(() => { b.style.display = 'none' }, 350)
-        };
+        const bootOff = () => window.bootHide();
         const bootStep = k => {
           BOOT[k] = 1;
           if (BOOT.u && BOOT.m && BOOT.c) bootOff()
@@ -4109,121 +4032,14 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           })
         }
 
-        /* ══════════════════════════════════════════════════════════════════
-           بعد التسجيل: عكس انميشين الدخول (الزخارف لفوق والفورم لتحت) ← صفحة بيضا ٠.٧ث
-           ← شاشة BY HIM ٠.٧ث ← دخول كل عناصر شاشة الامتحانات بانميشين الدخول نفسه
-           (exsIn ٠.٦ث)، كل عنصر مرة واحدة في نفس اللحظة، من غير ما حاجة تتعمل مرتين.
-           ══════════════════════════════════════════════════════════════════ */
-        let _exInT = 0;
-        /* الدخول حركة واحدة بس (exsIn) — مفيش باونس ولا أي حركة تانية بعد ما العنصر يثبت */
-        /* الدخول ٠.٦ ثانية + السِتِل ٠.٦ ثانية + هامش صغير قبل ما نشيل كلاس الدخول. */
-        const exSpan = () => 600 + 600 + 150;
-        function staggerExams(S) {
-          clearTimeout(_exInT);
-          S.classList.remove('ex-hold');
-          document.body.classList.remove('ex-seq');
-          S.classList.remove('ex-in');
-          void S.offsetWidth;
-          S.classList.add('ex-in', 'ex-done');
-          document.body.classList.add('ex-in-nav');
-          /* طول الدخول: البلور مقفول (نفس بوابة is-anim) — العناصر بتتحرك، فمفيش إعادة تركيب كل فريم */
-          document.documentElement.classList.add('is-anim');
-          /* طول ما الدخول شغال: مفيش توست ولا كارت إشعارات فوق الشاشة */
-          window.__exEnter = true;
-          document.body.classList.add('ex-enter');
-          try { document.querySelectorAll('.ph .tban.on').forEach(b => { b.classList.remove('on'); setTimeout(() => { if (!b.classList.contains('on')) b.style.display = 'none' }, 420) }) } catch (e) {}
-          /* الدوك بيدخل بنفس حركة الشاشة بالظبط: نفس الكيفريمز، نفس المدة، نفس الإيزينج، من غير تأخير */
-          const _nv = document.querySelector('nav.nv');
-          if (_nv && _nv.animate) {
-            try {
-              _nv.animate([{opacity: 0, transform: 'translateY(14px)'}, {opacity: 1, transform: 'none'}], {
-                duration: 600, delay: 0, easing: 'cubic-bezier(.2,.9,.25,1.05)', fill: 'backwards'
-              })
-            } catch (e) {}
-          }
-          /* بعد ما exsIn يخلص: العنصر بيكمّل نزول ٢٤px، يرتد لفوق ٦px، ويرجع مكانه بالظبط.
-             نزول وطلوع بس — مفيش تصغير ومفيش دوران. */
-          const _settle = el => {
-            if (!el || !el.animate) return;
-            try {
-              el.animate([
-                { transform: 'translateY(0)' },
-                { transform: 'translateY(24px)', offset: .34, easing: 'cubic-bezier(.2,.9,.25,1.05)' },
-                { transform: 'translateY(-6px)', offset: .7, easing: 'ease-out' },
-                { transform: 'translateY(0)' }
-              ], { duration: 600, easing: 'linear', fill: 'none' })
-            } catch (e) {}
-          };
-          [S.querySelector('.xw-hd'), S.querySelector('#exSlider'), S.querySelector('.eg')].forEach(el => {
-            if (!el) return;
-            const h = e => {
-              if (e.animationName !== 'exsIn') return;
-              el.removeEventListener('animationend', h);
-              _settle(el)
-            };
-            el.addEventListener('animationend', h)
-          });
-          if (_nv) setTimeout(() => _settle(_nv), 600);
-          /* بعد ما الدخول والسِتِل يخلصوا: الكلاس بيتشال، وأي عنصر جديد بعد كده بيظهر ثابت من غير ما يعيد الأنيميشن */
-          _exInT = setTimeout(() => {
-            S.classList.remove('ex-in');
-            document.body.classList.remove('ex-in-nav');
-            document.body.classList.remove('ex-enter');
-            window.__exEnter = false;
-            /* الدخول خلص: البلور بيرجع على كل كارت في نفس اللحظة */
-            document.documentElement.classList.remove('is-anim')
-          }, exSpan())
-        }
-        function revealExams() {
+        /* دخول سلس لعناصر شاشة الامتحانات بعد التسجيل/الدخول: مرة واحدة، opacity و transform بس */
+        function smoothEnter() {
           const S = $('#s-exams');
-          if (!S) return;
-          let n = 0;
-          (function wait() {
-            const b = document.getElementById('boot');
-            /* بنستنى شاشة التحميل تختفي بالكامل (display:none) مش بس تبدأ تتلاشى —
-               عشان دخول الكروت ما يحصلش وهو مستخبي ورا الشاشة */
-            const gone = !b || getComputedStyle(b).display === 'none';
-            const cards = S.querySelectorAll('.eg > *').length;
-            /* بنستنى شاشة التحميل تختفي والكروت تكون موجودة — أو نكمل بالعناصر الثابتة بعد مهلة */
-            if ((gone && cards) || n > 50 || (gone && n > 8)) { staggerExams(S); return }
-            n++;
-            setTimeout(wait, 100)
-          })();
-        }
-        function enterExams() {
-          const L0 = $('#s-login'),
-            b = document.getElementById('boot'),
-            W = document.getElementById('fwhite');
-          if (L0) L0.classList.add('bye-out');
-          /* من أول لحظة الخروج من اللوجين: مفيش توست ولا كارت إشعارات فوق شاشة التحميل
-             ولا فوق دخول عناصر الامتحانات */
-          window.__exEnter = true;
-          document.body.classList.add('ex-enter');
-          try { document.querySelectorAll('.ph .tban.on').forEach(b => { b.classList.remove('on'); setTimeout(() => { if (!b.classList.contains('on')) b.style.display = 'none' }, 420) }) } catch (e) {}
-          setTimeout(() => {
-            if (W) W.classList.add('on');
-            setTimeout(() => {
-              /* الأبيض يفضل تحت شاشة التحميل لحد ما تظهر بالكامل، عشان الانتقال يبقى نضيف */
-              /* الشاشة تظهر بفيد حقيقي (display الأول، وبعدها الحالة في فريم تاني) بدل ما تقفز مرة واحدة */
-              if (b) { b.style.display = ''; void b.offsetWidth; b.classList.remove('bye') }
-              /* الأبيض يفضل تحت شاشة التحميل لحد ما تكون ظهرت بالكامل (٣٠٠ms) */
-              setTimeout(() => { if (W) W.classList.remove('on') }, 300);
-              /* الشاشة الجاية بتترسم وشاشة التحميل لسه مغطّية الشاشة كلها، عشان الرسم التقيل
-                 ما يحصلش وسط الفيد ويقطع الأنيميشن */
-              setTimeout(() => {
-                try { const SX = $('#s-exams'); if (SX) SX.classList.add('ex-hold') } catch (e) {}
-                document.body.classList.add('ex-seq');
-                go('exams');
-                /* شبكة أمان: لو حصل أي حاجة منعت الدخول، الشبكة تظهر بعد ٥ ثواني على الأقل */
-                setTimeout(() => { try { const SX = $('#s-exams'); if (SX) SX.classList.remove('ex-hold'); document.body.classList.remove('ex-seq'); document.body.classList.remove('ex-enter'); window.__exEnter = false } catch (e) {} }, 5000)
-              }, 450);
-              setTimeout(() => {
-                if (b) { b.classList.add('bye'); setTimeout(() => { b.style.display = 'none' }, 340) }
-                if (L0) L0.classList.remove('bye-out');
-                revealExams();
-              }, 700)
-            }, 400)
-          }, 250)
+          if (!S || !S.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          const all = [S.querySelector('.xw-hd'), S.querySelector('#mtabs'), S.querySelector('#exSlider'), S.querySelector('.eg'), document.querySelector('nav.nv')].filter(Boolean);
+          all.filter(el => !all.some(p => p !== el && p.contains(el))).forEach((el, i) =>
+            el.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }],
+              { duration: 620, delay: 100 + i * 80, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }))
         }
 
         function start(id, nm, go1, phone, save) {
@@ -4322,8 +4138,14 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             render();
             if (isFirst) {
               /* من شاشة الدخول/التسجيل بنمشي بالتسلسل، وغير كده زي الأول */
-              if (CUR === 'login') enterExams();
-              else go('exams');
+              const fromLogin = CUR === 'login';
+              if (!fromLogin) go('exams');
+              else if (window.bootUp()) { go('exams'); window.bootHide(smoothEnter) }
+              else {
+                /* بعد التسجيل: شاشة تحميل ٠.٦ث، والامتحانات بتتجهز وراها */
+                window.bootShow(600);
+                setTimeout(() => { go('exams'); window.bootHide(smoothEnter) }, 300)
+              }
               bootStep('u')
             }
           })
@@ -4369,7 +4191,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
         function banner(t, m, red) {
           /* على شاشة الامتحانات الرسالة بتظهر كارت جوه الشاشة نفسها، فالتوست الطاير
              كان بيغطي الهيدر أول ثواني الدخول ويخليه يبان متأخر — بنأجله */
-          if (inExamNow() || window.__exEnter || (document.body.dataset.s === 'exams')) { banPend = { t: t, m: m, red: red }; return }
+          if (inExamNow() || (document.body.dataset.s === 'exams')) { banPend = { t: t, m: m, red: red }; return }
           banPend = null;
           ban.style.display = '';
           $('b', ban).textContent = t;
@@ -4380,7 +4202,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           ban.classList.add('on');
           banShownAt = Date.now()
         }
-        setInterval(() => { if (banPend && !inExamNow() && !window.__exEnter && document.body.dataset.s !== 'exams') { const p = banPend; banPend = null; banner(p.t, p.m, p.red) } }, 1200);
+        setInterval(() => { if (banPend && !inExamNow() && document.body.dataset.s !== 'exams') { const p = banPend; banPend = null; banner(p.t, p.m, p.red) } }, 1200);
         setInterval(() => { if (banShownAt && ban.classList.contains('on') && Date.now() - banShownAt > 6000) { banShownAt = 0; banHide() } }, 500);
         $('button', ban).onclick = () => banHide();
         const cleanT = t => String(t).replace(/^(رسالة من المعلم|إعلان جديد)\s*[:：]\s*/, '');
@@ -5928,9 +5750,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           const keys = sl.filter(x => x.k === 'new' || x.k === 'open' || x.k === 'ann' && x.id).map(x => x.k + ':' + x.id),
             fresh = EXS.seen ? sl.findIndex(x => (x.k === 'new' || x.k === 'open' || x.k === 'ann' && x.id) && !EXS.seen.includes(x.k + ':' + x.id)) : -1;
           EXS.seen = keys;
-          /* بوب السلايد الجديد مالوش لازمة وقت دخول الشاشة: السلايدر لسه بيدخل بـexsIn،
-             فمينفعش يتحرك مرتين. البوب بيشتغل بعد ما الدخول يخلص بس. */
-          if (fresh >= 0 && !window.__exEnter && !document.body.classList.contains('ex-seq')) {
+          if (fresh >= 0) {
             EXS.i = fresh;
             box.classList.add('pop');
             clearTimeout(EXS.pt);
@@ -16606,7 +16426,7 @@ html body #s-exams .exs.hold .exs-dots i.on::after{animation-play-state:paused!i
   function moving(){
     html.classList.add('is-anim');
     clearTimeout(t);
-    t = setTimeout(function(){ if (!window.__exEnter) html.classList.remove('is-anim') }, 160);
+    t = setTimeout(function(){ html.classList.remove('is-anim') }, 160);
   }
   /* scroll مابيعملش bubble، والسايت بيسكرول جوه div مش الصفحة — فالسمع بقى في كابشر */
   document.addEventListener('scroll', moving, { passive: true, capture: true });
@@ -17117,8 +16937,6 @@ html body #s-exams .ec[data-k="open"] .ec-f{background:linear-gradient(135deg,co
 
   function apply(){
     document.body.classList.toggle('dark', modeNow() === 'dark');
-    /* شاشة التحميل تاخد نفس الوضع النهائي، عشان مفيش تبديل بين السبلاش والتطبيق */
-    try { window.__bootPaint && window.__bootPaint(modeNow() === 'dark') } catch (e) {}
     paint(SITE.acc);
     /* بنكتب الوضع في المتصفح بس لما يبقى معروف من إعدادات الأستاذ (أو من اختيار الطالب).
        الكتابة قبل كده كانت بتخزّن «فاتح» غلط، وده اللي كان بيعمل فلاش فاتح في كل تحميل. */
@@ -17153,7 +16971,6 @@ html body #s-exams .ec[data-k="open"] .ec-f{background:linear-gradient(135deg,co
     if (MODE_OK) apply();
     else {
       paint(SITE.acc);
-      try { window.__bootPaint && window.__bootPaint(modeNow() === 'dark') } catch (e) {}
     }
     if (window.__accSite) window.accTheme.site(window.__accSite);
     }
@@ -17226,42 +17043,6 @@ html body #s-exams .ec[data-k="open"] .ec-f{background:linear-gradient(135deg,co
 })();
 </script>
 
-<script id="boot-gate">
-/* الشاشة الفاضية: الـ splash يفضل لحد ما أول كارت امتحان يترسم */
-(function(){
-  var shown = false, t0 = 0;
-  function boot(){ return document.getElementById('boot') }
-  function hasCards(){ return !!document.querySelector('#s-exams .eg > *') }
-  function resolvedEmpty(){
-    /* القايمة خلصت وطلعت فاضية فعلاً: بنقفل الـ splash بدل ما يفضل يرجع كل ما تدخل الامتحانات */
-    try{ if(window.__exResolved) return true;
-      if(window.__exLoadErr) return true;
-      var sx=document.getElementById('s-exams'); if(sx&&sx.classList.contains('ex-ready')) return true }catch(e){}
-    return false
-  }
-  function show(){ var b=boot(); if(!b||shown) return; shown=true; t0=Date.now(); b.style.display=''; b.classList.remove('bye') }
-  function hide(){ var b=boot(); if(!b||!shown) return; shown=false; b.classList.add('bye'); setTimeout(function(){ b.style.display='none' },340) }
-  function poll(){
-    if(!shown) return;
-    if(window.__bootFatal) return;
-    if(hasCards()||resolvedEmpty()) return hide();
-    if(Date.now()-t0 > 4000) return hide()
-  }
-  setInterval(poll,80);
-  function hook(){
-    var og=window.onGo;
-    if(typeof og!=='function'||og.__bsp) return;
-    var w=function(id){
-      var r=og.apply(this,arguments);
-      try{ if(id==='exams' && !hasCards()) setTimeout(show,0) }catch(e){}
-      return r
-    };
-    w.__bsp=1; window.onGo=w;
-  }
-  hook(); setTimeout(hook,600); setTimeout(hook,2000);
-  setTimeout(function(){ if(!hasCards() && !(document.getElementById('s-login')||{}).classList.contains('on')) show() }, 400);
-})();
-</script>
 <script id="boot-watchdog">
 /* حرس الشاشة: مفيش حالة تفضل فيها الشاشة فاضية أو واقفة على التحميل */
 (function(){
