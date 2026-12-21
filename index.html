@@ -4116,9 +4116,8 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
            ══════════════════════════════════════════════════════════════════ */
         let _exInT = 0;
         /* الدخول حركة واحدة بس (exsIn) — مفيش باونس ولا أي حركة تانية بعد ما العنصر يثبت */
-        /* الدخول ٠.٦ ثانية لكل عنصر وبنفس الإيزينج، ومن غير أي تأخير — فالكلاس بيتشال
-           بعد ٠.٦ ثانية + هامش صغير، وبعدها مفيش أي أنيميشن شغال على الشاشة. */
-        const exSpan = () => 600 + 150;
+        /* الدخول ٠.٦ ثانية + السِتِل ٠.٦ ثانية + هامش صغير قبل ما نشيل كلاس الدخول. */
+        const exSpan = () => 600 + 600 + 150;
         function staggerExams(S) {
           clearTimeout(_exInT);
           S.classList.remove('ex-hold');
@@ -4142,7 +4141,30 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
               })
             } catch (e) {}
           }
-          /* بعد ما الدخول يخلص: الكلاس بيتشال، وأي عنصر جديد بعد كده بيظهر ثابت من غير ما يعيد الأنيميشن */
+          /* بعد ما exsIn يخلص: العنصر بيكمّل نزول ٢٤px، يرتد لفوق ٦px، ويرجع مكانه بالظبط.
+             نزول وطلوع بس — مفيش تصغير ومفيش دوران. */
+          const _settle = el => {
+            if (!el || !el.animate) return;
+            try {
+              el.animate([
+                { transform: 'translateY(0)' },
+                { transform: 'translateY(24px)', offset: .34, easing: 'cubic-bezier(.2,.9,.25,1.05)' },
+                { transform: 'translateY(-6px)', offset: .7, easing: 'ease-out' },
+                { transform: 'translateY(0)' }
+              ], { duration: 600, easing: 'linear', fill: 'none' })
+            } catch (e) {}
+          };
+          [S.querySelector('.xw-hd'), S.querySelector('#exSlider'), S.querySelector('.eg')].forEach(el => {
+            if (!el) return;
+            const h = e => {
+              if (e.animationName !== 'exsIn') return;
+              el.removeEventListener('animationend', h);
+              _settle(el)
+            };
+            el.addEventListener('animationend', h)
+          });
+          if (_nv) setTimeout(() => _settle(_nv), 600);
+          /* بعد ما الدخول والسِتِل يخلصوا: الكلاس بيتشال، وأي عنصر جديد بعد كده بيظهر ثابت من غير ما يعيد الأنيميشن */
           _exInT = setTimeout(() => {
             S.classList.remove('ex-in');
             document.body.classList.remove('ex-in-nav');
