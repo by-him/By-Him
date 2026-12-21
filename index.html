@@ -3503,10 +3503,11 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             if (c.matches('.eg,.msgs,.st4,.cvs,.opl,.hd,.pfh,.cvh,.jtop') && c.children.length > 1 && plain(c)) X.push(...c.children);
             else X.push(c)
           });
+          const P = $('.ph').getBoundingClientRect(), m = P.height * .15;
           return X.filter(e => e.getClientRects().length).map(e => ({
             e,
-            t: e.getBoundingClientRect().top
-          })).sort((a, b) => a.t - b.t).map(o => o.e)
+            r: e.getBoundingClientRect()
+          })).filter(o => o.r.bottom > P.top - m && o.r.top < P.bottom + m).sort((a, b) => a.r.top - b.r.top).map(o => o.e)
         };
         const slide = (blk, dir, out, base) => {
           const W = $('.ph').offsetWidth,
@@ -3597,6 +3598,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
               return [...slide(all.filter(e => !bg.includes(e)), dir, out, base),
                 ...bg.map(e => e.animate([{ opacity: out ? 1 : 0 }, { opacity: out ? 0 : 1 }], { duration: 600, easing: 'ease-in-out', fill: 'both' }))]
             };
+            neu.querySelectorAll('.msgs > *').forEach(e => e.getAnimations().forEach(a => a.finish()));
             window._xa = [...move(old, 1, 0), ...move(neu, 0, 160)];
             window._xt = setTimeout(flushX, 1400)
           } catch (er) {
@@ -15504,6 +15506,10 @@ html body .ph .s:not(#s-login,#s-solve,#s-voice,#s-video){right:76px!important;l
 @media (min-width:1800px){html{font-size:19px}html body .ph{zoom:1.25}html body button:focus-visible{outline:5px solid var(--acc-2hi);outline-offset:5px}}
 </style>
 <style id="perf-anim">
+html body .ph :is(#s-exams,#s-chat,#s-jin,#s-results,#s-profile) *,html body .ph nav.nv,html body .ph nav.nv *,
+html body .ph :is(#s-exams,#s-chat,#s-jin,#s-results,#s-profile) *::before,html body .ph :is(#s-exams,#s-chat,#s-jin,#s-results,#s-profile) *::after,html body .ph nav.nv::before,html body .ph nav.nv::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .ph #s-jin#s-jin .ib.dkb{background:#fff!important}
+html body.dark .ph #s-jin#s-jin .ib.dkb{background:#171e42!important}
 /* بلور ثابت ملغي على كروت الامتحانات: مفيش رعشة وقت السكرول ولا حمل على الجهاز */
 html body #s-exams .ec :is(.ec-gp,.ec-st,.ec-ic){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
