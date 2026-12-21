@@ -1580,43 +1580,43 @@ body.dark .pzm-b{background:#2a336b;color:#fff}
 @media(max-width:600px){html body .ph .s:not(#s-exams,#s-login,#s-voice,#s-video){line-height:1.7}}
 body:not([data-s]) #tbar, body:not([data-s]) .nv, body:not([data-s]) .idxb{display:none!important}
 body[data-s=login] #tbar, body[data-s=login] .nv{display:none!important}
-/* ═══ شاشتين التحميل: #boot شعار رسمي بحلقات دهبي · #boot2 خطوات التسجيل ═══ */
+/* ═══ شاشات التحميل: #boot ورقة إجابة · #boot2 تجهيز الصفحات ═══ */
 #boot,#boot2{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Readex Pro',system-ui,sans-serif;transition:opacity .3s ease}
 #boot.bye,#boot2.bye{opacity:0;pointer-events:none}
 
-/* أول دخول */
-#boot{color:#fff;background:radial-gradient(90% 60% at 50% 40%,#1d3470,#0a1330 75%)}
-#boot::before{content:"";position:absolute;inset:14px;border:1px solid #d4b26a66;outline:1px solid #d4b26a2e;outline-offset:-7px;border-radius:6px;pointer-events:none}
-.g-seal{position:relative;width:148px;height:148px;display:grid;place-items:center}
-.g-seal svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#d4b26a;transform:rotate(-90deg)}
-.g-seal .t{stroke:#d4b26a40;stroke-width:1;stroke-dasharray:1 6}
-.g-seal .r{stroke-width:2.5;stroke-linecap:round;stroke-dasharray:90 251;transform-origin:center;animation:gSpin 1.2s linear infinite}
-.g-seal b{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;direction:ltr;font-size:30px;color:#0a1330;background:linear-gradient(145deg,#f3dfa9,#b8914a);box-shadow:0 14px 34px -12px #000}
-.g-name{direction:ltr;margin-top:30px;font-size:27px;font-weight:700;letter-spacing:7px;padding-left:7px}
-.g-sub{margin-top:8px;font-size:13px;color:#d4b26a}
-#boot small{margin-top:18px;font-size:13px;color:#ffffffcc;min-height:18px;text-align:center;padding:0 34px}
-#boot button{position:relative;margin-top:10px;border:0;border-radius:10px;padding:10px 22px;font:inherit;font-weight:700;background:#d4b26a;color:#0a1330;cursor:pointer}
+/* أول دخول: ورقة إجابة */
+#boot{color:#16204a;background:linear-gradient(90deg,#0000 calc(100% - 45px),#e5484d59 0 calc(100% - 43px),#0000 0),repeating-linear-gradient(#0000 0 33px,#2f4ce814 0 34px),#f8f9fd}
+.ob-brand{direction:ltr;text-align:center}
+.ob-brand b{display:block;font-size:44px;font-weight:700;letter-spacing:-1px;line-height:1.2}
+.ob-brand span{display:block;direction:rtl;font-size:14px;color:#5a6691}
+.ob-row{display:flex;gap:16px;margin-top:38px}
+.ob-row i{position:relative;width:44px;height:44px;border-radius:50%;border:2px solid #2f4ce8;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:17px;color:#2f4ce8}
+.ob-row i::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#2f4ce8;mix-blend-mode:multiply;transform:scale(0);animation:obFill 1.6s ease-in-out infinite}
+.ob-row i:nth-child(2)::after{animation-delay:.2s}
+.ob-row i:nth-child(3)::after{animation-delay:.4s}
+.ob-row i:nth-child(4)::after{animation-delay:.6s}
+#boot small{margin-top:22px;font-size:13px;color:#5a6691;min-height:18px;text-align:center;padding:0 34px}
+#boot button{margin-top:10px;border:0;border-radius:99px;padding:11px 26px;font:inherit;font-weight:700;background:#2f4ce8;color:#fff;cursor:pointer}
 #boot button[hidden]{display:none}
+:root.dark #boot,body.dark #boot{color:#eef0ff;background:repeating-linear-gradient(#0000 0 33px,#ffffff0d 0 34px),#0d1228}
+:root.dark .ob-brand span,body.dark .ob-brand span,:root.dark #boot small,body.dark #boot small{color:#a9b3d8}
+:root.dark .ob-row i,body.dark .ob-row i{border-color:#8fa0ff;color:#eef0ff}
 
-/* بعد التسجيل */
-#boot2{padding:24px;background:linear-gradient(#14275a 0 38%,#eef1f8 38%);color:#14204b}
-.g-card{width:min(100%,330px);padding:30px 24px 24px;border-radius:20px;border-top:4px solid #d4b26a;background:#fff;box-shadow:0 28px 60px -30px #0a1330aa;text-align:center;animation:gIn .35s cubic-bezier(.22,1,.36,1) both}
-#boot2 strong{display:block;font-size:20px;font-weight:700}
-.g-card ul{list-style:none;margin:22px 0;padding:0;text-align:start}
-.g-card li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f7;font-size:14px}
-.g-card li i{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;background:#14275a;color:#fff;animation:gPop .25s calc(var(--n)*.14s) both}
-.g-card li:last-child i{background:none;border:2px solid #d4b26a;border-top-color:transparent;animation:gSpin .8s linear infinite}
-.g-bar{display:block;height:5px;border-radius:5px;background:#edf0f7;overflow:hidden}
-.g-bar::after{content:"";display:block;height:100%;background:#d4b26a;transform-origin:right;animation:gBar .6s ease-out both}
-:root.dark #boot2,body.dark #boot2{background:linear-gradient(#14275a 0 38%,#0b1024 38%);color:#f3f5fb}
-:root.dark .g-card,body.dark .g-card{background:#171f42}
-:root.dark .g-card li,body.dark .g-card li{border-color:#2a3563}
+/* بعد التسجيل: كل صفحة بتنوّر لما تجهز */
+#boot2{padding:28px;background:#0b211d;color:#eafff8}
+.pr-box{width:min(100%,330px)}
+#boot2 strong{display:block;font-size:24px;font-weight:700;line-height:1.6}
+#boot2 p{margin:2px 0 26px;font-size:13px;color:#93bdb0}
+#boot2 ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#boot2 li{position:relative;height:96px;display:flex;align-items:flex-end;padding:14px;border-radius:18px;border:1px solid #2a4d44;font-size:14px;font-weight:700;color:#7fa89c;isolation:isolate}
+#boot2 li::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:#4fe0b0;opacity:0;transform:scale(.85);transition:opacity .25s,transform .25s}
+#boot2 li.ok{color:#06251c;border-color:#0000}
+#boot2 li.ok::before{opacity:1;transform:none}
+.pr-bar{height:4px;margin-top:22px;border-radius:4px;background:#1d3b34;overflow:hidden}
+.pr-bar i{display:block;height:100%;background:#4fe0b0;transform:scaleX(0);transform-origin:right;transition:transform .3s ease}
 
-@keyframes gSpin{to{transform:rotate(360deg)}}
-@keyframes gIn{from{opacity:0;transform:translateY(20px)}}
-@keyframes gPop{from{opacity:0;transform:scale(.4)}}
-@keyframes gBar{from{transform:scaleX(0)}}
-@media(prefers-reduced-motion:reduce){.g-seal .r,.g-card,.g-card li i,.g-card li:last-child i,.g-bar::after{animation:none}}
+@keyframes obFill{0%,100%{transform:scale(0)}35%,65%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.ob-row i::after{animation:none}.ob-row i:first-child::after{transform:scale(1)}}
 body:has(#boot2:not(.bye)) .byp-s,body:has(#boot2:not(.bye)) .byp-t{display:none!important}
 html.booting #s-login .lh,html.booting #s-login .lc,html.booting #s-login .lh .tg,html.booting #s-login .lx i,html.booting #s-login .lc>*,html.booting #s-login .ld{animation:none!important;opacity:0!important}
 .nv{animation:none!important}
@@ -2476,7 +2476,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
 <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin></head>
   <body>
   <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">كل اللي يحتاجه الطالب للدرجات النهائية في مكان واحد: محاضرات منظمة، امتحانات تفاعلية، ونظام متابعة. تابع وتقدّم وشاهد مع BY HIM.</p>
-<div id="boot" role="status" aria-live="polite"><div class="g-seal" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="48"/><circle class="r" cx="50" cy="50" r="40"/></svg><b>BH</b></div><b class="g-name">BY HIM</b><span class="g-sub">منصة الامتحانات</span><small></small><button type="button" hidden onclick="location.reload()">إعادة المحاولة</button></div><div id="boot2" role="status" aria-live="polite" style="display:none"><div class="g-card"><strong>أهلاً بك في BY HIM</strong><ul><li><i style="--n:0">✓</i>تم تسجيل بياناتك</li><li><i style="--n:1">✓</i>تم فتح حسابك</li><li><i></i>جاري تجهيز الامتحانات</li></ul><span class="g-bar"></span></div></div><script id="boot-ctrl">
+<div id="boot" role="status" aria-live="polite"><div class="ob-brand"><b>BY HIM</b><span>منصة الامتحانات</span></div><div class="ob-row" aria-hidden="true"><i>أ</i><i>ب</i><i>ج</i><i>د</i></div><small></small><button type="button" hidden onclick="location.reload()">إعادة المحاولة</button></div><div id="boot2" role="status" aria-live="polite" style="display:none"><div class="pr-box"><strong>حسابك جاهز تقريباً</strong><p>بنجهّز صفحاتك</p><ul><li data-k="exams">الامتحانات</li><li data-k="chat">الشات</li><li data-k="jin">JIN</li><li data-k="results">نتايجك وملفك</li></ul><div class="pr-bar"><i></i></div></div></div><script id="boot-ctrl">
 (function(){
   /* شاشتين تحميل: #boot أول ما الموقع يفتح (٠.٧ث)، و #boot2 بعد التسجيل (٠.٦ث) */
   var b1=document.getElementById('boot'),b2=document.getElementById('boot2'),R=document.documentElement,
@@ -2484,27 +2484,29 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
   R.classList.add('booting');
   /* طالب مسجل قبل كده: الشاشة تفضل لحد ما الامتحانات تيجي، عشان شاشة الدخول ما تظهرش في النص */
   var hold=/(^|; )byhim_sess=/.test(document.cookie);
-  if(hold)setTimeout(function(){if(hold){hold=false;window.bootHide()}},5000);
-  window.bootHide=function(cb){
-    if(cb){cbs.push(cb);hold=false}
-    else if(hold||cur.classList.contains('bye'))return;
+  if(hold)setTimeout(function(){window.bootHide(true)},9000);
+  window.bootHide=function(force){
+    if(force===true)hold=false;
+    if(hold||cur.classList.contains('bye'))return;
     clearTimeout(t);
     t=setTimeout(function(){
       if(window.__bootFatal)return;
       var c=cur;
-      R.classList.remove('booting');
-      document.body.classList.add('booted');
+      /* الأنيميشن بتتحجز لحد ما شاشة التحميل تختفي (320ms) */
+      if(window._pendEnter&&window.__enter){window._pendEnter=0;window.__enter(340)}
       c.classList.add('bye');
-      cbs.splice(0).forEach(function(f){f()});
-      /* انميشين دخول الامتحانات بيبدأ لحظة ما شاشة التحميل تتشال */
-      if(window._pendEnter&&window.__enter){window._pendEnter=0;window.__enter()}
-      t=setTimeout(function(){c.style.display='none'},320);
+      t=setTimeout(function(){c.style.display='none';R.classList.remove('booting');document.body.classList.add('booted')},320);
     },Math.max(0,until-performance.now()));
   };
   window.bootShow=function(ms){
     clearTimeout(t);
     until=performance.now()+ms;
-    cur=b2;b2.style.display='';void b2.offsetWidth;b2.classList.remove('bye');
+    hold=true;
+    cur=b2;R.classList.add('booting');
+    b2.querySelectorAll('li').forEach(function(l){l.classList.remove('ok')});
+    b2.querySelector('.pr-bar i').style.transform='';
+    b2.style.display='';void b2.offsetWidth;b2.classList.remove('bye');
+    setTimeout(function(){if(cur===b2)window.bootHide(true)},9000);
   };
   window.bootUp=function(){return !cur.classList.contains('bye')};
 })();
@@ -3292,7 +3294,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           if (nv) out.push(nv);
           return out
         };
-        const enter = () => {
+        const enter = (wait = 0) => {
           if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           document.documentElement.classList.add('is-anim');
           setTimeout(() => document.documentElement.classList.remove('is-anim'), 2600);
@@ -3312,7 +3314,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           }).sort((a, b) => a.d - b.d);
           m.forEach((o, i) => {
             const k = o.d || 1;
-            const d = i * 45,
+            const d = wait + i * 45,
               ox = o.dx / k * 160,
               oy = o.dy / k * 160,
               dock = o.e.matches('.nv'),
@@ -3509,9 +3511,8 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             r: e.getBoundingClientRect()
           })).filter(o => o.r.bottom > P.top - m && o.r.top < P.bottom + m).sort((a, b) => a.r.top - b.r.top).map(o => o.e)
         };
-        const slide = (blk, dir, out, base) => {
-          const W = $('.ph').offsetWidth,
-            r = [];
+        const slide = (blk, dir, out, base, W) => {
+          const r = [];
           blk.forEach((e, i) => {
             const d = base + Math.min(i, 10) * (out ? 30 : 35),
               f = out ? 'forwards' : 'backwards';
@@ -3543,13 +3544,18 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
         };
         /* خلفية الشاشة بتتلاشى بنعومة بدل ما تظهر أو تختفي فجأة */
         let bgUndo = [];
-        const bgFade = (scr, from, to, box) => {
+        const BG = ['backgroundColor', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat'];
+        const bgRead = scr => {
           const c = getComputedStyle(scr);
-          if (c.backgroundImage === 'none' && c.backgroundColor === 'rgba(0, 0, 0, 0)') return;
+          if (c.backgroundImage === 'none' && c.backgroundColor === 'rgba(0, 0, 0, 0)') return null;
+          return Object.fromEntries(BG.map(k => [k, c[k]]))
+        };
+        const bgFade = (scr, from, to, c, pos) => {
+          if (!c) return;
           const l = document.createElement('div');
           l.setAttribute('aria-hidden', 'true');
-          l.style.cssText = 'position:absolute;pointer-events:none;top:' + box.offsetTop + 'px;left:' + box.offsetLeft + 'px;width:' + box.offsetWidth + 'px;height:' + box.offsetHeight + 'px';
-          ['backgroundColor', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat'].forEach(k => l.style[k] = c[k]);
+          l.style.cssText = 'position:absolute;pointer-events:none;top:' + pos[0] + 'px;left:' + pos[1] + 'px;width:' + pos[2] + 'px;height:' + pos[3] + 'px';
+          BG.forEach(k => l.style[k] = c[k]);
           scr.parentNode.insertBefore(l, scr.parentNode.firstChild);
           const was = scr.style.cssText;
           scr.style.setProperty('background', 'none', 'important');
@@ -3588,21 +3594,26 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           const dir = b > a ? 1 : -1,
             old = $('#s-' + prev),
             neu = $('#s-' + id);
-          bgFade(old, 1, 0, neu);
-          bgFade(neu, 0, 1, neu);
           old.classList.add('xo');
           try {
             document.documentElement.classList.add('is-anim');
-            const move = (scr, out, base) => {
-              const all = blocks(scr), bg = all.filter(e => e.classList.contains('jbg'));
-              return [...slide(all.filter(e => !bg.includes(e)), dir, out, base),
+            /* قراءة الأول */
+            const oldBg = bgRead(old), newBg = bgRead(neu),
+              pos = [neu.offsetTop, neu.offsetLeft, neu.offsetWidth, neu.offsetHeight],
+              oldBlk = blocks(old), newBlk = blocks(neu), W = $('.ph').offsetWidth;
+            /* وبعدين الكتابة */
+            bgFade(old, 1, 0, oldBg, pos);
+            bgFade(neu, 0, 1, newBg, pos);
+            const move = (all, out, base) => {
+              const bg = all.filter(e => e.classList.contains('jbg'));
+              return [...slide(all.filter(e => !bg.includes(e)), dir, out, base, W),
                 ...bg.map(e => e.animate([{ opacity: out ? 1 : 0 }, { opacity: out ? 0 : 1 }], { duration: 600, easing: 'ease-in-out', fill: 'both' }))]
             };
             neu.querySelectorAll('.msgs > *').forEach(e => e.getAnimations().forEach(a => a.finish()));
             /* حركة «rise» بتظهر أول زيارة بس، وبعدها كفاية حركة التنقل */
             if (neu.dataset.seen) neu.getAnimations({ subtree: true }).filter(a => a.animationName === 'rise').forEach(a => a.finish());
             neu.dataset.seen = '1';
-            window._xa = [...move(old, 1, 0), ...move(neu, 0, 160)];
+            window._xa = [...move(oldBlk, 1, 0), ...move(newBlk, 0, 160)];
             window._xt = setTimeout(flushX, 1400)
           } catch (er) {
             flushX()
@@ -3841,10 +3852,38 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           setTimeout(show, 1800)
         };
         const BOOT = {};
-        const bootOff = () => window.bootHide();
+        const bootOff = () => window.bootHide(true);
+        /* تجهيز الصفحات ورا شاشة التحميل: كل صفحة بتترسم مرة وهي متغطية */
+        let bootBusy = 0;
+        const bootMark = k => {
+          const li = document.querySelector('#boot2 li[data-k="' + k + '"]');
+          if (li) li.classList.add('ok');
+          const n = document.querySelectorAll('#boot2 li.ok').length;
+          const bar = document.querySelector('#boot2 .pr-bar i');
+          if (bar) bar.style.transform = 'scaleX(' + n / 4 + ')'
+        };
+        const bootWarm = () => {
+          if (bootBusy || !window.bootUp()) return;
+          if (CUR === 'login' || window.__exLoading) { setTimeout(bootWarm, 100); return }
+          bootBusy = 1;
+          bootMark('exams');
+          const ids = ['chat', 'jin', 'results', 'profile'];
+          const next = () => {
+            const id = ids.shift();
+            if (!id) { bootBusy = 0; window.bootHide(true); return }
+            const el = document.getElementById('s-' + id), lent = !el.classList.contains('on');
+            if (lent) el.classList.add('xo');
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+              if (lent) el.classList.remove('xo');
+              if (id !== 'profile') bootMark(id);
+              next()
+            }))
+          };
+          next()
+        };
         const bootStep = k => {
           BOOT[k] = 1;
-          if (BOOT.u && BOOT.m && BOOT.c) bootOff()
+          if (BOOT.u && BOOT.m && BOOT.c) bootWarm()
         };
         setTimeout(() => {
           const b = document.getElementById('boot');
@@ -4212,11 +4251,11 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
               /* من شاشة الدخول/التسجيل: شاشة التحميل بتغطي، والدخول بيشتغل لما تتشال */
               const fromLogin = CUR === 'login';
               if (!fromLogin) go('exams');
-              else if (window.bootUp()) { go('exams'); window.bootHide() }
+              else if (window.bootUp()) go('exams')
               else {
                 /* بعد التسجيل: شاشة تحميل ٠.٦ث، والامتحانات بتتجهز وراها */
                 window.bootShow(600);
-                setTimeout(() => { go('exams'); window.bootHide() }, 300)
+                setTimeout(() => go('exams'), 300)
               }
               bootStep('u')
             }
