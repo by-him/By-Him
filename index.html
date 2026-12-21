@@ -1581,22 +1581,45 @@ body.dark .pzm-b{background:#2a336b;color:#fff}
 @media(max-width:600px){html body .ph .s:not(#s-exams,#s-login,#s-voice,#s-video){line-height:1.7}}
 body:not([data-s]) #tbar, body:not([data-s]) .nv, body:not([data-s]) .idxb{display:none!important}
 body[data-s=login] #tbar, body[data-s=login] .nv{display:none!important}
-#boot{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(120% 90% at 50% 35%,var(--acc,#2d5bff),var(--acc-deep,#16206b));color:#fff;font-family:'Readex Pro',system-ui,sans-serif;transition:opacity .3s ease;--bd:.7s}
-#boot.again{--bd:.6s}
-:root.dark #boot,body.dark #boot{background:radial-gradient(120% 90% at 50% 35%,#27308a,#0a0f2b)}
-#boot.bye{opacity:0;pointer-events:none}
-#boot b{display:flex;direction:ltr;font-size:40px;font-weight:800;letter-spacing:2px}
-#boot b span{animation:bootUp .42s cubic-bezier(.22,1,.36,1) calc(var(--n)*35ms) both}
-#boot b span:nth-child(3){margin-left:14px}
-#boot i{width:150px;height:4px;border-radius:4px;background:#ffffff33;overflow:hidden}
-#boot i::after{content:"";display:block;height:100%;background:#fff;border-radius:4px;transform-origin:left;animation:bootBar var(--bd) cubic-bezier(.45,0,.25,1) both}
-@keyframes bootUp{from{opacity:0;transform:translateY(18px)}}
-@keyframes bootBar{from{transform:scaleX(0)}}
-#boot small{font-size:13px;color:#ffffffcc;min-height:18px;text-align:center;padding:0 20px}
-#boot button{border:0;border-radius:14px;padding:10px 20px;font:inherit;font-weight:700;background:#fff;color:var(--acc-deep,#16206b);cursor:pointer}
+/* ═══ شاشتين التحميل: #boot شعار رسمي بحلقات دهبي · #boot2 خطوات التسجيل ═══ */
+#boot,#boot2{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Readex Pro',system-ui,sans-serif;transition:opacity .3s ease}
+#boot.bye,#boot2.bye{opacity:0;pointer-events:none}
+
+/* أول دخول */
+#boot{color:#fff;background:radial-gradient(90% 60% at 50% 40%,#1d3470,#0a1330 75%)}
+#boot::before{content:"";position:absolute;inset:14px;border:1px solid #d4b26a66;outline:1px solid #d4b26a2e;outline-offset:-7px;border-radius:6px;pointer-events:none}
+.g-seal{position:relative;width:148px;height:148px;display:grid;place-items:center}
+.g-seal svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#d4b26a;transform:rotate(-90deg)}
+.g-seal .t{stroke:#d4b26a40;stroke-width:1;stroke-dasharray:1 6}
+.g-seal .r{stroke-width:2.5;stroke-linecap:round;stroke-dasharray:90 251;transform-origin:center;animation:gSpin 1.2s linear infinite}
+.g-seal b{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;direction:ltr;font-size:30px;color:#0a1330;background:linear-gradient(145deg,#f3dfa9,#b8914a);box-shadow:0 14px 34px -12px #000}
+.g-name{direction:ltr;margin-top:30px;font-size:27px;font-weight:700;letter-spacing:7px;padding-left:7px}
+.g-sub{margin-top:8px;font-size:13px;color:#d4b26a}
+#boot small{margin-top:18px;font-size:13px;color:#ffffffcc;min-height:18px;text-align:center;padding:0 34px}
+#boot button{position:relative;margin-top:10px;border:0;border-radius:10px;padding:10px 22px;font:inherit;font-weight:700;background:#d4b26a;color:#0a1330;cursor:pointer}
 #boot button[hidden]{display:none}
+
+/* بعد التسجيل */
+#boot2{padding:24px;background:linear-gradient(#14275a 0 38%,#eef1f8 38%);color:#14204b}
+.g-card{width:min(100%,330px);padding:30px 24px 24px;border-radius:20px;border-top:4px solid #d4b26a;background:#fff;box-shadow:0 28px 60px -30px #0a1330aa;text-align:center;animation:gIn .35s cubic-bezier(.22,1,.36,1) both}
+#boot2 strong{display:block;font-size:20px;font-weight:700}
+.g-card ul{list-style:none;margin:22px 0;padding:0;text-align:start}
+.g-card li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f7;font-size:14px}
+.g-card li i{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;background:#14275a;color:#fff;animation:gPop .25s calc(var(--n)*.14s) both}
+.g-card li:last-child i{background:none;border:2px solid #d4b26a;border-top-color:transparent;animation:gSpin .8s linear infinite}
+.g-bar{display:block;height:5px;border-radius:5px;background:#edf0f7;overflow:hidden}
+.g-bar::after{content:"";display:block;height:100%;background:#d4b26a;transform-origin:right;animation:gBar .6s ease-out both}
+:root.dark #boot2,body.dark #boot2{background:linear-gradient(#14275a 0 38%,#0b1024 38%);color:#f3f5fb}
+:root.dark .g-card,body.dark .g-card{background:#171f42}
+:root.dark .g-card li,body.dark .g-card li{border-color:#2a3563}
+
+@keyframes gSpin{to{transform:rotate(360deg)}}
+@keyframes gIn{from{opacity:0;transform:translateY(20px)}}
+@keyframes gPop{from{opacity:0;transform:scale(.4)}}
+@keyframes gBar{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.g-seal .r,.g-card,.g-card li i,.g-card li:last-child i,.g-bar::after{animation:none}}
+body:has(#boot2:not(.bye)) .byp-s,body:has(#boot2:not(.bye)) .byp-t{display:none!important}
 html.booting #s-login .lh,html.booting #s-login .lc,html.booting #s-login .lh .tg,html.booting #s-login .lx i,html.booting #s-login .lc>*,html.booting #s-login .ld{animation:none!important;opacity:0!important}
-@media(prefers-reduced-motion:reduce){#boot b span,#boot i::after{animation:none}}
 .nv{animation:none!important}
 #tbar .tnm{width:auto;max-width:none}
 #tbar .tnm b, #tbar .tnm small{overflow:visible;text-overflow:clip}
@@ -2454,32 +2477,37 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
 <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin></head>
   <body>
   <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">كل اللي يحتاجه الطالب للدرجات النهائية في مكان واحد: محاضرات منظمة، امتحانات تفاعلية، ونظام متابعة. تابع وتقدّم وشاهد مع BY HIM.</p>
-<div id="boot" role="status"><b aria-label="BY HIM"><span style="--n:0">B</span><span style="--n:1">Y</span><span style="--n:2">H</span><span style="--n:3">I</span><span style="--n:4">M</span></b><i></i><small></small><button type="button" hidden onclick="location.reload()">إعادة المحاولة</button></div><script id="boot-ctrl">
+<div id="boot" role="status" aria-live="polite"><div class="g-seal" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="48"/><circle class="r" cx="50" cy="50" r="40"/></svg><b>BH</b></div><b class="g-name">BY HIM</b><span class="g-sub">منصة الامتحانات</span><small></small><button type="button" hidden onclick="location.reload()">إعادة المحاولة</button></div><div id="boot2" role="status" aria-live="polite" style="display:none"><div class="g-card"><strong>أهلاً بك في BY HIM</strong><ul><li><i style="--n:0">✓</i>تم تسجيل بياناتك</li><li><i style="--n:1">✓</i>تم فتح حسابك</li><li><i></i>جاري تجهيز الامتحانات</li></ul><span class="g-bar"></span></div></div><script id="boot-ctrl">
 (function(){
-  var b=document.getElementById('boot'),R=document.documentElement,until=performance.now()+700,t=0,cbs=[];
+  /* شاشتين تحميل: #boot أول ما الموقع يفتح (٠.٧ث)، و #boot2 بعد التسجيل (٠.٦ث) */
+  var b1=document.getElementById('boot'),b2=document.getElementById('boot2'),R=document.documentElement,
+      cur=b1,until=performance.now()+700,t=0,cbs=[];
   R.classList.add('booting');
   /* طالب مسجل قبل كده: الشاشة تفضل لحد ما الامتحانات تيجي، عشان شاشة الدخول ما تظهرش في النص */
   var hold=/(^|; )byhim_sess=/.test(document.cookie);
   if(hold)setTimeout(function(){if(hold){hold=false;window.bootHide()}},5000);
   window.bootHide=function(cb){
     if(cb){cbs.push(cb);hold=false}
-    else if(hold||b.classList.contains('bye'))return;
+    else if(hold||cur.classList.contains('bye'))return;
     clearTimeout(t);
     t=setTimeout(function(){
       if(window.__bootFatal)return;
+      var c=cur;
       R.classList.remove('booting');
       document.body.classList.add('booted');
-      b.classList.add('bye');
+      c.classList.add('bye');
       cbs.splice(0).forEach(function(f){f()});
-      t=setTimeout(function(){b.style.display='none'},320);
+      /* انميشين دخول الامتحانات بيبدأ لحظة ما شاشة التحميل تتشال */
+      if(window._pendEnter&&window.__enter){window._pendEnter=0;window.__enter()}
+      t=setTimeout(function(){c.style.display='none'},320);
     },Math.max(0,until-performance.now()));
   };
   window.bootShow=function(ms){
     clearTimeout(t);
     until=performance.now()+ms;
-    b.classList.add('again');b.style.display='';void b.offsetWidth;b.classList.remove('bye');
+    cur=b2;b2.style.display='';void b2.offsetWidth;b2.classList.remove('bye');
   };
-  window.bootUp=function(){return !b.classList.contains('bye')};
+  window.bootUp=function(){return !cur.classList.contains('bye')};
 })();
 </script><svg width="0" height="0" style="position:absolute">
       <defs>
@@ -3266,20 +3294,13 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           return out
         };
         const enter = () => {
-          if (window._byIn) return;
-          window._byIn = 1;
-          const VH = innerHeight,
-            T0 = enterTargets().filter(e => { const r = e.getBoundingClientRect(); return r.height && r.bottom > 0 && r.top < VH });
-          T0.forEach(e => e.style.willChange = 'transform,opacity');
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           document.documentElement.classList.add('is-anim');
-          setTimeout(() => { T0.forEach(e => e.style.willChange = ''); document.documentElement.classList.remove('is-anim') }, 2600);
-          requestAnimationFrame(() => requestAnimationFrame(() => run(T0)))
-        };
-        const run = (T0) => {
+          setTimeout(() => document.documentElement.classList.remove('is-anim'), 2600);
           const P = $('.ph').getBoundingClientRect(),
             cx = P.left + P.width / 2,
             cy = P.top + P.height / 2;
-          const m = T0.map(e => {
+          const m = enterTargets().filter(e => e.getClientRects().length).map(e => {
             const r = e.getBoundingClientRect(),
               dx = r.left + r.width / 2 - cx,
               dy = r.top + r.height / 2 - cy;
@@ -3291,7 +3312,6 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             }
           }).sort((a, b) => a.d - b.d);
           m.forEach((o, i) => {
-            if (i >= 16) return o.e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, delay: 16 * 45, easing: 'ease-out', fill: 'backwards' });
             const k = o.d || 1;
             const d = i * 45,
               ox = o.dx / k * 160,
@@ -3354,7 +3374,37 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
               fill: 'backwards'
             })
           });
+          const eg = $('#s-exams .eg');
+          if (eg) {
+            const t0 = Date.now(),
+              seen = new WeakSet([...eg.children]),
+              mo = new MutationObserver(ms => {
+                if (Date.now() - t0 > 4000) return mo.disconnect();
+                let i = 0;
+                ms.forEach(r => r.addedNodes.forEach(n => {
+                  if (n.nodeType !== 1 || seen.has(n)) return;
+                  seen.add(n);
+                  n.animate([{
+                    opacity: 0,
+                    transform: 'translateY(60px) scale(.8)'
+                  }, {
+                    opacity: 1,
+                    transform: 'none'
+                  }], {
+                    duration: 700,
+                    delay: i++ * 70,
+                    easing: 'cubic-bezier(.2,.9,.3,1.2)',
+                    fill: 'backwards'
+                  })
+                }))
+              });
+            mo.observe(eg, {
+              childList: true
+            });
+            setTimeout(() => mo.disconnect(), 4000)
+          }
         };
+        window.__enter = enter;
 
         function login() {
           return;
@@ -3510,7 +3560,8 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           const prev = last;
           last = id;
           if ((prev === 'login' || prev === '') && id === 'exams') {
-            /* الدخول بقى واحد: تسلسل الشاشة (كل عنصر بنفسه) — الـ FLIP القديم كان بيعمل دخول تاني فوقه */
+            /* لو شاشة التحميل لسه فوق: الدخول بيستنى لحد ما تتشال، وإلا بيشتغل فوراً */
+            if (window.bootUp && window.bootUp()) window._pendEnter = 1; else enter();
             return
           }
           const a = TAB.indexOf(tb(prev)),
@@ -4033,14 +4084,6 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
         }
 
         /* دخول سلس لعناصر شاشة الامتحانات بعد التسجيل/الدخول: مرة واحدة، opacity و transform بس */
-        function smoothEnter() {
-          const S = $('#s-exams');
-          if (!S || !S.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-          const all = [S.querySelector('.xw-hd'), S.querySelector('#mtabs'), S.querySelector('#exSlider'), S.querySelector('.eg'), document.querySelector('nav.nv')].filter(Boolean);
-          all.filter(el => !all.some(p => p !== el && p.contains(el))).forEach((el, i) =>
-            el.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }],
-              { duration: 620, delay: 100 + i * 80, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }))
-        }
 
         function start(id, nm, go1, phone, save) {
 
@@ -4137,14 +4180,14 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             else pzWatch();
             render();
             if (isFirst) {
-              /* من شاشة الدخول/التسجيل بنمشي بالتسلسل، وغير كده زي الأول */
+              /* من شاشة الدخول/التسجيل: شاشة التحميل بتغطي، والدخول بيشتغل لما تتشال */
               const fromLogin = CUR === 'login';
               if (!fromLogin) go('exams');
-              else if (window.bootUp()) { go('exams'); window.bootHide(smoothEnter) }
+              else if (window.bootUp()) { go('exams'); window.bootHide() }
               else {
                 /* بعد التسجيل: شاشة تحميل ٠.٦ث، والامتحانات بتتجهز وراها */
                 window.bootShow(600);
-                setTimeout(() => { go('exams'); window.bootHide(smoothEnter) }, 300)
+                setTimeout(() => { go('exams'); window.bootHide() }, 300)
               }
               bootStep('u')
             }
