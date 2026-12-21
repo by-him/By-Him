@@ -5900,7 +5900,9 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           const keys = sl.filter(x => x.k === 'new' || x.k === 'open' || x.k === 'ann' && x.id).map(x => x.k + ':' + x.id),
             fresh = EXS.seen ? sl.findIndex(x => (x.k === 'new' || x.k === 'open' || x.k === 'ann' && x.id) && !EXS.seen.includes(x.k + ':' + x.id)) : -1;
           EXS.seen = keys;
-          if (fresh >= 0) {
+          /* بوب السلايد الجديد مالوش لازمة وقت دخول الشاشة: السلايدر لسه بيدخل بـexsIn،
+             فمينفعش يتحرك مرتين. البوب بيشتغل بعد ما الدخول يخلص بس. */
+          if (fresh >= 0 && !window.__exEnter && !document.body.classList.contains('ex-seq')) {
             EXS.i = fresh;
             box.classList.add('pop');
             clearTimeout(EXS.pt);
