@@ -1795,15 +1795,17 @@ body.dark #s-exams{--x-card:#161c3b;--x-ink:#eef0ff;--x-mu:#a3acd1;--x-ln:#28306
 #s-exams .sc.xw>*{flex:none;min-width:0}
 #s-exams .xw-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0}
 #s-exams .xw-ttl h1{line-height:1.2;font-weight:800;margin:0}
-#s-exams .xw-ttl p{font-size:12px;margin:3px 0 0}
-#s-exams .hdu{display:flex;align-items:center;gap:9px;flex:0 1 auto;min-width:0;border-radius:999px}
+#s-exams .xw-ttl p{font-size:12px;margin:3px 0 0;text-wrap:balance}
+#s-exams .hdu{display:flex;align-items:center;gap:8px;flex:0 1 auto;min-width:0;border-radius:999px}
 #s-exams .hdu .avt{position:relative;flex:none;border:0;padding:0;display:grid;place-items:center;font:800 16px/1 inherit;cursor:pointer;background:linear-gradient(135deg,var(--x-ac),var(--x-ac2)) center/cover no-repeat}
 #s-exams .hdu .avt.gph{font-size:0;color:transparent}
-#s-exams .hdu .avt::after{content:"";position:absolute;inset-inline-end:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#19c39a;border:2px solid var(--x-card)}
-#s-exams .hun{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.25}
-#s-exams .hun b{font-size:14px;font-weight:800;white-space:nowrap}
+#s-exams .hdu .avt::after{content:"";position:absolute;inset-inline-end:2px;bottom:2px;width:9px;height:9px;border-radius:50%;background:#19c39a;border:2px solid var(--x-card)}
+#s-exams .hun{display:flex;flex-direction:column;gap:2px;min-width:0;flex:0 1 auto;line-height:1.25}
+#s-exams .hun b{font-size:14px;font-weight:800;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right;unicode-bidi:plaintext}
 #s-exams .hun small{font-size:10.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#s-exams .hdu .bel{width:36px;height:36px;border-radius:50%;border:0;box-shadow:none}
+#s-exams .hdu .bel{width:34px;height:34px;border-radius:50%;border:0;box-shadow:none;position:relative}
+#s-exams .hdu .bel svg{width:18px;height:18px}
+#s-exams .hdu .bel .rdot{position:absolute;top:3px;inset-inline-end:3px;width:9px;height:9px;margin:0;align-self:auto;justify-self:auto}
 #s-exams .mt{grid-template-columns:1fr 1fr;padding:4px;border-radius:16px;background:var(--x-soft);position:relative}
 #s-exams .eg{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));align-items:stretch}
 #s-exams #lectPane{padding:0}
@@ -1841,11 +1843,11 @@ body.dark #s-exams .ec[data-tone=open]{--tc:var(--g1,#8da2ff)}
 #s-exams .sc.xw>.xw-hd{position:relative;margin:-24px -18px 4px;padding:calc(24px + env(safe-area-inset-top,0px)) 20px 28px;border-radius:0 0 36px 36px;color:#fff;background:radial-gradient(circle at 15% 0,var(--acc-2hi),transparent 55%),linear-gradient(160deg,var(--acc),var(--acc-dark));flex:none}
 #s-exams .xw-ttl h1{color:#fff;font-size:26px}
 #s-exams .xw-ttl p{color:#ffffffc7}
-#s-exams .hdu{padding:5px;padding-inline-end:12px;background:#ffffff1f;border:1px solid #ffffff2e;box-shadow:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-#s-exams .hdu .avt{width:44px;height:44px;border-radius:15px;background-color:#fff;background-size:cover;background-position:center;color:var(--acc);box-shadow:0 8px 18px -8px #0007}
+#s-exams .hdu{padding:6px;padding-inline-start:10px;padding-inline-end:12px;background:#ffffff1f;border:1px solid #ffffff2e;box-shadow:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#s-exams .hdu .avt{width:40px;height:40px;border-radius:13px;background-color:#fff;background-size:cover;background-position:center;color:var(--acc);box-shadow:0 8px 18px -8px #0007}
 #s-exams .hdu .avt::after{border-color:var(--acc)}
 #s-exams .hdu .avt:not(.gph){background-image:none}
-#s-exams .hun b{color:#fff;max-width:none;overflow:visible;text-overflow:clip}
+#s-exams .hun b{color:#fff}
 #s-exams .hun small{color:#ffffffc7;max-width:none}
 #s-exams .hdu .bel{background:#ffffff1f;color:#fff}
 #s-exams .mt{display:flex;gap:10px;height:92px;flex:none}
@@ -2735,7 +2737,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
       <section class="s" id="s-exams">
         <div class="sc xw">
           <header class="hd xw-hd">
-            <div class="xw-ttl"><h1>الامتحانات</h1><p>اختر الامتحان الذي تريد حلّه</p></div>
+            <div class="xw-ttl"><h1>الامتحانات</h1><p>اختر الامتحان وحلّه</p></div>
             <div class="hdu">
               <button type="button" class="avt" data-go="profile" aria-label="ملفي"></button>
               <div class="hun"><b></b><small></small></div>
@@ -6320,7 +6322,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           const h = $('.hd h1', S),
             p = $('.hd p', S);
           if (h) h.textContent = t === 'lect' ? 'المحاضرات' : 'الامتحانات';
-          if (p) p.textContent = t === 'lect' ? '' : 'اختر الامتحان الذي تريد حلّه'
+          if (p) p.textContent = t === 'lect' ? '' : 'اختر الامتحان وحلّه'
         }
         document.addEventListener('click', e => {
           const tb = e.target.closest('#mtabs [data-mt]');
@@ -14772,7 +14774,7 @@ ${JIN_ABOUT_OMAR_EXTRA}
         S.dataset.mt = 'ex';
         var h = S.querySelector('.hd h1'), p = S.querySelector('.hd p');
         if (h) h.textContent = 'الامتحانات';
-        if (p) p.textContent = 'اختر الامتحان الذي تريد حلّه';
+        if (p) p.textContent = 'اختر الامتحان وحلّه';
       }
     }
   }
