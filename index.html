@@ -563,7 +563,6 @@ body.dark #s-login label input{color:#eef0ff}
 #s-login .lx, #s-login .lg{transition:translate .25s ease-out}
 #s-login .lwm{cursor:pointer}
 #s-login .lx i{cursor:pointer}
-.ph .s.xo{display:block;z-index:3;pointer-events:none;background:none !important}
 #s-login:has(.lc.sm) .lh{min-height:0 !important}
 #s-login:has(.lc.sm) .lx{display:none !important}
 #s-login:has(.lc.sm) .lg{font-size:46px !important;line-height:1 !important;margin:6px 0 0 !important}
@@ -1529,7 +1528,7 @@ body.dark .wr li b{color:#eef0ff}
 .wr li{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mu);padding-top:10px;border-top:1px solid #e8ecf6}
 .wr li b{color:var(--pt);font-size:15px}
 body.dark .wr li{border-color:#2d3566}
-#s-chat.on{display:flex !important;flex-direction:column}
+#s-chat:is(.on,.xo){display:flex !important;flex-direction:column}
 #s-chat .sc{position:relative !important;inset:auto !important;flex:1 1 auto;min-height:0;display:block !important;padding:30px 44px 14px !important}
 #s-chat .sc>*{max-width:880px;margin-inline:auto !important}
 #s-chat .sc>.hd{margin-bottom:16px !important}
@@ -1690,7 +1689,7 @@ body:not([data-s=login]) #s-profile .pfs, body:not([data-s=login]) #s-profile .p
 body:not([data-s=login]) .idx, body:not([data-s=login]) .idxb{display:none!important}
 body:not([data-s=login]) .ph{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;border-radius:0!important;box-shadow:none!important;background:#eef2f8!important;overflow:hidden!important}
 body:not([data-s=login]) .ph .s:not(#s-exams,#s-login){display:none!important;position:absolute!important;inset:0 288px 0 0!important;overflow:hidden!important;background:#f7f9fc!important}
-body:not([data-s=login]) .ph .s.on:not(#s-login){display:block!important}
+body:not([data-s=login]) .ph .s:is(.on,.xo):not(#s-login){display:block!important}
 body:not([data-s=login]) .ph .s:not(#s-exams,#s-login) .sc{position:absolute!important;inset:0!important;display:block!important;overflow-y:auto!important;padding:44px clamp(28px,5vw,76px) 64px!important;background:transparent!important}
 body:not([data-s=login]) .ph .s:not(#s-exams,#s-login) .sc>.hd{display:flex!important;position:relative!important;align-items:center!important;justify-content:space-between!important;min-height:82px!important;height:auto!important;margin:0 0 26px!important;padding:0 0 22px!important;border-bottom:1px solid #e1e7f2!important;direction:rtl!important}
 body:not([data-s=login]) .ph .s:not(#s-exams,#s-login) .sc>.hd>div:first-child{order:initial!important;flex:initial!important;padding:0!important}
@@ -1743,7 +1742,7 @@ body.dark:not([data-s=login]) .ph .s:not(#s-exams,#s-login) .sc>.hd{border-color
 body.dark:not([data-s=login]) .ph .s:not(#s-exams,#s-login) .sc>.hd h1{color:#f5f7ff!important}
 body.dark:not([data-s=login]) .ph .s:not(#s-exams,#s-login) .sc>.hd p{color:#aab4dc!important}
 body.dark:not([data-s=login]) .ph .s:not(#s-exams,#s-login) .sc>.hd .bel{background:#1a2147!important;border-color:#2a3263!important;color:#dfe5ff!important}}
-html body .ph .s.xo:not(#s-login){display:block!important;background:none!important;z-index:3;pointer-events:none}
+.ph .s.xo{display:block;z-index:3;pointer-events:none}
 #s-exams{--x-card:#fff;--x-ink:#141a33;--x-mu:#68728f;--x-ln:#e2e7f3;--x-soft:#e9edf8;--x-ac:var(--acc-alt);--x-ac2:var(--acc-2);--x-ring:#e6eaf5;--x-sh:0 10px 24px -18px #0e1d4acc}
 body.dark #s-exams{--x-card:#161c3b;--x-ink:#eef0ff;--x-mu:#a3acd1;--x-ln:#283060;--x-soft:#10163a;--x-ring:#2a3263;--x-sh:0 10px 24px -16px #000}
 #s-exams .sc.xw{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;gap:12px;--rail:0px;--gut:max(14px,calc((100% - var(--rail) - 1180px)/2));padding:max(14px,env(safe-area-inset-top)) calc(var(--rail) + var(--gut)) calc(118px + env(safe-area-inset-bottom)) var(--gut);color:var(--x-ink)}
@@ -1992,8 +1991,8 @@ body.dark #s-jin{
  --ji:#F2F1FF; --jm:#9C99B6; --jl:#26263A; --js:#141420; --jb:#08080F;
  --ja:#A79BFF; --jas:#1B1A31; --jag:linear-gradient(140deg,#A99CFF,#6E5BFF);
 }
-#s-jin.on{display:flex!important;flex-direction:column}
-html body[data-s] .ph #s-jin.s.s.on{display:flex!important;flex-direction:column}
+#s-jin:is(.on,.xo){display:flex!important;flex-direction:column}
+html body[data-s] .ph #s-jin.s.s:is(.on,.xo){display:flex!important;flex-direction:column}
 /* خلفية: ضوء واحد ورا الشاشة، مفيش أي حاجة تانية ملوّنة */
 #s-jin .jbg{display:block;position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;
  background:radial-gradient(120% 52% at 50% -8%, rgba(91,75,255,.10), rgba(91,75,255,0) 62%)}
@@ -2001,7 +2000,7 @@ body.dark #s-jin .jbg{background:radial-gradient(120% 52% at 50% -8%, rgba(167,1
 #s-jin .jbg i{display:none}
 #s-jin .sc{position:relative;z-index:1;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:clip;overscroll-behavior:contain;
  -webkit-overflow-scrolling:touch;padding:0 18px 8px;display:flex;flex-direction:column}
-html body[data-s] .ph #s-jin.s.s.on .sc.sc{position:relative!important;inset:auto!important;flex:1 1 auto;min-height:0;width:100%;
+html body[data-s] .ph #s-jin.s.s:is(.on,.xo) .sc.sc{position:relative!important;inset:auto!important;flex:1 1 auto;min-height:0;width:100%;
  height:auto!important;display:flex!important;flex-direction:column!important;overflow-y:auto!important;padding:0 18px 8px!important;background:transparent!important}
 /* ── الهيدر ── */
 #s-jin .jtop{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:16px 0 12px;
@@ -2102,7 +2101,7 @@ html body[data-s] .ph #s-jin.s.s.on .sc.sc{position:relative!important;inset:aut
 /* ── الكومبوزر ── */
 #s-jin .ib.dkb{position:relative;flex:none;display:flex;align-items:center;gap:6px;height:auto;padding:5px 5px 5px 12px;
  border-radius:99px;background:var(--js);border:1px solid var(--jl);box-shadow:none}
-html body[data-s] .ph #s-jin.s.s.on .ib.dkb.dkb{position:relative!important;inset:auto!important;flex:none;
+html body[data-s] .ph #s-jin.s.s:is(.on,.xo) .ib.dkb.dkb{position:relative!important;inset:auto!important;flex:none;
  width:calc(100% - 36px)!important;margin:6px 18px 92px!important;left:auto!important;right:auto!important;bottom:auto!important}
 #s-jin .ib.dkb:focus-within{border-color:var(--ja);box-shadow:none}
 #s-jin .ib input{flex:1;height:40px;padding:0 4px;font-size:13.5px;font-family:inherit;font-weight:500;
@@ -3572,9 +3571,11 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
         };
         window.onGo = id => {
           flushX();
-          _og && _og(id);
           const prev = last;
           last = id;
+          const from = TAB.indexOf(tb(prev)), to = TAB.indexOf(tb(id));
+          if (from >= 0 && to >= 0 && from !== to) $('#s-' + prev).classList.add('xo');
+          _og && _og(id);
           if ((prev === 'login' || prev === '') && id === 'exams') {
             /* لو شاشة التحميل لسه فوق: الدخول بيستنى لحد ما تتشال، وإلا بيشتغل فوراً */
             if (window.bootUp && window.bootUp()) window._pendEnter = 1; else enter();
