@@ -2182,7 +2182,30 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}@keyframes ahIn{from{o
   --acc-1a:#2d5bff1a;--acc-14:#2d5bff14;--acc-0f:#2d5bff0f;
   --acc2-cc:#8a5cffcc;--acc2-66:#8a5cff66;--acc2-55:#8a5cff55;--acc2-40:#8a5cff40;--acc2-2e:#8a5cff2e;
 }</style>
-<link rel='preconnect' href='https://fonts.gstatic.com' crossorigin></head>
+<link rel='preconnect' href='https://fonts.gstatic.com' crossorigin><style id="tban-inflow">
+/* رسالة المعلم: شريط رفيع جوه الشاشة تحت الهيدر — مش فوق الهيدر ولا فوق كارت السلايدر */
+.ph .tban.inflow,.ph .tban.inflow:not(.on){position:static!important;top:auto!important;left:auto!important;right:auto!important;z-index:auto!important;
+  margin:0;padding:0 12px;gap:9px;align-items:center;border-radius:16px;transform:none!important;
+  box-shadow:0 10px 24px -20px #101d5777;overflow:hidden;max-height:0;opacity:0;visibility:visible!important;
+  transition:max-height .34s cubic-bezier(.2,.9,.25,1),opacity .26s,padding .34s,margin .34s!important}
+.ph .tban.inflow.on{max-height:110px;opacity:1;padding:9px 12px;margin:8px 0 6px}
+.ph .tban.inflow:not(.on){border-width:0!important;min-height:0!important;height:0!important}
+.ph .tban.inflow:not(.on)>*{visibility:hidden}
+.tban.inflow .ani2{width:30px;height:30px;border-radius:10px}
+.tban.inflow .ani2 .ic{width:16px;height:16px}
+.tban.inflow .f1{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;min-width:0}
+.tban.inflow .f1>b{grid-column:1;grid-row:1;font-size:11.5px;line-height:1.4}
+.tban.inflow .f1>p{grid-column:1;grid-row:2;font-size:12.5px;line-height:1.55;margin:1px 0 0;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tban.inflow .f1>button{grid-column:2;grid-row:1/span 2;font-size:11.5px;font-weight:800;padding:7px 16px;border-radius:99px;flex:none}
+.tban.inflow .tban-bar{border-radius:0 0 16px 16px}
+</style>
+<style id="warm-css">
+/* تسخين الشاشات: بتترسم مرة واحدة وهى مستخبية، فأول ما تفتحها بتبقى جاهزة */
+html.warming .s.warm{display:block!important;position:absolute!important;inset:0!important;
+  z-index:-2!important;opacity:.015!important;visibility:visible!important;pointer-events:none!important}
+</style>
+</head>
   <body>
   <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">كل اللي يحتاجه الطالب للدرجات النهائية في مكان واحد: محاضرات منظمة، امتحانات تفاعلية، ونظام متابعة. تابع وتقدّم وشاهد مع BY HIM.</p>
 <div id="boot" role="status" aria-live="polite"><div class="g-seal" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="48"/><circle class="r" cx="50" cy="50" r="40"/></svg><b>BH</b></div><b class="g-name">BY HIM</b><span class="g-sub">منصة الامتحانات</span><small></small><button type="button" hidden onclick="location.reload()">إعادة المحاولة</button></div><div id="boot2" role="status" aria-live="polite" style="display:none"><div class="g-card"><strong>أهلاً بك في BY HIM</strong><ul><li><i style="--n:0">✓</i>تم تسجيل بياناتك</li><li><i style="--n:1">✓</i>تم فتح حسابك</li><li><i></i>جاري تجهيز الامتحانات</li></ul><span class="g-bar"></span></div></div><script id="boot-ctrl">
@@ -3926,10 +3949,29 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}@keyframes ahIn{from{o
 
         let banPend = null, banShownAt = 0;
         const inExamNow = () => { const e = document.getElementById('s-exam'); return !!(e && e.classList.contains('on')) };
+        /* الرسالة بتقعد جوه الشاشة تحت الهيدر مش فوقه، وبترجع مكانها لما تقفل */
+        function banPlace() {
+          try {
+            const scr = document.querySelector('.s.on');
+            const sc = scr && (scr.querySelector('.sc') || scr.querySelector('.sv'));
+            if (!sc) return false;
+            const hd = sc.querySelector(':scope > header') || sc.querySelector(':scope > .hd');
+            if (!hd) return false;
+            if (ban.parentNode !== sc || ban.previousElementSibling !== hd) hd.insertAdjacentElement('afterend', ban);
+            ban.classList.add('inflow');
+            return true;
+          } catch (e) { return false }
+        }
         function banHide() {
           clearTimeout(banT);
           ban.classList.remove('on');
-          setTimeout(() => { if (!ban.classList.contains('on')) ban.style.display = 'none' }, 420)
+          setTimeout(() => {
+            if (!ban.classList.contains('on')) {
+              if (!ban.classList.contains('inflow')) ban.style.display = 'none';
+              ban.classList.remove('inflow');
+              if (ban.parentNode !== document.querySelector('.ph')) document.querySelector('.ph').appendChild(ban);
+            }
+          }, 620)
         }
         function banner(t, m, red) {
           /* على شاشة الامتحانات الرسالة بتظهر كارت جوه الشاشة نفسها، فالتوست الطاير
@@ -3937,6 +3979,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}@keyframes ahIn{from{o
           if (inExamNow() || (document.body.dataset.s === 'exams')) { banPend = { t: t, m: m, red: red }; return }
           banPend = null;
           ban.style.display = '';
+          banPlace();
           $('b', ban).textContent = t;
           $('p', ban).textContent = m;
           ban.classList.toggle('red', !!red);
@@ -3946,8 +3989,14 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}@keyframes ahIn{from{o
           banShownAt = Date.now()
         }
         setInterval(() => { if (banPend && !inExamNow() && document.body.dataset.s !== 'exams') { const p = banPend; banPend = null; banner(p.t, p.m, p.red) } }, 1200);
-        setInterval(() => { if (banShownAt && ban.classList.contains('on') && Date.now() - banShownAt > 6000) { banShownAt = 0; banHide() } }, 500);
+        setInterval(() => { if (banShownAt && ban.classList.contains('on') && !ban.classList.contains('inflow') && Date.now() - banShownAt > 6000) { banShownAt = 0; banHide() } }, 500);
         $('button', ban).onclick = () => banHide();
+        /* لو الشاشة اتغيّرت والرسالة لسه ظاهرة، تنقل معاها تحت الهيدر الجديد */
+        try {
+          new MutationObserver(() => {
+            if (ban.classList.contains('on')) { if (!banPlace()) { ban.classList.remove('inflow'); document.querySelector('.ph').appendChild(ban) } }
+          }).observe(document.body, { attributes: true, attributeFilter: ['data-s'] });
+        } catch (e) {}
         const cleanT = t => String(t).replace(/^(رسالة من المعلم|إعلان جديد)\s*[:：]\s*/, '');
 
         function bannerT(t) {
@@ -16620,6 +16669,49 @@ body.dark .esw-b::before{background:repeating-linear-gradient(180deg,rgba(255,25
 body.dark .esw-b::after{background:linear-gradient(90deg,transparent 0,transparent calc(100% - 26px),rgba(255,150,140,.20) calc(100% - 26px),rgba(255,150,140,.20) calc(100% - 25px),transparent calc(100% - 25px))!important}
 body.dark .esst{color:#e9eefb!important}</style>
 
+<script id="warm-tabs">
+/* تسخين أول استخدام: كل شاشة بتتحسب مرة واحدة (style + layout + paint + أنيميشن)
+   وهى مستخبية ورا الشاشة الحالية، عشان أول تبديل يبقى سلس زي التاني. */
+(function () {
+  var started = 0;
+  function warm() {
+    if (started) return; started = 1;
+    var html = document.documentElement;
+    var screens = [].slice.call(document.querySelectorAll('.s')).filter(function (s) {
+      return s.id !== 's-login' && !s.classList.contains('on');
+    });
+    var i = 0;
+    html.classList.add('warming');
+    function step() {
+      if (i >= screens.length) { html.classList.remove('warming'); return; }
+      var s = screens[i++];
+      try {
+        s.classList.add('warm');
+        void s.offsetWidth;
+        var all = s.querySelectorAll('*');
+        for (var k = 0; k < all.length; k++) { void all[k].offsetWidth; }
+        s.getBoundingClientRect();
+        /* تسخين ماكينة الأنيميشن: إنشاء وإلغاء فورى، مفيش حركة ظاهرة */
+        var a = s.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 1 });
+        a.cancel();
+      } catch (e) {}
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          s.classList.remove('warm');
+          setTimeout(step, 40);
+        });
+      });
+    }
+    step();
+  }
+  function ready() {
+    if (!document.body.classList.contains('booted')) return setTimeout(ready, 300);
+    if (!document.querySelectorAll('#s-exams .eg > *').length) return setTimeout(ready, 300);
+    setTimeout(warm, 900);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
+})();
+</script>
 </body>
 </html>
 
