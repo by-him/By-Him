@@ -3541,6 +3541,21 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           });
           return r
         };
+        /* خلفية الشاشة بتتلاشى بنعومة بدل ما تظهر أو تختفي فجأة */
+        let bgUndo = [];
+        const bgFade = (scr, from, to, box) => {
+          const c = getComputedStyle(scr);
+          if (c.backgroundImage === 'none' && c.backgroundColor === 'rgba(0, 0, 0, 0)') return;
+          const l = document.createElement('div');
+          l.setAttribute('aria-hidden', 'true');
+          l.style.cssText = 'position:absolute;pointer-events:none;top:' + box.offsetTop + 'px;left:' + box.offsetLeft + 'px;width:' + box.offsetWidth + 'px;height:' + box.offsetHeight + 'px';
+          ['backgroundColor', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat'].forEach(k => l.style[k] = c[k]);
+          scr.parentNode.insertBefore(l, scr.parentNode.firstChild);
+          const was = scr.style.cssText;
+          scr.style.setProperty('background', 'none', 'important');
+          l.animate([{ opacity: from }, { opacity: to }], { duration: 600, easing: 'ease-in-out', fill: 'both' });
+          bgUndo.push(() => { scr.style.cssText = was; l.remove() })
+        };
         const _og = window.onGo;
         let last = '';
         const flushX = () => {
@@ -3552,7 +3567,8 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
               x.cancel()
             } catch (_) {}
           });
-          window._xa = []
+          window._xa = [];
+          bgUndo.splice(0).forEach(f => f())
         };
         window.onGo = id => {
           flushX();
@@ -3570,10 +3586,17 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           const dir = b > a ? 1 : -1,
             old = $('#s-' + prev),
             neu = $('#s-' + id);
+          bgFade(old, 1, 0, neu);
+          bgFade(neu, 0, 1, neu);
           old.classList.add('xo');
           try {
             document.documentElement.classList.add('is-anim');
-            window._xa = [...slide(blocks(old), dir, 1, 0), ...slide(blocks(neu), dir, 0, 160)];
+            const move = (scr, out, base) => {
+              const all = blocks(scr), bg = all.filter(e => e.classList.contains('jbg'));
+              return [...slide(all.filter(e => !bg.includes(e)), dir, out, base),
+                ...bg.map(e => e.animate([{ opacity: out ? 1 : 0 }, { opacity: out ? 0 : 1 }], { duration: 600, easing: 'ease-in-out', fill: 'both' }))]
+            };
+            window._xa = [...move(old, 1, 0), ...move(neu, 0, 160)];
             window._xt = setTimeout(flushX, 1400)
           } catch (er) {
             flushX()
