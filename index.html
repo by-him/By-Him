@@ -3599,6 +3599,9 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
                 ...bg.map(e => e.animate([{ opacity: out ? 1 : 0 }, { opacity: out ? 0 : 1 }], { duration: 600, easing: 'ease-in-out', fill: 'both' }))]
             };
             neu.querySelectorAll('.msgs > *').forEach(e => e.getAnimations().forEach(a => a.finish()));
+            /* حركة «rise» بتظهر أول زيارة بس، وبعدها كفاية حركة التنقل */
+            if (neu.dataset.seen) neu.getAnimations({ subtree: true }).filter(a => a.animationName === 'rise').forEach(a => a.finish());
+            neu.dataset.seen = '1';
             window._xa = [...move(old, 1, 0), ...move(neu, 0, 160)];
             window._xt = setTimeout(flushX, 1400)
           } catch (er) {
