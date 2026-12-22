@@ -2715,7 +2715,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
         function mode(m) {
           if (!card || !q) return;
           if (m === 'quick') { card.style.display = 'none'; q.style.display = '' }
-          else { q.style.display = 'none'; card.style.display = '' }
+          else { q.style.display = 'none'; card.style.display = 'flex' }
         }
         try { if (window.__SLMODE_P) window.__SLMODE_P.then(mode) } catch (e) {}
 
@@ -11231,7 +11231,7 @@ function hxStart() {
           if (!lc0) return;
           if (QMODE !== 'quick') {
             if (QCARD) QCARD.style.display = 'none';
-            lc0.style.display = '';
+            lc0.style.display = 'flex';
             return
           }
           const d = qBuild();
