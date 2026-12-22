@@ -79,21 +79,15 @@
 
   async function call(body) {
     try {
-      let response, data;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        response = await _fetch(API, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(body)
-        });
-        data = await response.json();
-        const message = String(data?.error?.message || "");
-        const retryable = response.status === 503 || response.status === 429 || /high demand|overloaded|unavailable|quota/i.test(message);
-        if (!retryable || attempt === 2) break;
-        await new Promise((resolve) => setTimeout(resolve, 1200));
-      }
+      const response = await _fetch(API, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+      });
+
+      const data = await response.json();
 
       if (!response.ok || data.error) {
         return bad(
@@ -8135,6 +8129,9 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
 • diagnosis حد أقصى 3، weaknesses حد أقصى 3 مرتبين من الأخطر، plan من 3 إلى 4 خطوات (10 إلى 25 دقيقة لكل خطوة)، practice سؤالين بالظبط.
 • لو مفيش أخطاء تفصيلية: خلي diagnosis و weaknesses و practice فاضيين وركز على الدرجات والاتجاه والوقت والخطة.
 • prediction مدى ضيق وواقعي (فرق لا يزيد عن 10 نقط بين الطرفين). next_goal رفع بسيط من 3 لـ 10 نقط.
+• summary جملتين قصار بس (حد أقصى 25 كلمة) فيهم أهم حقيقة وأهم خطوة.
+• في evidence علّمه المعلومة نفسها: اشرح الفكرة أو القاعدة اللي غلط فيها، وإزاي يفكر في السؤال المرة الجاية.
+• استخدم unanswered و repeated_mistakes و seconds_per_question عشان تفرّق بين إنه مش عارف أو مستعجل أو سايب السؤال.
 • ممنوع إيموجي وممنوع ماركداون. لهجة مصرية بسيطة ومباشرة وودودة من غير مجاملة زيادة.`;
 
           function rzData(s, A) {
@@ -8177,6 +8174,9 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
                   type: w.cat || null
                 }))
               })),
+              unanswered: A.miss.filter(w => !w.mine).length,
+              repeated_mistakes: Object.entries(A.miss.reduce((m, w) => { const q = String(w.q || '').slice(0, 100); m[q] = (m[q] || 0) + 1; return m }, {})).filter(x => x[1] > 1).slice(0, 5).map(([question, times]) => ({ question, times })),
+              seconds_per_question: h.slice(-10).filter(x => x.dur > 0 && x.total).map(x => ({ exam: x.title, seconds: Math.round(x.dur / x.total), score: x.score })),
               mistake_types: A.rank.map(([t, c]) => ({
                 type: t,
                 count: c
@@ -8222,7 +8222,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
               Z.obj = obj;
               Z.st = 'done';
               try {
-                localStorage.setItem('byh_ai3_' + k, JSON.stringify(obj))
+                localStorage.setItem('byh_ai4_' + k, JSON.stringify(obj))
               } catch (e) {}
             } catch (e) {
               if (k !== Z.key) return;
@@ -8365,8 +8365,8 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             const tr = /صاعد/.test(trn) ? '<i class="fa-solid fa-arrow-trend-up emi"></i> صاعد' : /هابط/.test(trn) ? '<i class="fa-solid fa-arrow-trend-down emi"></i> هابط' : /ثابت/.test(trn) ? '<i class="fa-solid fa-arrow-right emi"></i> ثابت' : '';
             const sub = Z.st === 'loading' ? 'بيفكر بعمق في نتايجك...' : done ? 'تحليل مبني على ' + n + (n === 1 ? ' محاولة' : n === 2 ? ' محاولتين' : ' محاولات') : Z.st === 'error' ? 'مقدرش يكمل التحليل' : 'جاهز يحلل';
             let h = '<div class="rz-jhd"><span class="rz-orb' + (Z.st === 'loading' ? ' sp' : '') + '"></span><div><b>تحليل JIN العميق</b><small>' + sub + '</small></div><div class="rz-tags">' + (lv ? '<span class="rz-tag ' + lc + '">' + esc(lv) + '</span>' : '') + (tr ? '<span class="rz-tag n">' + tr + '</span>' : '') + '</div></div>';
-            if (A.ins.length) h += '<div class="rz-q">' + A.ins.map(x => '<div style="--c:' + x.c + '"><i></i><span>' + esc(x.t) + '</span></div>').join('') + '</div>';
-            if (Z.st === 'loading') {
+            if (!done && A.ins.length) h += '<div class="rz-q">' + A.ins.slice(0, 2).map(x => '<div style="--c:' + x.c + '"><i></i><span>' + esc(x.t) + '</span></div>').join('') + '</div>';
+        if (Z.st === 'loading') {
               const st = [{
                 b: 'قريت ' + n + (n === 1 ? ' محاولة' : n === 2 ? ' محاولتين' : ' محاولات'),
                 e: 'من أول امتحان لآخر واحد'
@@ -8393,28 +8393,31 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             }
             if (Z.st === 'error') h += '<div class="rz-err">' + esc(Z.err || 'جرّب تاني بعد شوية') + '</div>';
             if (done) {
-              h += '<div class="rz-body"><div class="full">' + (o.headline ? '<h3 class="rz-jh">' + esc(o.headline) + '</h3>' : '') + (o.summary ? '<p class="rz-js">' + esc(o.summary) + '</p>' : '');
-              const pr = (o.prediction && o.prediction.range) || (A.pred ? A.pred[0] + '-' + A.pred[1] : '');
-              if (pr) h += '<div class="rz-pred"><span class="n">' + esc(pr) + '%</span><div><small>توقع JIN للامتحان الجاي</small><p>' + esc((o.prediction && o.prediction.condition) || 'لو كملت بنفس المستوى وراجعت أخطاءك') + '</p></div></div>';
-              h += '</div><div>';
-              if (o.diagnosis.length) h += '<div class="rz-sub">السبب ورا أخطاءك</div><div class="rz-dg">' + o.diagnosis.map(d => '<div><b>' + esc(d.pattern) + '</b>' + esc(d.evidence) + '</div>').join('') + '</div>';
-              if (o.strengths.length) h += '<div class="rz-sub">نقط قوتك</div><div class="rz-chips">' + o.strengths.map(x => '<span>' + esc(x) + '</span>').join('') + '</div>';
-              if (o.weaknesses.length) h += '<div class="rz-sub">محتاج تشتغل عليه</div><div class="rz-acc">' + o.weaknesses.map((w, i) => '<div class="' + (RZ.open['w' + i] ? 'on' : '') + '"><button type="button" data-rz="tog" data-v="w' + i + '"><span>' + esc(w.skill) + '</span><span class="sv">' + [1, 2, 3].map(j => '<i class="' + (j <= w.severity ? 'f' : '') + '"></i>').join('') + '</span></button><div class="bd">' + (w.why ? '<p>' + esc(w.why) + '</p>' : '') + (w.fix ? '<p class="fx">' + esc(w.fix) + '</p>' : '') + (w.drill ? '<div class="dr">تمرين النهارده: ' + esc(w.drill) + '</div>' : '') + '</div></div>').join('') + '</div>';
-              h += '</div><div>';
-              if (o.plan.length) h += '<div class="rz-sub">خطتك الجاية</div><div class="rz-plan">' + o.plan.map((p, i) => '<div><em>' + (i + 1) + '</em><div style="flex:1;min-width:0"><span>' + esc(p.task) + '</span>' + (p.goal ? '<small>الهدف: ' + esc(p.goal) + '</small>' : '') + '</div>' + (p.mins ? '<u>' + p.mins + ' د</u>' : '') + '</div>').join('') + '</div>';
-              if (o.practice.length) h += '<div class="rz-sub">تدريب من JIN على أضعف نقطة</div><div class="rz-pr">' + o.practice.map((p, i) => '<div class="' + (RZ.open['p' + i] ? 'on' : '') + '"><div class="q">' + esc(p.q) + '</div><button type="button" class="rv" data-rz="pr" data-v="' + i + '">اعرض الإجابة</button><div class="an"><b>' + esc(p.a) + '</b>' + (p.why ? '<br>' + esc(p.why) : '') + '</div></div>').join('') + '</div>';
-              h += '</div><div class="full">';
-              if (o.next_goal) h += '<div class="rz-goal"><small>هدفك للامتحان الجاي</small><b>' + esc(o.next_goal) + '</b></div>';
-              if (o.tip) h += '<p class="rz-tip">' + esc(o.tip) + '</p>';
-              h += '</div></div>'
-            }
-            const top = A.miss.length ? A.miss.slice().sort((x, y) => y.t - x.t)[0] : null;
+          const all = !!RZ.open.all,
+            src = o.diagnosis.length ? o.diagnosis.map(d => [d.pattern, d.evidence]) : o.weaknesses.map(w => [w.skill, w.why]),
+            sub = t => '<div class="rz-sub">' + t + '</div>';
+          h += '<div class="rz-body"><div class="full">';
+          if (!all) h += '<p class="rz-2l">' + esc(o.summary || o.headline) + '</p>';
+          else {
+            h += '<h3 class="rz-jh">' + esc(o.headline) + '</h3><p class="rz-js">' + esc(o.summary) + '</p>';
+            if (src.length) h += sub('ليه بتغلط؟') + '<div class="rz-dg">' + src.map(p => '<div><b>' + esc(p[0]) + '</b>' + esc(p[1] || '') + '</div>').join('') + '</div>';
+          }
+          if (all) {
+            if (o.strengths.length) h += sub('نقط قوتك') + '<div class="rz-chips">' + o.strengths.map(x => '<span>' + esc(x) + '</span>').join('') + '</div>';
+            if (o.plan.length) h += sub('خطتك') + '<div class="rz-plan">' + o.plan.map((p, i) => '<div><em>' + (i + 1) + '</em><div style="flex:1;min-width:0"><span>' + esc(p.task) + '</span>' + (p.goal ? '<small>الهدف: ' + esc(p.goal) + '</small>' : '') + '</div>' + (p.mins ? '<u>' + esc(p.mins) + ' د</u>' : '') + '</div>').join('') + '</div>';
+            if (o.practice.length) h += sub('تدريب من JIN') + '<div class="rz-pr">' + o.practice.map((p, i) => '<div class="' + (RZ.open['p' + i] ? 'on' : '') + '"><div class="q">' + esc(p.q) + '</div><button type="button" class="rv" data-rz="pr" data-v="' + i + '">اعرض الإجابة</button><div class="an"><b>' + esc(p.a) + '</b>' + (p.why ? '<br>' + esc(p.why) : '') + '</div></div>').join('') + '</div>';
+            if (o.next_goal) h += '<div class="rz-goal"><small>هدفك الجاي</small><b>' + esc(o.next_goal) + '</b></div>';
+            if (o.tip) h += '<p class="rz-tip">' + esc(o.tip) + '</p>';
+          }
+          h += '</div></div><button type="button" class="rz-more" data-rz="tog" data-v="all" aria-expanded="' + all + '">' + (all ? 'اقفل التفاصيل' : 'عايز تعرف أكتر؟') + '</button>'
+        }
+        const top = A.miss.length ? A.miss.slice().sort((x, y) => y.t - x.t)[0] : null;
             const qs = [];
             qs.push(['اعمللي خطة مذاكرة لأسبوع على حسب نتايجي', 1]);
             if (A.rank.length) qs.push(['اديني 5 أسئلة تدريب على ' + A.rank[0][0] + ' وصححهم لي', 0]);
             if (top) qs.push(['اشرح لي ليه إجابتي غلط في السؤال ده: "' + rzCut(top.q, 90) + '" أنا جاوبت "' + rzCut(top.mine || 'من غير إجابة', 40) + '" والصح "' + rzCut(top.right, 40) + '"', 0]);
             if (n > 1) qs.push(['إيه اللي اتغير في مستواي من أول امتحان لآخر واحد؟', 0]);
-            h += '<div class="rz-ask">' + qs.slice(0, 4).map(q => '<button type="button" class="' + (q[1] ? 'main' : '') + '" data-rz="ask" data-v="' + rzA(q[0]) + '">' + esc(rzCut(q[0], 52)) + '</button>').join('') + '<button type="button" data-rz="ai">' + (Z.st === 'error' ? 'جرّب التحليل تاني' : 'حلّل تاني') + '</button></div>';
+            if (!done || RZ.open.all) h += '<div class="rz-ask">' + qs.slice(0, 2).map(q => '<button type="button" class="' + (q[1] ? 'main' : '') + '" data-rz="ask" data-v="' + rzA(q[0]) + '">' + esc(rzCut(q[0], 52)) + '</button>').join('') + '<button type="button" data-rz="ai">' + (Z.st === 'error' ? 'جرّب التحليل تاني' : 'حلّل تاني') + '</button></div>';
             return h
           }
 
@@ -8455,7 +8458,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
               Z.obj = null;
               Z.err = '';
               try {
-                const c = JSON.parse(localStorage.getItem('byh_ai3_' + key) || 'null');
+                const c = JSON.parse(localStorage.getItem('byh_ai4_' + key) || 'null');
                 if (c && (c.headline || c.summary)) {
                   Z.obj = c;
                   Z.st = 'done'
@@ -8497,7 +8500,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             put('rzChart', n ? '<h3 class="rzh">منحنى تطورك<em>' + (n > 10 ? 'آخر 10 محاولات' : n + (n === 1 ? ' محاولة' : ' محاولات')) + '</em></h3>' + rzChartHtml(h, si) + '<div class="rz-leg"><span><i></i>متوسطك ' + Math.round(a10.reduce((p, x) => p + x.score, 0) / a10.length) + '%</span><span>اضغط على نقطة لتفاصيلها</span></div><div class="rz-sel"><span class="b" style="color:' + rzCol(sx.score) + '">' + sx.score + '%</span><div><b class="t">' + esc(sx.title) + '</b><small>' + ago(sx.time) + (sx.dur ? ' · ' + rzMM(sx.dur) : '') + '</small></div>' + (sd !== null ? '<span class="rz-d ' + (sd > 0 ? 'up' : sd < 0 ? 'dn' : 'eq') + '">' + (sd > 0 ? '+' : '') + sd + '</span>' : '') + '</div>' : '', !n);
             /* mistake types */
             const pal = ['#ff6a55', '#ffb84d', '#8a5cff', '#4b63ff', '#19c39a'];
-            put('rzTypes', A.rank.length ? '<h3 class="rzh">أخطاؤك حسب النوع<em>' + A.miss.length + ' غلطة</em></h3><div class="rz-ty">' + A.rank.slice(0, 6).map(([k, c], i) => '<div style="--c:' + pal[i % 5] + '"><span title="' + esc(k) + '">' + esc(k) + '</span><u><i style="width:' + Math.max(6, Math.round(c / A.rank[0][1] * 100)) + '%"></i></u><em>' + c + '</em></div>').join('') + '</div><p class="rz-note">أكتر حاجة بتوقعك: <b>' + esc(A.rank[0][0]) + '</b> (' + Math.round(A.rank[0][1] / A.miss.length * 100) + '% من غلطاتك). التصنيف تقريبي.</p>' : '<h3 class="rzh">أخطاؤك حسب النوع</h3><p class="rz-note" style="margin:0">لسه مفيش أخطاء متسجلة بالتفصيل. من أول امتحان جاي هتشوف هنا أكتر الأنواع اللي بتوقعك.</p>', !n);
+            put('rzTypes', A.rank.length ? '<h3 class="rzh">أخطاؤك حسب النوع<em>' + A.miss.length + ' غلطة</em></h3><div class="rz-ty">' + A.rank.slice(0, 6).map(([k, c], i) => '<div style="--c:' + pal[i % 5] + '"><span title="' + esc(k) + '">' + esc(k) + '</span><u><i style="width:' + Math.max(6, Math.round(c / A.rank[0][1] * 100)) + '%"></i></u><em>' + c + '</em></div>').join('') + '</div><p class="rz-note">أكتر حاجة بتوقعك: <b>' + esc(A.rank[0][0]) + '</b> (' + Math.round(A.rank[0][1] / A.miss.length * 100) + '% من غلطاتك). التصنيف تقريبي.</p>' : '<h3 class="rzh">أخطاؤك حسب النوع</h3><p class="rz-note" style="margin:0">لسه مفيش أخطاء متسجلة بالتفصيل. من أول امتحان جاي هتشوف هنا أكتر الأنواع اللي بتوقعك.</p>', A.rank.length < 2);
             /* review */
             const det = h.filter(x => x.total && (x.wrong || x.ok === x.total)),
               wm = det.filter(x => (x.wrong || []).length).slice().reverse().slice(0, 6);
@@ -17387,6 +17390,20 @@ body.dark .esw-b::after{background:linear-gradient(90deg,transparent 0,transpare
 body.dark .esst{color:#e9eefb!important}
 </style>
 
+<style>
+#s-results #rzJin{border:1.5px solid transparent;background:linear-gradient(var(--jbg,#fff),var(--jbg,#fff)) padding-box,linear-gradient(135deg,#6b5cff,#ff6ab0 55%,#4b63ff) border-box}
+.dark #s-results #rzJin{--jbg:#141a3d}
+#s-results .rz-2l{margin:0;font-size:15px;line-height:1.8;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#s-results #rzJin [data-v="all"]{width:100%;margin-top:12px;padding:12px;border:0;border-radius:14px;background:linear-gradient(135deg,#6b5cff,#4b63ff);color:#fff;font-weight:800}
+</style>
+<style id="perf-lite">
+/* تأثيرات الزينة ثابتة شكلاً، من غير حركة */
+#s-exams .ec-lq::before,#s-exams .ec-lq::after,.orb,.orb::before,.nb.jn .jt .s2,#s-exams .ec.ec-open .ec-st::before,#s-exams .ec[data-k=rev] .ec-ic{animation:none!important}
+/* الشاشات المستخبية مبتحركش حاجة */
+.s:not(.on) *,.s:not(.on) *::before,.s:not(.on) *::after{animation-play-state:paused!important}
+/* زجاج الكروت تقيل وقت السكرول */
+#s-exams .ec-gp,#s-exams .ec-st,#s-exams .ec-ic,#s-exams .hdu,#s-exams .exs-tag{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+</style>
 </body>
 </html>
 
