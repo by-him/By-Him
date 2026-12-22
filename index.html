@@ -1622,7 +1622,7 @@ body[data-s=login] #tbar, body[data-s=login] .nv{display:none!important}
 #boot .slot{width:230px;height:8px;margin:0 auto 12px;border-radius:0 0 8px 8px;background:#000;transition:box-shadow .3s}
 #boot.ready .slot{box-shadow:0 0 22px 4px #19c39a;animation:gl 1s infinite alternate}@keyframes gl{to{box-shadow:0 0 6px #19c39a}}
 #boot .bar{height:4px;width:160px;margin:10px auto;border-radius:4px;background:#fff2;overflow:hidden}#boot .bar i{display:block;height:100%;width:0;background:#19c39a;transition:width .4s}
-#boot .win{position:absolute;inset:0;z-index:4;background:#19c39a;display:grid;place-content:center;font-size:56px;font-weight:700}
+#boot .win{position:absolute;inset:0;z-index:7;background:#19c39a;display:grid;place-content:center;font-size:56px;font-weight:700}
 #boot .dev{height:130px;background:linear-gradient(#2a3360,#141a38);box-shadow:0 -14px 34px #0004,inset 0 2px 0 #ffffff26}
 #boot .dev::after{content:"";position:absolute;top:30px;right:24px;width:10px;height:10px;border-radius:50%;background:#f29a1f;box-shadow:0 0 10px #f29a1f}
 #boot.ready .dev::after{background:#19c39a;box-shadow:0 0 12px 3px #19c39a}
@@ -1666,6 +1666,10 @@ body.dark .wu-th{background:var(--acc-2hi);color:#fff}
 #s-profile .pfl #themeToggle{display:flex!important}
 /* شاشة دخول واحدة: كارت الكود مخفي افتراضياً، والكارت السريع هو اللي بيظهر */
 #s-login .lc:not(.qlc){display:none}
+/* كارت واحد بس في أي حالة: الوضع بيتكتب في data-slmode من مكان واحد،
+   والـ CSS بيمنع ظهور الكارتين مع بعض مهما اتعارضت قراءة الإعدادات البدريّة مع قراءة التطبيق */
+#s-login[data-slmode="full"] #qlc{display:none!important}
+#s-login[data-slmode="quick"] .lc:not(.qlc){display:none!important}
 #themeToggle.locked{opacity:.55;filter:grayscale(1);cursor:not-allowed}
 #themeToggle.locked .sw{background:#c9cfda}
 body.dark #themeToggle.locked .sw{background:#3a4150}
@@ -2845,10 +2849,16 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           card = L && L.querySelector('.lc:not(.qlc)'),
           q = document.getElementById('qlc');
         function mode(m) {
-          if (!card || !q) return;
+          if (!L || !card || !q) return;
+          /* لو التطبيق قرا الإعداد من الداتابيز (المصدر الحقيقي) القيمة بتقفل،
+             فالقراءة البدريّة ما تقلبش الشاشة بعد كده */
+          if (window.__slModeLock) return;
+          m = m === 'quick' ? 'quick' : 'full';
+          L.dataset.slmode = m;
           if (m === 'quick') { card.style.display = 'none'; q.style.display = '' }
           else { q.style.display = 'none'; card.style.display = 'flex' }
         }
+        window.__slMode = mode;
         try { if (window.__SLMODE_P) window.__SLMODE_P.then(mode) } catch (e) {}
 
         /* زرار الدخول قبل ما التطبيق يجهّز: بنستنى جاهزيته بدل ما يبقى ميت */
@@ -11358,13 +11368,20 @@ function hxStart() {
           const L0 = $('#s-login'),
             lc0 = L0 && $('.lc:not(.qlc)', L0);
           if (!lc0) return;
+          window.__slModeLock = 1;
+          const pre = document.getElementById('qlc');
           if (QMODE !== 'quick') {
+            /* نقفل كارت التسجيل السريع نفسه — سواء التطبيق هو اللي بناه
+               أو الكارت اللي في الصفحة اللي ظهر من القراءة البدريّة للإعدادات */
             if (QCARD) QCARD.style.display = 'none';
+            if (pre) pre.style.display = 'none';
+            L0.dataset.slmode = 'full';
             lc0.style.display = 'flex';
             return
           }
           const d = qBuild();
           if (!d) return;
+          L0.dataset.slmode = 'quick';
           lc0.style.display = 'none';
           d.style.display = '';
           if (!QAUTO) { QAUTO = 1; qAuto() }
@@ -11408,6 +11425,7 @@ function hxStart() {
           if (!L0) return;
           const lc0 = L0.querySelector('.lc:not(.qlc)'), d = $('#qlc');
           if (!lc0) return;
+          L0.dataset.slmode = 'full';
           if (d) d.style.display = 'none';
           lc0.style.display = 'flex';
           const inp = lc0.querySelector('input:not([type=password])');
@@ -11418,7 +11436,7 @@ function hxStart() {
             const bk = document.createElement('button');
             bk.type = 'button'; bk.id = 'qback'; bk.className = 'qback';
             bk.textContent = 'رجوع للدخول بالرقم والاسم';
-            bk.onclick = () => { lc0.style.display = 'none'; if (d) d.style.display = '' };
+            bk.onclick = () => { L0.dataset.slmode = 'quick'; lc0.style.display = 'none'; if (d) d.style.display = '' };
             lc0.appendChild(bk)
           }
           const cd = lc0.querySelector('input[type=password]');
