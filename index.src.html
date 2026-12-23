@@ -150,6 +150,9 @@
     /* كارت تفعيل الإشعارات مودال بشاشة معتمة — ممنوع يظهر على شاشة الامتحانات خالص،
        وممنوع يعتم أو يغطي أي حاجة وقت الدخول */
     html body[data-s=exams] .byp-s{display:none!important}
+    /* ونفس الحاجة جوه الامتحان: الكارت كان بينزل فوق اختيارات السؤال الأول ويغطيها */
+    html body[data-s=solve] .byp-s,
+    html body[data-s=exam] .byp-s{display:none!important}
     html body .byp-s::before{display:none!important;opacity:0!important}
     </style>
     <style id="qlc-css">
@@ -5013,6 +5016,8 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           try { mbSync() } catch (e) {}
           try { bdSync() } catch (e) {}
           try { wkSync() } catch (e) {}
+          /* لوحة الملخص على الديسكتوب كانت بتقرا النتايج مرة واحدة وتفضل قديمة بعد التسليم */
+          try { window.__dxSync && window.__dxSync(U.history) } catch (e) {}
         }
         let META = {},
           CUSTOM = {},
@@ -6505,7 +6510,9 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
               b.textContent = onlyEs ? 'مقالي' : 'كتابي';
               t.textContent = onlyEs ? 'إجابة كتابية' : 'أكمل · صح/غلط · مقالي'
             } else {
-              b.textContent = 'A·B·C';
+              /* عدد الاختيارات الفعلي هو اللي يتكتب (A·B·C·D لو أربعة) مش تلاتة ثابتة */
+              const mx = qs.filter(q => !isMan(q)).reduce((m, q) => Math.max(m, (q.os || []).length), 0);
+              b.textContent = 'ABCDEF'.slice(0, Math.max(3, Math.min(6, mx || 3))).split('').join('·');
               t.textContent = 'اختيار من متعدد'
             }
           };
@@ -7640,7 +7647,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
               '<p class="ps-tx" dir="auto">' + esc(it.q) + '</p>' + psAns(it) +
               (it.c ? '<div class="ps-c"><b>تعليق الأستاذ</b><span dir="auto">' + esc(it.c) + '</span></div>' : '') +
               '</article>';
-          }).join('') : '<div class="ps-warn">مفيش تفاصيل محفوظة للامتحان ده.</div>';
+          }).join('') : '<div class="ps-warn">الورقة الكاملة بتتحفظ للامتحانات اللي فيها أسئلة مقالية. درجتك ووقتك فوق.</div>';
           PSH.hidden = false; PSH.classList.remove('off'); void PSH.offsetWidth; PSH.classList.add('on');
           PSH.querySelector('.xs-card').scrollTop = 0;
         }
@@ -7747,7 +7754,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             var r = R0.apply(this, arguments);
             try {
               var h = curH();
-              btn.hidden = !flagOn('paper') || !(h && ((h.rev && h.rev.length) || (h.wrong && h.wrong.length)));
+              btn.hidden = !flagOn('paper') || !h;
             } catch (e) { btn.hidden = true }
             return r;
           };
@@ -7767,7 +7774,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           function sync() {
             var h = curH(), on = true;
             try { on = flagOn('paper') } catch (e) {}
-            btn.hidden = !on || !(h && ((h.rev && h.rev.length) || (h.wrong && h.wrong.length)));
+            btn.hidden = !on || !h;
           }
           var q = false;
           function soon() {
@@ -15375,7 +15382,8 @@ body.dark #zz-solve .fsb input{background:#151a33;border-color:#2a3563;color:#ee
     return cv.toDataURL('image/png');
   }
   document.addEventListener('click',async e=>{
-    if(!e.target.closest('#s-results .certb'))return;
+    /* زرار ورقة الإجابة واخد نفس الكلاس للشكل — من غير السطر ده الضغط عليه بيفتح الشهادة كمان */
+    if(!e.target.closest('#s-results .certb')||e.target.closest('#s-results .pprt'))return;
     const cd=window.__cert;if(!cd)return;
     if(!cd.n){const n=(prompt('اكتب اسمك زي ما عايزه يظهر في الشهادة')||'').trim();if(!n)return;cd.n=n}
     const url=await draw(cd);
@@ -17103,6 +17111,25 @@ html body body.dark .dx-jin p { color: #a3acd1; }
 
   function sync() { if (MQ.matches) build(); else teardown(); }
   function refresh() { if (!MQ.matches) return; if (!side) build(); else { wire(); loadHistory(paint); paint(); } }
+
+  /* الملخص بيترسم من نفس بيانات الصفحة الحية (U.history) بدل نسخة بتتقري مرة واحدة،
+     فبعد التسليم الأرقام بتتحدث في نفس الجلسة من غير ريفريش. */
+  var dxSig = '';
+  function dxSigOf(h) {
+    var k = Object.keys(h || {}), t = 0;
+    for (var i = 0; i < k.length; i++) t = Math.max(t, num((h[k[i]] || {}).time));
+    return k.length + '|' + t;
+  }
+  window.__dxSync = function (liveHist) {
+    if (!MQ.matches) return;
+    var h = (liveHist && typeof liveHist === 'object') ? liveHist : {};
+    var sg = dxSigOf(h);
+    if (side && sg === dxSig) return;
+    dxSig = sg;
+    hist = h;
+    histFor = '';
+    if (!side) build(); else { wire(); paint(); }
+  };
 
   /* rebuild when the exam list or the student header changes */
   var mo = new MutationObserver(function () { if (MQ.matches && side) paint(); });
