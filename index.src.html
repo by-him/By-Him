@@ -137,6 +137,10 @@
       } catch (e) { return Promise.resolve(null) }
     })();
     </script>
+    <!-- فايربيز بيتحمّل من أول الصفحة بالتوازي، ومش بيحجز أول رسم ولا بيمنع شاشة التحميل تظهر.
+         المكتبة بتتنفّذ أول ما الوثيقة تخلص بارسنج، والكود اللي محتاجها (fb-gate في آخر الصفحة)
+         بيشغّله بالترتيب — يعني فايربيز جاهز قبل شاشة الدخول وبعد أول رسم. -->
+    <script src="vendor/firebase-bundle.js" defer data-fb></script>
     <script src="by-push.js" defer></script>
     <style id="cleanup-css">
     /* كارت تفعيل الإشعارات والرسايل اللي بتطلع فوق كل حاجة كان بيبان فوق شاشة التحميل.
@@ -2511,7 +2515,6 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
   <body>
   <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">كل اللي يحتاجه الطالب للدرجات النهائية في مكان واحد: محاضرات منظمة، امتحانات تفاعلية، ونظام متابعة. تابع وتقدّم وشاهد مع BY HIM.</p>
 <div id="boot" role="status" aria-live="polite"><svg><path fill="none" stroke="#2d5bff" stroke-width="16" stroke-linecap="round"/><path fill="none" stroke="#fff8" stroke-width="2" stroke-dasharray="6 9"/></svg><div class="card"><div class="in"><div class="fc"><div class="hole"></div><div class="brand"><span>BY HIM</span><span>ID</span></div><div class="av byav" data-self>ط</div><div class="nm">طالب BY HIM</div><div class="stp"><span>فايربيز</span><span>الخطوط</span><span>السيرفر</span><span>الإعدادات</span><span>بياناتك</span></div></div><div class="fc bk"><div class="bars"></div><div>منصة الامتحانات</div></div></div></div><div class="dev"><div class="slot"></div><div class="msg">بنطبع الكارنيه…</div><div class="bar"><i></i></div></div><div class="lip"></div><div class="bw-help"><small></small><button type="button" hidden onclick="location.reload()">إعادة المحاولة</button></div></div><div id="boot2" role="status" aria-live="polite" style="display:none"></div>
-    <script src="vendor/firebase-bundle.js"></script>
 <script id="by-avatar">
 (function(){
   var cache={},photo={},asked={};
@@ -3846,7 +3849,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
       })();
 
     </script>
-    <script id="byhim-app">
+    <script type="text/byhim" id="byhim-app">
     /* اسم الطالب في كبسولة هيدر الامتحانات: أول اسمين بس (الاسم واسم الأب). الاسم الثلاثي كامل في البروفايل وباقي الشاشات. */
     function pillName(n) { var p = String(n == null ? '' : n).replace(/\s+/g, ' ').trim().split(' '); return p.length > 2 ? p.slice(0, 2).join(' ') : p.join(' ') }
       /* لو مكتبة فايربيز مجاتش من النت (شبكة بطيئة أو محجوبة) الصفحة كانت بتقف على التحميل للأبد */
@@ -12514,7 +12517,7 @@ function hxStart() {
 .cht-more i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.45;box-shadow:0 -4px 0 currentColor,-8px 0 0 currentColor;transform:translateX(4px)}
 body.dark .cht-more{border-color:rgba(160,172,220,.22);background:rgba(160,172,220,.10)}
 </style>
-<script id="byhim-chat">
+<script type="text/byhim" id="byhim-chat">
 
       const JIN_ANALYSIS_RULES = `═══ مهمة التحليل (مهمة جداً) ═══
 انت دلوقتي بتحلل نتايج طالب وترجع JSON صالح فقط، من غير أي كلام برا الـ JSON ومن غير \`\`\`.
@@ -13670,7 +13673,7 @@ ${JIN_ABOUT_OMAR_EXTRA}
     </script>
     <style id="fa-subset">@font-face{font-family:'FA-Sub-Solid';font-style:normal;font-weight:900;font-display:block;src:url(data:font/woff2;base64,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) format('woff2')}@font-face{font-family:'FA-Sub-Reg';font-style:normal;font-weight:400;font-display:block;src:url(data:font/woff2;base64,d09GMgABAAAAAAT8AAoAAAAACPgAAASzAwUDAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAATMqKQAE2AiQDDssMBCAFgygHIBtHCFGUzFED4udhbMxqfGojUrMnjZVLXT7xsFZW/nSx9786q/9lWTLKEEOAxtm1B0gBa4mo2kOogCqqALi7GrC8dxVBUXF5k8NrC5LTlaZZfCfr0wyeqHZ78zUZJBBInmkkAXiFi7+0prYWUDgCV2HrXIW7z5UQxhJIExsxNcVsCezsVCfn+CHe4N816QpA8w0+Dh3gTgXBdpDzn5oHqoRe8DJ9u8PGc3gv5D/pf/fj12Pg9MMO0kDJrbwHoIsMJK8BiJgDaTa14issBoJ8+ueJv678d/94DNBWvP+9d8SL1r0Q7+4EjH8jgA+mS9AppIWUK2RejGSpAmmSctuipIAiKhFLxrnsxnpZUVksZJijkDHyeZFzxupjmaSpVDkYRt5YA/NzuQhCytf7g2rahwuIE93Rur6wmaGz/rpRdwJx4UPNDQLXxTCsVuu9JEHsfvhhFzFJevVqlb9v5JbFI0LIq3MbtXKysO2e6XKm055lT06W2sa5V4nj4GaMIsPQeaO+XJvtvPpqZ1ZbXm9w3TCiCDkHDWCcCeDHUIcRbAfYT6VM0iSOOOOslxV5kY+GqlTlICiVlKUqR0PhKFgcZxx1R7xSFrm0FRLYlaWpTJRCWLmw0Go2W2TYSqR226pVy7JsGR22jdbeJEQQ3LBw+oTYIFu7Bx9vNqRUSspGk31yaREnsjVrN29euyabQI0TO25YyGjJBiHuGcrA63B1miUx53K08E8mTZSSJUKwN6Hyg4FMUgZ6eAxile3JrGgaEdnRVzPBNSx+0BemXpYE4tCz0spxLKM0Nms0km8+7/VwS7tWMxlzh64X+oPYZEYSUWaEBuPiIQ/RdDTNoOi4OjU0NCsU0bsY+esqwg7XtrKLjTDEFLGKWogYho0zXNcNIVpLPwnzdYsN0Kr4vCFEK4q8lUHApVZUO1FEd23XHNdFz6a645g6czUyu1mU2dSMCPHQnrICEpuqhIHq2eUsnLDMsFFqwPejupeeN03xWyEAhQH0qXPAZ9CEva541rcA54hlNN1BI0ZmcWTQV5OGyhNz2ZMwy1T9DynBG3k48hHYRisLKfNpGOIszShVqkK+rkQVBioVpYkKKA3kUC6uWZMqi6COeBA2uOmAPxL+7FkWesJhzLAtjjq6IuLs0Np9O1auyjLELFu1cge6auwK160hWb36xImfgYCn36UQGSERN00x2+/PeobJK51OntMzVp7XmI6+V616PjJdQySUiXeZGSWIL4Xvgpuo4wR+NfUYs3z6QUTLiFxBjk5WSYV2KBd0OqcOAHfHWcZCR9eXvnNNk9g2Ubu7zTAIwua1FAlrxjEh6j9oMoIUCaHMRXQZJQQjXAsQQNM1aH20oXbeW/OfYUsSAAD4/ZH+5JuPj5GH8WsAMBwhBJu8nVxOOgPEq5zkHkA03+3HJ8hL0fn6+AfcURA9ijuFwmYCwBCgQlQaCgnhqlCzyTOcRhPqrvgeillM22azxWvTqjUOYNJlTNc2s8mzfqNbaVdzG5VBQVAm1G8oaP0hYCW10yDY6FBkU6+U5o1+eemY0jO4azPzA/WRHpi3SPZUpBWUUZP6W+DI2zOa6nULsUwl7U1ZdRUVqbFTLwAAAA==) format('woff2')}.fa-solid,.fas{font-family:'FA-Sub-Solid';font-weight:900}.fa-regular,.far{font-family:'FA-Sub-Reg';font-weight:400}.fa-solid,.fa-regular,.fas,.far{display:inline-block;font-style:normal;font-variant:normal;line-height:1;text-rendering:auto;-webkit-font-smoothing:antialiased}.fa-arrow-left:before{content:"\f060"}.fa-arrow-right:before{content:"\f061"}.fa-arrow-trend-down:before{content:"\e097"}.fa-arrow-trend-up:before{content:"\e098"}.fa-bolt:before{content:"\f0e7"}.fa-book-open:before{content:"\f518"}.fa-book-open-reader:before{content:"\f5da"}.fa-caret-down:before{content:"\f0d7"}.fa-caret-up:before{content:"\f0d8"}.fa-chart-line:before{content:"\f201"}.fa-check:before{content:"\f00c"}.fa-check-double:before{content:"\f560"}.fa-circle-check:before{content:"\f058"}.fa-dna:before{content:"\f471"}.fa-face-grin-beam-sweat:before{content:"\f583"}.fa-flag-checkered:before{content:"\f11e"}.fa-flask:before{content:"\f0c3"}.fa-graduation-cap:before{content:"\f19d"}.fa-hands-clapping:before{content:"\e1a8"}.fa-heart:before{content:"\f004"}.fa-microchip:before{content:"\f2db"}.fa-palette:before{content:"\f53f"}.fa-phone:before{content:"\f095"}.fa-phone-slash:before{content:"\f3dd"}.fa-square-root-variable:before{content:"\f698"}.fa-thumbs-up:before{content:"\f164"}.fa-up-right-and-down-left-from-center:before{content:"\f424"}.fa-video:before{content:"\f03d"}.fa-volume-high:before{content:"\f028"}.fa-wand-magic-sparkles:before{content:"\e2ca"}.fa-xmark:before{content:"\f00d"}</style>
     
-    <script id="callkit-js">
+    <script type="text/byhim" id="callkit-js">
       (function() {
         'use strict';
         var TURN_API_URL = '';
@@ -14576,7 +14579,7 @@ ${JIN_ABOUT_OMAR_EXTRA}
 
     </script>
     
-    <script>
+    <script type="text/byhim">
       (() => {
         const t = setInterval(() => {
           const c = document.getElementById('ck');
@@ -14594,7 +14597,7 @@ ${JIN_ABOUT_OMAR_EXTRA}
 
     </script>
     
-    <script id="topbar-js">
+    <script type="text/byhim" id="topbar-js">
       (() => {
         const src = document.querySelector('#s-exams .bel');
         document.body.insertAdjacentHTML('beforeend', '<header id="tbar"><button type="button" class="tav" data-go="profile" aria-label="ملفي"></button><div class="tnm"><b></b><small></small></div><span id="tbrand">BY HIM</span></header>');
@@ -14632,7 +14635,7 @@ ${JIN_ABOUT_OMAR_EXTRA}
     
     
     
-    <script id="by-v11-js">
+    <script type="text/byhim" id="by-v11-js">
       (() => {
         const nav = $('nav.nv'),
           ph = $('.ph');
@@ -14717,7 +14720,7 @@ ${JIN_ABOUT_OMAR_EXTRA}
 
 
 
-<script id="v14-js">
+<script type="text/byhim" id="v14-js">
 (() => {
   const ph = document.querySelector('.ph');
   
@@ -14747,7 +14750,7 @@ ${JIN_ABOUT_OMAR_EXTRA}
 
 
 
-<script id="xw-js">
+<script type="text/byhim" id="xw-js">
 (()=>{
   document.addEventListener('keydown',e=>{
     if(e.key!=='Enter'&&e.key!==' ')return;
@@ -14756,7 +14759,7 @@ ${JIN_ABOUT_OMAR_EXTRA}
   });
 })();
 </script>
-<script id="avt-sync">
+<script type="text/byhim" id="avt-sync">
 (() => {
   const sync = () => {
     const src = document.querySelector('#s-exams .avt');
@@ -14832,7 +14835,7 @@ ${JIN_ABOUT_OMAR_EXTRA}
 #txo.in.out .m{opacity:0;transform:scale(1.12);transition:opacity .3s,transform .5s}
 @media(prefers-reduced-motion:reduce){#txo .c,#txo .m{transition-duration:.01s!important;transition-delay:0s!important}}
 </style>
-<script id="tx-nav">
+<script type="text/byhim" id="tx-nav">
 (() => {
   'use strict';
   const KEY = 'byhim_tx';
@@ -14907,7 +14910,7 @@ ${JIN_ABOUT_OMAR_EXTRA}
   document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('a[data-tx]')) warm() }, { passive: true })
 })();
 </script>
-<script id="lect-gate">
+<script type="text/byhim" id="lect-gate">
 (function(){
   /* مفتاح الأستاذ: settings/student/features/lectures
      true = المحاضرات مفتوحة للطالب. أي حاجة تانية أو مفيش قيمة = مقفولة. */
@@ -14959,7 +14962,7 @@ ${JIN_ABOUT_OMAR_EXTRA}
 /* شريط التنقل بين المحاضرات والامتحانات — بيتشال خالص لما الأستاذ يقفله من مفاتيح الطلاب */
 #mtabs[hidden]{display:none!important}
 </style>
-<script id="mtnav-gate">
+<script type="text/byhim" id="mtnav-gate">
 (function(){
   /* مفتاح الأستاذ: settings/student/features/lectnav
      false = شريط التنقل بين المحاضرات والامتحانات بيتشال من الشاشة خالص.
@@ -14992,7 +14995,7 @@ ${JIN_ABOUT_OMAR_EXTRA}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
-<script id="ah-tip">
+<script type="text/byhim" id="ah-tip">
 (function(){
   /* رسالة أول دخول للامتحانات: بتطلع من زرار «مش فاهم» مرة واحدة بس لكل طالب.
      علامة «شافها» بتتسجل على الجهاز، مفيش أي كتابة على الداتابيز. */
@@ -15342,7 +15345,7 @@ body.dark #zz-solve .fsq{color:#eef0ff}
 body.dark #zz-solve .fsb input{background:#151a33;border-color:#2a3563;color:#eef0ff}
 /* consent first and clearly visible */
 </style>
-<script>
+<script type="text/byhim">
 (function(){
   const praise=sc=>sc>=95?'أداء استثنائي يعكس فهمًا عميقًا والتزامًا حقيقيًا، ويستحق كل التقدير والفخر.':sc>=85?'أداء متميز يدل على اجتهاد واضح ومذاكرة منظمة، ونتمنى له مزيدًا من التفوق.':sc>=70?'مستوى جيد ومجهود مشكور، ومع شوية تركيز إضافي الطريق مفتوح للتميز.':sc>=50?'خطوة حقيقية في طريق التقدم، والمراجعة المنتظمة هتفرق كتير في الجاية.':'البداية دايمًا أصعب خطوة، والإصرار على المحاولة هو أول طريق النجاح.';
   async function draw(cd){
@@ -15575,7 +15578,7 @@ html body .exs-s.full .exs-tx>:first-child{-webkit-line-clamp:8}
 html body .exs-s.k-ann{cursor:pointer}
 html body .exs-s .exs-go{width:auto!important;flex:none;min-height:40px!important;padding:0 16px!important}
 </style>
-<script>document.addEventListener('click',e=>{const c=e.target.closest('.exs-s.k-ann');if(c)c.classList.toggle('full')});</script>
+<script type="text/byhim">document.addEventListener('click',e=>{const c=e.target.closest('.exs-s.k-ann');if(c)c.classList.toggle('full')});</script>
 <style id="v4-jin-prof">
 html body .exs-s .exs-row{align-items:center!important}
 html body .exs-s .exs-tx>:first-child{line-height:1.35!important;margin-bottom:6px!important}
@@ -15858,7 +15861,7 @@ html body.dark .ph #s-jin#s-jin .ib.dkb{background:#171e42!important}
 html body #s-exams .ec :is(.ec-gp,.ec-st,.ec-ic){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
 
-<script id="by-presence-js">
+<script type="text/byhim" id="by-presence-js">
 /* ── الحضور المباشر: متصل/غير متصل + مكان الطالب دلوقتي ─────────────────
    • بيبدأ بعد الدخول الحقيقي بالحساب (start)، مش بمجرد وجود إنترنت.
    • مابيلمسش أي مسار قديم: بيضيف users/<uid>/presence بس، وبيحدّث
@@ -16984,7 +16987,7 @@ html body body.dark .dx-jin p { color: #a3acd1; }
 }
 
 </style>
-<script id="dx-desktop-js">
+<script type="text/byhim" id="dx-desktop-js">
 /* ===== BY HIM — large-screen layout (option A), behaviour =====
    Builds the context column only at >=1024px, and removes it again below that,
    so the phone DOM stays exactly as it was. Read-only: it never writes to the
@@ -17284,7 +17287,7 @@ html body body.dark .dx-jin p { color: #a3acd1; }
 html body #s-exams .ec[data-k="open"] .ec-f{background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 78%,#fff),var(--tc))!important}
 </style>
 
-<script id="acc-theme">
+<script type="text/byhim" id="acc-theme">
 /* ═══ ثيم الموقع — الأستاذ بيحدد الوضع واللون من اللوحة.
        الطالب مالوش دعوة بالألوان؛ اللي بيتحكم فيه هو داكن/فاتح من إعداداته القديمة،
        والاختيار ده محفوظ في المتصفح بتاعه بس (byhim-theme). ═══ */
@@ -17401,7 +17404,7 @@ html body #s-exams .ec[data-k="open"] .ec-f{background:linear-gradient(135deg,co
 
 
 </style>
-<script id="login-fix-js">
+<script type="text/byhim" id="login-fix-js">
 /* مؤقت على زرار الدخول بالكود: لو الخادم ما ردّش في ١٢ ثانية الزرار يرجع شغال */
 (function(){
   var L0 = document.getElementById('s-login');
@@ -17421,7 +17424,7 @@ html body #s-exams .ec[data-k="open"] .ec-f{background:linear-gradient(135deg,co
   }, true);
 })();
 </script>
-<script id="own-jin">
+<script type="text/byhim" id="own-jin">
 /* جين تعرف إن اللي بيكلمها صاحب الموقع — من غير أي شكل مرئي في الشات */
 (function(){
   function wrap(){
@@ -17444,7 +17447,7 @@ html body #s-exams .ec[data-k="open"] .ec-f{background:linear-gradient(135deg,co
 })();
 </script>
 
-<script id="boot-watchdog">
+<script type="text/byhim" id="boot-watchdog">
 /* حرس الشاشة: مفيش حالة تفضل فيها الشاشة فاضية أو واقفة على التحميل */
 (function(){
   var t0 = Date.now(), stop = 0;
@@ -17479,7 +17482,7 @@ html body #s-exams .ec[data-k="open"] .ec-f{background:linear-gradient(135deg,co
   }, 400);
 })();
 </script>
-<script id="build-check">
+<script type="text/byhim" id="build-check">
 /* لو الموبايل لسه شايل نسخة قديمة من الصفحة، بنقارن بصمة البناء ونعمل ريفريش مرة واحدة */
 (function(){
   var B = window.__BUILD || '';
@@ -17635,6 +17638,44 @@ body.dark .esst{color:#e9eefb!important}
 /* زجاج الكروت تقيل وقت السكرول */
 #s-exams .ec-gp,#s-exams .ec-st,#s-exams .ec-ic,#s-exams .hdu,#s-exams .exs-tag{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
+<script id="fb-gate">
+/* فايربيز بيتحمّل في الخلفية من أول الصفحة، ومش بيحجز أول رسم:
+   الصفحة بتترسم وشاشة التحميل بتشتغل على طول، والكود اللي محتاج فايربيز
+   (من byhim-app لآخر الصفحة) بيتنفّذ بالترتيب أول ما المكتبة توصل —
+   قبل شاشة الدخول، فمفيش حاجة بتستنى بعد الدخول. */
+(function(){
+  var done=false,armed=false;
+  function ok(){return !!(window.firebase&&window.firebase.initializeApp)}
+  function run(){
+    if(done||!ok())return;
+    if(document.readyState==='loading'){if(!armed){armed=true;document.addEventListener('DOMContentLoaded',run)}return}
+    done=true;
+    var list=document.querySelectorAll('script[type="text/byhim"]');
+    for(var i=0;i<list.length;i++){
+      var old=list[i],s=document.createElement('script');
+      if(old.id)s.id=old.id;
+      s.text=old.text;
+      document.body.appendChild(s);
+    }
+  }
+  function fail(){
+    if(ok())return run();
+    try{
+      window.__bootFatal=1;
+      var b=document.getElementById('boot');
+      if(b){
+        var sm=b.querySelector('small');if(sm)sm.textContent='مكتبة فايربيز مجاتش من النت. اضغط إعادة المحاولة.';
+        var bt=b.querySelector('button');if(bt)bt.hidden=false;
+        b.style.display='';b.classList.remove('bye');
+      }
+    }catch(e){}
+  }
+  var tag=document.querySelector('script[data-fb]');
+  if(tag){tag.addEventListener('load',run);tag.addEventListener('error',fail)}
+  run();
+  document.addEventListener('DOMContentLoaded',run);
+})();
+</script>
 </body>
 </html>
 
