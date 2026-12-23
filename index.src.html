@@ -141,10 +141,6 @@
     <style id="cleanup-css">
     /* كارت تفعيل الإشعارات والرسايل اللي بتطلع فوق كل حاجة كان بيبان فوق شاشة التحميل.
        شاشة التحميل هي آخر حاجة المفروض تظهر لوحدها. */
-    /* شاشة التحميل مغطية الشاشة كلها، فالصفحة اللي وراها مش باينة.
-       بنخليها مخفية لحد ما الكارنيه يبدأ يطير، عشان أي عنصر بيتحط فيها
-       (زي زرار جوجل) ميعملش قفزة في التخطيط والطالب مش شايفها. */
-    body:has(#boot:not(.bye)) .ph{visibility:hidden}
     body:has(#boot:not(.bye)) .byp-s,
     body:has(#boot:not(.bye)) .byp-t{display:none!important}
     /* كارت تفعيل الإشعارات مودال بشاشة معتمة — ممنوع يظهر على شاشة الامتحانات خالص،
@@ -172,6 +168,10 @@ body.dark #qlc .qlnk{color:#a5b4fc;border-color:rgba(165,180,252,.35)}
 @font-face{font-family:'Readex Pro';font-style:normal;font-weight:100 900;font-display:swap;src:url(https://fonts.gstatic.com/s/readexpro/v27/SLXYc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2Iw-ZEzehiB9Q1U.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
 @font-face{font-family:'Readex Pro';font-style:normal;font-weight:100 900;font-display:swap;src:url(https://fonts.gstatic.com/s/readexpro/v27/SLXYc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2Iw_ZEzehiB9Q1U.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
 </style>
+    <!-- الخطوط محطوطة عندنا، فبننزّلها قبل أول رسم: النص بيظهر بالخط النهائي
+         من أول لحظة، من غير ما يقفز مكانه لما الخط يوصل. -->
+    <link rel="preload" href="readex-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="readex-arabic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://omqr-8a2ba-default-rtdb.firebaseio.com" crossorigin><link rel="preconnect" href="https://by-him-ans.omarkakrotot.workers.dev" crossorigin><link rel="preconnect" href="https://by-him-jin.omarkakrotot.workers.dev" crossorigin>
     <style id="app-css">
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -2511,43 +2511,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
   <body>
   <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">كل اللي يحتاجه الطالب للدرجات النهائية في مكان واحد: محاضرات منظمة، امتحانات تفاعلية، ونظام متابعة. تابع وتقدّم وشاهد مع BY HIM.</p>
 <div id="boot" role="status" aria-live="polite"><svg><path fill="none" stroke="#2d5bff" stroke-width="16" stroke-linecap="round"/><path fill="none" stroke="#fff8" stroke-width="2" stroke-dasharray="6 9"/></svg><div class="card"><div class="in"><div class="fc"><div class="hole"></div><div class="brand"><span>BY HIM</span><span>ID</span></div><div class="av byav" data-self>ط</div><div class="nm">طالب BY HIM</div><div class="stp"><span>فايربيز</span><span>الخطوط</span><span>السيرفر</span><span>الإعدادات</span><span>بياناتك</span></div></div><div class="fc bk"><div class="bars"></div><div>منصة الامتحانات</div></div></div></div><div class="dev"><div class="slot"></div><div class="msg">بنطبع الكارنيه…</div><div class="bar"><i></i></div></div><div class="lip"></div><div class="bw-help"><small></small><button type="button" hidden onclick="location.reload()">إعادة المحاولة</button></div></div><div id="boot2" role="status" aria-live="polite" style="display:none"></div>
-    <!-- defer: الشاشة الأولى مش مستنية مكتبات فايربيز، بتيجي وراها -->
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js" defer></script>
-    <!-- firebase-auth مش محتاجينه غير لو الطالب اختار الدخول بحساب جوجل،
-         فمش بنحمّله مع الصفحة: بينزّل أول ما يلمس الشاشة أو بعد ثانيتين ونص،
-         وزر جوجل بيستناه لو لسه بينزل. -->
-    <script id="auth-lazy">
-      (function(){
-        var p = null;
-        function load(){
-          if (p) return p;
-          p = new Promise(function(res){
-            var s = document.createElement('script');
-            s.src = 'https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js';
-            s.onload = function(){ res(true); };
-            s.onerror = function(){ p = null; res(false); };
-            document.head.appendChild(s);
-          });
-          return p;
-        }
-        window.__byAuthReady = load;
-        var touch = function(){
-          load();
-          document.removeEventListener('pointerdown', touch, true);
-          document.removeEventListener('keydown', touch, true);
-          document.removeEventListener('touchstart', touch, true);
-        };
-        document.addEventListener('pointerdown', touch, true);
-        document.addEventListener('keydown', touch, true);
-        document.addEventListener('touchstart', touch, true);
-        setTimeout(function(){
-          if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 2500 });
-          else load();
-        }, 2500);
-      })();
-    </script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js" defer></script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-messaging-compat.js" defer></script>
+    <script src="vendor/firebase-bundle.js"></script>
 <script id="by-avatar">
 (function(){
   var cache={},photo={},asked={};
@@ -2653,20 +2617,20 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
         var slotY=H-95,x=W/2-100,top=slotY-270,from=card.style.transform,first=(q('.nm').textContent||'').split(' ')[0];
         cancelAnimationFrame(raf);card.style.zIndex=4;
         function go(k,o){return card.animate(k,o)}
-        setTimeout(function(){box.classList.add('feed')},150);
+        setTimeout(function(){box.classList.add('feed')},250);
         /* ١: الكارنيه يتعدل فوق الفتحة */
-        go([{transform:from,clipPath:'inset(-60px -60px 0px -60px)'},{transform:'translate('+x+'px,'+(top-24)+'px) rotate(0rad)',clipPath:'inset(-60px -60px 0px -60px)',offset:.75},{transform:'translate('+x+'px,'+top+'px) rotate(0rad)',clipPath:'inset(-60px -60px 0px -60px)'}],{duration:500,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+        go([{transform:from,clipPath:'inset(-60px -60px 0px -60px)'},{transform:'translate('+x+'px,'+(top-24)+'px) rotate(0rad)',clipPath:'inset(-60px -60px 0px -60px)',offset:.75},{transform:'translate('+x+'px,'+top+'px) rotate(0rad)',clipPath:'inset(-60px -60px 0px -60px)'}],{duration:800,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
         /* ٢: الجهاز يسحبه على مراحل، وبيختفي عند فم الفتحة بالظبط */
         setTimeout(function(){
           msg.textContent='بنقرا الكارنيه…';try{navigator.vibrate&&navigator.vibrate([20,90,20,90,20])}catch(e){}
           var k=[[0,0],[.25,.3],[.4,.3],[.65,.65],[.77,.65],[1,1]].map(function(f){var d=f[1]*270;return{offset:f[0],transform:'translate('+x+'px,'+(top+d)+'px) rotate(0rad)',clipPath:'inset(-60px -60px '+d+'px -60px)'}});
-          go(k,{duration:800,easing:'linear',fill:'forwards'});
-        },520);
+          go(k,{duration:1300,easing:'linear',fill:'forwards'});
+        },850);
         setTimeout(function(){
           msg.textContent='تم ✓';var w=document.createElement('div');w.className='win';w.textContent=first&&first!=='طالب'?'اتفضل يا '+first:'اتفضل';box.appendChild(w);
-          w.animate([{clipPath:'circle(0px at 50% '+slotY+'px)'},{clipPath:'circle('+H*1.4+'px at 50% '+slotY+'px)'}],{duration:450,easing:'cubic-bezier(.7,0,.2,1)',fill:'both'});
-        },1400);
-        setTimeout(done,2000);
+          w.animate([{clipPath:'circle(0px at 50% '+slotY+'px)'},{clipPath:'circle('+H*1.4+'px at 50% '+slotY+'px)'}],{duration:700,easing:'cubic-bezier(.7,0,.2,1)',fill:'both'});
+        },2300);
+        setTimeout(done,3300);
       }
     };
   }
@@ -11192,8 +11156,6 @@ function hxStart() {
           };
           gb.onclick = async () => {
             if (busy) return;
-            /* خدمة جوجل بتوصل متأخرة (lazy) — نستناها هنا بدل ما نطلع رسالة خطأ */
-            if (!auth() && window.__byAuthReady) { busy = true; gb.disabled = true; await window.__byAuthReady(); busy = false; gb.disabled = false; }
             if (!auth()) {
               $('#lerr').textContent = 'خدمة جوجل محملتش، اعمل ريفريش';
               return
