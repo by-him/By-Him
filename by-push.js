@@ -148,9 +148,11 @@
       '.byp-t i{flex:none;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,var(--byp),#ff5fa8);box-shadow:0 8px 18px -8px var(--byp)}' +
       '.byp-t svg,.byp-r svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
       '.byp-t b{display:block;font-size:14px;line-height:1.4}.byp-t span{display:block;font-size:12.5px;opacity:.82;line-height:1.5;overflow-wrap:anywhere;max-height:3em;overflow:hidden}' +
-      '.byp-i{position:fixed;z-index:2147483000;top:max(9px,env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-190%);display:flex;align-items:center;gap:8px;height:36px;padding:0 15px;border-radius:99px;background:#07080d;color:#f1f3ff;font-family:"Readex Pro",system-ui,sans-serif;font-size:12.5px;font-weight:700;line-height:1;white-space:nowrap;overflow:hidden;direction:rtl;max-width:calc(100vw - 24px);box-shadow:0 14px 34px -16px #000d,inset 0 0 0 1px rgba(255,255,255,.07);transition:transform .52s cubic-bezier(.22,1,.3,1.06),height .42s cubic-bezier(.22,1,.3,1.06),padding .42s cubic-bezier(.22,1,.3,1.06),border-radius .42s,box-shadow .42s,opacity .24s;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
-      '.byp-i.on{transform:translate(-50%,0)}' +
+      '.byp-i{position:fixed;z-index:2147483000;top:max(9px,env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-190%) scale(.86);display:flex;align-items:center;gap:8px;height:36px;padding:0 15px;border-radius:99px;background:#07080d;color:#f1f3ff;font-family:"Readex Pro",system-ui,sans-serif;font-size:12.5px;font-weight:700;line-height:1;white-space:nowrap;overflow:hidden;direction:rtl;max-width:calc(100vw - 24px);box-shadow:0 14px 34px -16px #000d,inset 0 0 0 1px rgba(255,255,255,.07);transition:transform .52s cubic-bezier(.22,1,.3,1.06),height .42s cubic-bezier(.22,1,.3,1.06),padding .42s cubic-bezier(.22,1,.3,1.06),border-radius .42s,box-shadow .42s,opacity .24s;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+      '.byp-i.on{transform:translate(-50%,0) scale(1)}' +
       '.byp-i.big{height:58px;padding:0 20px;gap:11px;border-radius:31px;font-size:13.5px;box-shadow:0 22px 48px -18px #000e,inset 0 0 0 1px rgba(255,255,255,.1),0 0 0 1px color-mix(in srgb,var(--byp) 34%,transparent),0 0 34px -6px color-mix(in srgb,var(--byp) 42%,transparent)}' +
+      '.byp-i.huge{height:74px;padding:0 26px;gap:14px;border-radius:38px;font-size:15px}' +
+      '.byp-i.huge svg{width:34px;height:34px}' +
       '.byp-i i{display:grid;place-items:center;flex:none}' +
       '.byp-i svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:width .36s,height .36s}' +
       '.byp-i.big svg{width:27px;height:27px}' +
@@ -158,8 +160,21 @@
       '.byp-i .st.out{opacity:0;transform:scale(.84)}' +
       '.byp-i .st[hidden]{display:none}' +
       '.byp-i b{font:inherit}' +
+      '.byp-i.done .x{display:none}' +
       '.byp-i .x{flex:none;width:26px;height:26px;margin-inline-start:3px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);color:#c3c8ef;cursor:pointer}' +
       '.byp-i .x svg{width:12px;height:12px;stroke-width:2.6}' +
+      '.byp-i .fpw{position:relative;width:27px;height:27px;flex:none;display:grid;place-items:center}' +
+      '.byp-i .fpw .fp{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .16s,transform .3s,color .34s}' +
+      '.byp-i.green .fp{color:#37d16b;transform:scale(1.1)}' +
+      '.byp-i .fpw .okc{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(.3)}' +
+      '.byp-i .okc svg{width:27px;height:27px}' +
+      '.byp-i .okc .disc{fill:#2fbf62;stroke:none}' +
+      '.byp-i .okc .tick{stroke:#fff;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22}' +
+      '.byp-i.done .fp{opacity:0;transform:scale(.55)}' +
+      '.byp-i.done .okc{opacity:1;transform:scale(1);transition:opacity .12s,transform .5s cubic-bezier(.2,1.6,.45,1)}' +
+      '.byp-i.done .okc .tick{animation:bypTick .42s .1s cubic-bezier(.5,0,.3,1) forwards}' +
+      '.byp-i.done{box-shadow:0 22px 48px -18px #000e,inset 0 0 0 1px rgba(255,255,255,.1),0 0 0 1px rgba(47,191,98,.45),0 0 34px -6px rgba(47,191,98,.55)}' +
+      '@keyframes bypTick{to{stroke-dashoffset:0}}' +
       '.byp-i .fp{animation:bypFp 1.5s ease-in-out infinite}' +
       '@keyframes bypFp{0%,100%{opacity:.66;transform:scale(.96)}50%{opacity:1;transform:scale(1)}}' +
       '@media(prefers-reduced-motion:reduce){.byp-i,.byp-i .st,.byp-i svg{transition:none}.byp-i .fp{animation:none}}' +
@@ -175,6 +190,7 @@
   var FP = '<svg viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>';
   var OKC = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var XC = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var OKSVG = '<svg viewBox="0 0 24 24"><circle class="disc" cx="12" cy="12" r="11"/><path class="tick" d="M6.8 12.4l3.4 3.4 7-7.4"/></svg>';
 
   /* كبسولة فوق زي الدايناميك آيلاند بدل الكارت اللي كان بيغطي المحتوى:
      تطلع بعد ثانيتين من بداية الجلسة، تقعد ١.٥ ثانية بالرسالة، وبعدها أيقونة البصمة
@@ -240,7 +256,7 @@
         Array.prototype.forEach.call(e.querySelectorAll('.st'), function (s) { s.hidden = true; });
         var n = document.createElement('span');
         n.className = 'st out';
-        n.innerHTML = '<i class="fp">' + FP + '</i><b>' + (ios ? 'من Safari: مشاركة ← إضافة للشاشة' : 'المس للتفعيل') + '</b>' +
+        n.innerHTML = '<i class="fpw"><span class="fp">' + FP + '</span></i><b>' + (ios ? 'من Safari: مشاركة ← إضافة للشاشة' : 'المس للتفعيل') + '</b>' +
           '<span class="x" role="button" tabindex="0" aria-label="مش دلوقتي">' + XC + '</span>';
         e.appendChild(n);
         e.classList.add('big');
@@ -250,21 +266,79 @@
           ls.set('byhim_push_dis', String(Date.now()));
           hide();
         });
-        T(hide, 1500);
+        T(hide, 4200);
+        if (!ios) autoAsk();
       }, 170);
     }, 1500);
+
+    /* أول ما البصمة تظهر، نافذة الإذن تطلع لوحدها من غير ما يلمس حاجة */
+    var asked = false;
+    var autoAsk = function () {
+      if (asked || e.dataset.busy) return;
+      asked = true;
+      if (perm() === 'granted') return done();
+      if (perm() === 'denied') return fail('denied');
+      var p;
+      try { p = Notification.requestPermission(); } catch (x) { p = null; }
+      Promise.resolve(p).then(function (v) {
+        if (e.dataset.busy) return;
+        if (v === 'granted') return done();
+        if (v === 'denied') return fail('denied');
+        keep();
+      }).catch(function () { keep(); });
+    };
+    /* المستخدم قفل النافذة: الكبسولة تفضل قابلة للضغط شوية كمان */
+    var keep = function () {
+      stop();
+      T(hide, 5000);
+    };
+    var done = function () {
+      ls.del('byhim_push_dis');
+      stop();
+      var st = e.querySelector('.st:not([hidden])');
+      if (!st || !st.querySelector('.fpw')) {
+        if (st) st.classList.add('out');
+        T(function () {
+          Array.prototype.forEach.call(e.querySelectorAll('.st'), function (x) { x.hidden = true; });
+          var n = document.createElement('span');
+          n.className = 'st out';
+          n.innerHTML = '<i class="fpw"><span class="fp">' + FP + '</span></i><b>المس للتفعيل</b>';
+          e.appendChild(n);
+          e.classList.add('big');
+          requestAnimationFrame(function () { requestAnimationFrame(function () { n.classList.remove('out'); }); });
+        }, 160);
+      }
+      T(function () {
+        var fpw = e.querySelector('.st:not([hidden]) .fpw');
+        if (fpw && !fpw.querySelector('.okc')) fpw.insertAdjacentHTML('beforeend', '<span class="okc">' + OKSVG + '</span>');
+        e.classList.add('green');
+      }, 420);
+      T(function () {
+        e.classList.add('done', 'huge');
+        var b = e.querySelector('.st:not([hidden]) b');
+        if (b) b.textContent = 'الإشعارات اتفعّلت';
+      }, 900);
+      sync(true);
+      T(hide, 4200);
+    };
+    var fail = function (why) {
+      stop();
+      var b = e.querySelector('.st:not([hidden]) b');
+      if (b) b.textContent = why === 'denied' ? 'الإشعارات متمنوعة من إعدادات المتصفح' : 'متمش، جرّب من قائمة الجرس';
+      T(hide, 2800);
+    };
 
     e.addEventListener('click', function () {
       if (e.dataset.busy) return;
       e.dataset.busy = '1';
       if (ios) { say(BELL, 'من Safari: مشاركة ← إضافة للشاشة الرئيسية', true); T(hide, 4200); return; }
-      say(BELL, 'ثواني...', true);
+      if (perm() === 'granted') { done(); return; }
       enable().then(function (r) {
         e.dataset.busy = '';
-        if (r && r.ok) { ls.del('byhim_push_dis'); say(OKC, 'الإشعارات اتفعّلت', true); T(hide, 1700); }
-        else if (r && r.error === 'denied') { say(BELL, 'الإشعارات متمنوعة من إعدادات المتصفح', true); T(hide, 2600); }
-        else if (r && r.error === 'dismissed') { say(BELL, 'لازم تدوس «سماح» في نافذة الإذن', true); T(hide, 2600); }
-        else { say(BELL, 'متمش، جرّب من قائمة الجرس', true); T(hide, 2400); }
+        if (r && r.ok) { done(); return; }
+        if (r && r.error === 'denied') { fail('denied'); return; }
+        if (r && r.error === 'dismissed') { say(BELL, 'لازم تدوس «سماح» في نافذة الإذن', true); T(hide, 2600); return; }
+        fail('other');
       });
     });
     e.addEventListener('keydown', function (ev) {
