@@ -143,17 +143,8 @@
     <script src="vendor/firebase-bundle.js" defer data-fb></script>
     <script src="by-push.js" defer></script>
     <style id="cleanup-css">
-    /* كارت تفعيل الإشعارات والرسايل اللي بتطلع فوق كل حاجة كان بيبان فوق شاشة التحميل.
-       شاشة التحميل هي آخر حاجة المفروض تظهر لوحدها. */
-    body:has(#boot:not(.bye)) .byp-s,
+    /* رسايل الإشعارات اللي بتطلع فوق كل حاجة مش المفروض تبان على شاشة التحميل. */
     body:has(#boot:not(.bye)) .byp-t{display:none!important}
-    /* كارت تفعيل الإشعارات مودال بشاشة معتمة — ممنوع يظهر على شاشة الامتحانات خالص،
-       وممنوع يعتم أو يغطي أي حاجة وقت الدخول */
-    html body[data-s=exams] .byp-s{display:none!important}
-    /* ونفس الحاجة جوه الامتحان: الكارت كان بينزل فوق اختيارات السؤال الأول ويغطيها */
-    html body[data-s=solve] .byp-s,
-    html body[data-s=exam] .byp-s{display:none!important}
-    html body .byp-s::before{display:none!important;opacity:0!important}
     </style>
     <style id="qlc-css">
 /* كارت التسجيل السريع: تنسيقه بيوصل مع أول الصفحة عشان يظهر متنسّق من أول لحظة */
@@ -1654,7 +1645,7 @@ body[data-s=login] #tbar, body[data-s=login] .nv{display:none!important}
 /* أي أنيميشن في الصفحات واقف لحد ما التحميل يخلص */
 html.booting .ph .s,html.booting .ph .s *,html.booting .ph .s *::before,html.booting .ph .s *::after{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){#boot,#boot2,#boot *,#boot2 *,.bl-hero::before,.bl-hero::after{animation:none!important;transition:none!important}}
-body:has(#boot2:not(.bye)) .byp-s,body:has(#boot2:not(.bye)) .byp-t{display:none!important}
+body:has(#boot2:not(.bye)) .byp-t{display:none!important}
 html.booting #s-login .lh,html.booting #s-login .lc,html.booting #s-login .lh .tg,html.booting #s-login .lx i,html.booting #s-login .lc>*,html.booting #s-login .ld{animation:none!important;opacity:0!important}
 .nv{animation:none!important}
 #tbar .tnm{width:auto;max-width:none}

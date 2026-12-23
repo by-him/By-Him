@@ -22,6 +22,11 @@
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
     del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
   };
+  /* حالة الجلسة: الكبسولة تطلع مرة واحدة بس في الجلسة */
+  var ss = {
+    get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -141,18 +146,25 @@
       '.byp-t{position:fixed;z-index:2147483000;inset-inline:0;top:max(10px,env(safe-area-inset-top));margin-inline:auto;width:min(420px,calc(100vw - 20px));display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:20px;background:rgba(20,24,51,.92);color:#f1f3ff;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 44px -12px #000a;direction:rtl;font-family:"Readex Pro",system-ui,sans-serif;transform:translateY(-140%);opacity:0;transition:transform .45s cubic-bezier(.2,.9,.25,1.1),opacity .3s;cursor:pointer}' +
       '.byp-t.on{transform:none;opacity:1}' +
       '.byp-t i{flex:none;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,var(--byp),#ff5fa8);box-shadow:0 8px 18px -8px var(--byp)}' +
-      '.byp-t svg,.byp-s svg,.byp-r svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
+      '.byp-t svg,.byp-r svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
       '.byp-t b{display:block;font-size:14px;line-height:1.4}.byp-t span{display:block;font-size:12.5px;opacity:.82;line-height:1.5;overflow-wrap:anywhere;max-height:3em;overflow:hidden}' +
-      '.byp-s{position:fixed;z-index:2147482990;inset-inline:0;bottom:0;display:flex;justify-content:center;padding:0 10px max(10px,env(safe-area-inset-bottom));pointer-events:none;direction:rtl;font-family:"Readex Pro",system-ui,sans-serif}' +
-      '.byp-s>div{pointer-events:auto;width:min(440px,100%);padding:20px 18px 16px;border-radius:28px;background:linear-gradient(160deg,rgba(33,28,78,.96),rgba(14,18,44,.97));color:#f1f3ff;border:1px solid rgba(255,255,255,.14);box-shadow:0 -10px 60px -10px color-mix(in srgb,var(--byp) 60%,transparent),0 30px 60px -20px #000;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);transform:translateY(120%);transition:transform .55s cubic-bezier(.2,.9,.25,1.05)}' +
-      '.byp-s.on>div{transform:none}' +
-      '.byp-s:before{content:"";position:fixed;inset:0;background:rgba(8,10,30,.5);opacity:0;transition:opacity .45s;pointer-events:none;z-index:-1}.byp-s.on:before{opacity:1}' +
-      '.byp-s i{width:50px;height:50px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(135deg,var(--byp),#ff5fa8);box-shadow:0 12px 26px -10px var(--byp);margin-bottom:12px}' +
-      '.byp-s i svg{width:25px;height:25px}.byp-s h4{margin:0 0 6px;font-size:17px;font-weight:800}.byp-s p{margin:0 0 16px;font-size:13px;line-height:1.8;opacity:.82}' +
-      '.byp-s .bb{display:flex;gap:8px}.byp-s button,.byp-r button{font:inherit;cursor:pointer;border:0;border-radius:15px;height:46px;padding:0 16px;font-weight:700;font-size:14px;transition:transform .15s,opacity .2s}' +
-      '.byp-s button:active,.byp-r button:active{transform:scale(.96)}' +
-      '.byp-s .go{flex:1;color:#fff;background:linear-gradient(135deg,var(--byp),#ff5fa8);box-shadow:0 10px 24px -10px var(--byp)}.byp-s .no{background:rgba(255,255,255,.09);color:#d9ddff}' +
-      '.byp-s button[disabled]{opacity:.6}' +
+      '.byp-i{position:fixed;z-index:2147483000;top:max(9px,env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-190%);display:flex;align-items:center;gap:8px;height:36px;padding:0 15px;border-radius:99px;background:#07080d;color:#f1f3ff;font-family:"Readex Pro",system-ui,sans-serif;font-size:12.5px;font-weight:700;line-height:1;white-space:nowrap;overflow:hidden;direction:rtl;max-width:calc(100vw - 24px);box-shadow:0 14px 34px -16px #000d,inset 0 0 0 1px rgba(255,255,255,.07);transition:transform .52s cubic-bezier(.22,1,.3,1.06),height .42s cubic-bezier(.22,1,.3,1.06),padding .42s cubic-bezier(.22,1,.3,1.06),border-radius .42s,box-shadow .42s,opacity .24s;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+      '.byp-i.on{transform:translate(-50%,0)}' +
+      '.byp-i.big{height:58px;padding:0 20px;gap:11px;border-radius:31px;font-size:13.5px;box-shadow:0 22px 48px -18px #000e,inset 0 0 0 1px rgba(255,255,255,.1),0 0 0 1px color-mix(in srgb,var(--byp) 34%,transparent),0 0 34px -6px color-mix(in srgb,var(--byp) 42%,transparent)}' +
+      '.byp-i i{display:grid;place-items:center;flex:none}' +
+      '.byp-i svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:width .36s,height .36s}' +
+      '.byp-i.big svg{width:27px;height:27px}' +
+      '.byp-i .st{display:flex;align-items:center;gap:8px;transition:opacity .16s ease,transform .34s cubic-bezier(.22,1,.3,1.06)}' +
+      '.byp-i .st.out{opacity:0;transform:scale(.84)}' +
+      '.byp-i .st[hidden]{display:none}' +
+      '.byp-i b{font:inherit}' +
+      '.byp-i .x{flex:none;width:26px;height:26px;margin-inline-start:3px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);color:#c3c8ef;cursor:pointer}' +
+      '.byp-i .x svg{width:12px;height:12px;stroke-width:2.6}' +
+      '.byp-i .fp{animation:bypFp 1.5s ease-in-out infinite}' +
+      '@keyframes bypFp{0%,100%{opacity:.66;transform:scale(.96)}50%{opacity:1;transform:scale(1)}}' +
+      '@media(prefers-reduced-motion:reduce){.byp-i,.byp-i .st,.byp-i svg{transition:none}.byp-i .fp{animation:none}}' +
+      '.byp-r button{font:inherit;cursor:pointer;border:0;border-radius:15px;height:46px;padding:0 16px;font-weight:700;font-size:14px;transition:transform .15s,opacity .2s}' +
+      '.byp-r button:active{transform:scale(.96)}' +
       '.byp-r{display:flex;align-items:center;gap:10px;margin-top:8px;padding:10px;border-radius:14px;background:color-mix(in srgb,var(--byp) 13%,transparent);border:1px solid color-mix(in srgb,var(--byp) 30%,transparent);font-size:12.5px;line-height:1.6}' +
       '.byp-r i{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--byp)}.byp-r i svg{width:16px;height:16px}' +
       '.byp-r span{flex:1;min-width:0}.byp-r button{height:34px;border-radius:11px;padding:0 12px;font-size:12px;color:#fff;background:var(--byp)}' +
@@ -160,6 +172,105 @@
     document.head.appendChild(s);
   }
   var BELL = '<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 004 0"/></svg>';
+  var FP = '<svg viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>';
+  var OKC = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var XC = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  /* كبسولة فوق زي الدايناميك آيلاند بدل الكارت اللي كان بيغطي المحتوى:
+     تطلع بعد ثانيتين من بداية الجلسة، تقعد ١.٥ ثانية بالرسالة، وبعدها أيقونة البصمة
+     في نفس الكبسولة وهي متوسّعة، ١.٥ ثانية بردك، وبعدها تختفي.
+     الضغط عليها بيفعّل الإشعارات، و× معناها «مش دلوقتي». */
+  function island(o) {
+    o = o || {};
+    if (!ctx.prompt || ctx.role !== 'student') return;
+    if (!o.force) {
+      if ($('.byp-i')) return;
+      if (ss.get('byhim_push_sess') === '1') return;
+      if (perm() !== 'default' && !(isIOS && !standalone)) return;
+      if (Date.now() - (+ls.get('byhim_push_dis') || 0) < 30 * 864e5) return;
+      if (!(isIOS && !standalone) && !supported()) return;
+      var boot = document.getElementById('boot');
+      if (boot && !boot.classList.contains('bye')) return;
+      var ds = document.body.getAttribute('data-s');
+      if (ds === 'solve' || ds === 'exam') return;
+    }
+    css();
+    if ($('.byp-i')) return;
+    ss.set('byhim_push_sess', '1');
+
+    var ios = isIOS && !standalone;
+    var e = document.createElement('div'), timers = [];
+    e.className = 'byp-i';
+    e.setAttribute('role', 'button');
+    e.setAttribute('tabindex', '0');
+    e.setAttribute('aria-label', ios ? 'تفعيل الإشعارات على الآيفون' : 'فعّل إشعارات BY HIM');
+    e.innerHTML = '<span class="st"><i>' + BELL + '</i><b>' + (ios ? 'فعّل الإشعارات على الآيفون' : 'فعّل إشعارات BY HIM') + '</b></span>';
+
+    var T = function (fn, ms) { timers.push(setTimeout(fn, ms)); };
+    var stop = function () { timers.forEach(clearTimeout); timers = []; };
+    var hide = function () {
+      stop();
+      e.classList.remove('big');
+      e.classList.remove('on');
+      setTimeout(function () { if (e.parentNode) e.remove(); }, 560);
+    };
+    /* بيحوّل الكبسولة لحالة تانية (أيقونة + كلام) بنفس حركة التبديل */
+    var say = function (icon, text, big) {
+      stop();
+      var cur = e.querySelector('.st:not([hidden])');
+      if (cur) cur.classList.add('out');
+      T(function () {
+        Array.prototype.forEach.call(e.querySelectorAll('.st'), function (s) { s.hidden = true; });
+        var n = document.createElement('span');
+        n.className = 'st out';
+        n.innerHTML = (icon ? '<i>' + icon + '</i>' : '') + '<b>' + esc(text) + '</b>';
+        e.appendChild(n);
+        if (big) e.classList.add('big'); else e.classList.remove('big');
+        requestAnimationFrame(function () { requestAnimationFrame(function () { n.classList.remove('out'); }); });
+      }, 160);
+    };
+
+    document.body.appendChild(e);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { e.classList.add('on'); }); });
+
+    T(function () {
+      var cur = e.querySelector('.st:not([hidden])');
+      if (cur) cur.classList.add('out');
+      T(function () {
+        Array.prototype.forEach.call(e.querySelectorAll('.st'), function (s) { s.hidden = true; });
+        var n = document.createElement('span');
+        n.className = 'st out';
+        n.innerHTML = '<i class="fp">' + FP + '</i><b>' + (ios ? 'من Safari: مشاركة ← إضافة للشاشة' : 'المس للتفعيل') + '</b>' +
+          '<span class="x" role="button" tabindex="0" aria-label="مش دلوقتي">' + XC + '</span>';
+        e.appendChild(n);
+        e.classList.add('big');
+        requestAnimationFrame(function () { requestAnimationFrame(function () { n.classList.remove('out'); }); });
+        n.querySelector('.x').addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          ls.set('byhim_push_dis', String(Date.now()));
+          hide();
+        });
+        T(hide, 1500);
+      }, 170);
+    }, 1500);
+
+    e.addEventListener('click', function () {
+      if (e.dataset.busy) return;
+      e.dataset.busy = '1';
+      if (ios) { say(BELL, 'من Safari: مشاركة ← إضافة للشاشة الرئيسية', true); T(hide, 4200); return; }
+      say(BELL, 'ثواني...', true);
+      enable().then(function (r) {
+        e.dataset.busy = '';
+        if (r && r.ok) { ls.del('byhim_push_dis'); say(OKC, 'الإشعارات اتفعّلت', true); T(hide, 1700); }
+        else if (r && r.error === 'denied') { say(BELL, 'الإشعارات متمنوعة من إعدادات المتصفح', true); T(hide, 2600); }
+        else if (r && r.error === 'dismissed') { say(BELL, 'لازم تدوس «سماح» في نافذة الإذن', true); T(hide, 2600); }
+        else { say(BELL, 'متمش، جرّب من قائمة الجرس', true); T(hide, 2400); }
+      });
+    });
+    e.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); e.click(); }
+    });
+  }
 
   function toast(title, body, url) {
     css();
@@ -178,30 +289,7 @@
   }
 
   function sheet() {
-    if (!ctx.prompt || ctx.role !== 'student' || $('.byp-s')) return;
-    if (perm() !== 'default' && !(isIOS && !standalone)) return;
-    var dis = +ls.get('byhim_push_dis') || 0;
-    if (Date.now() - dis < 12 * 36e5) return;
-    var ios = isIOS && !standalone;
-    if (!ios && !supported()) return;
-    css();
-    var s = document.createElement('div');
-    s.className = 'byp-s'; s.setAttribute('role', 'dialog'); s.setAttribute('aria-label', 'تفعيل الإشعارات');
-    s.innerHTML = '<div><i>' + BELL + '</i><h4>' + (ios ? 'فعّل الإشعارات على الآيفون' : 'فعّل إشعارات BY HIM') + '</h4><p>' +
-      (ios ? 'علشان الإشعارات تشتغل على الآيفون: افتح الموقع من Safari ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، وبعدها افتحه من الأيقونة وفعّل الإشعارات.'
-        : 'هتوصلك فوراً: محاضرة جديدة، امتحان، نتيجتك، رنّة المعلم ورسايل الشات، حتى لو الموقع مقفول.') +
-      '</p><div class="bb">' + (ios ? '' : '<button class="go" type="button">فعّل الإشعارات</button>') + '<button class="no" type="button">' + (ios ? 'تمام' : 'مش دلوقتي') + '</button></div></div>';
-    document.body.appendChild(s);
-    requestAnimationFrame(function () { requestAnimationFrame(function () { s.classList.add('on'); }); });
-    var close = function () { s.classList.remove('on'); setTimeout(function () { s.remove(); }, 600); };
-    s.querySelector('.no').onclick = function () { ls.set('byhim_push_dis', String(Date.now())); close(); };
-    var g = s.querySelector('.go');
-    if (g) g.onclick = async function () {
-      g.disabled = true; g.textContent = 'ثواني...';
-      var r = await enable();
-      if (r.ok) { close(); toast('الإشعارات اتفعّلت ✓', 'هتوصلك أي حاجة جديدة على جهازك.'); }
-      else { close(); if (r.error === 'denied') toast('الإشعارات متمنوعة', 'فعّلها من إعدادات الموقع في المتصفح.'); else toast('التفعيل ما نجحش', failMsg(r.error)); }
-    };
+    return island.apply(null, arguments);
   }
 
   /* صف الحالة جوّه قائمة الجرس (#bypop) */
@@ -313,7 +401,7 @@
     css();
     listen();
     if (perm() === 'granted') sync(false);
-    else if (ctx.role === 'student') setTimeout(sheet, 2200);
+    else if (ctx.role === 'student') setTimeout(function () { island(); }, 2000);
   }
 
   window.BYPush = {
@@ -324,6 +412,6 @@
     cleanup: function () { return call('/admin/cleanup', {}, { admin: true }); },
     ios: function () { return isIOS && !standalone; },
     registered: function () { return perm() === 'granted' && !!ls.get('byhim_push_reg_' + ctx.role + '_' + ctx.uid); },
-    ui: { row: row, sheet: sheet }
+    ui: { row: row, sheet: island, island: island }
   };
 })();
