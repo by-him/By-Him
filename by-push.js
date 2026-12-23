@@ -193,18 +193,28 @@
   var OKSVG = '<svg viewBox="0 0 24 24"><circle class="disc" cx="12" cy="12" r="11"/><path class="tick" d="M6.8 12.4l3.4 3.4 7-7.4"/></svg>';
 
   /* كبسولة فوق زي الدايناميك آيلاند بدل الكارت اللي كان بيغطي المحتوى:
-     تطلع بعد ثانيتين من بداية الجلسة، تقعد ١.٥ ثانية بالرسالة، وبعدها أيقونة البصمة
-     في نفس الكبسولة وهي متوسّعة، ١.٥ ثانية بردك، وبعدها تختفي.
-     الضغط عليها بيفعّل الإشعارات، و× معناها «مش دلوقتي». */
+     تطلع بعد ما شاشة التحميل اللي بعد الدخول تخلص بـ٣ ثواني.
+     الأول طلب البصمة جوّه الكبسولة (لو الجهاز بيدعمها والطالب لسه مفعّلهاش)،
+     وبعدها طلب الإشعارات في نفس الكبسولة. الاتنين مرة واحدة في الجلسة،
+     وكل واحد فيه × «مش دلوقتي». */
+  function bioReady() {
+    try { return !!(window.__bioCapsule && window.__bioCapsule.ready && window.__bioCapsule.ready()); } catch (e) { return false; }
+  }
+  function pushWanted() {
+    if (ss.get('byhim_push_sess') === '1') return false;
+    if (perm() !== 'default' && !(isIOS && !standalone)) return false;
+    if (Date.now() - (+ls.get('byhim_push_dis') || 0) < 30 * 864e5) return false;
+    if (!(isIOS && !standalone) && !supported()) return false;
+    return true;
+  }
   function island(o) {
     o = o || {};
     if (!ctx.prompt || ctx.role !== 'student') return;
+    var bio = bioReady() && ss.get('byhim_bio_sess') !== '1';
+    var push = pushWanted();
     if (!o.force) {
       if ($('.byp-i')) return;
-      if (ss.get('byhim_push_sess') === '1') return;
-      if (perm() !== 'default' && !(isIOS && !standalone)) return;
-      if (Date.now() - (+ls.get('byhim_push_dis') || 0) < 30 * 864e5) return;
-      if (!(isIOS && !standalone) && !supported()) return;
+      if (!bio && !push) return;
       var boot = document.getElementById('boot');
       if (boot && !boot.classList.contains('bye')) return;
       var ds = document.body.getAttribute('data-s');
@@ -212,15 +222,18 @@
     }
     css();
     if ($('.byp-i')) return;
-    ss.set('byhim_push_sess', '1');
+    if (push) ss.set('byhim_push_sess', '1');
 
     var ios = isIOS && !standalone;
     var e = document.createElement('div'), timers = [];
     e.className = 'byp-i';
     e.setAttribute('role', 'button');
     e.setAttribute('tabindex', '0');
-    e.setAttribute('aria-label', ios ? 'تفعيل الإشعارات على الآيفون' : 'فعّل إشعارات BY HIM');
-    e.innerHTML = '<span class="st"><i>' + BELL + '</i><b>' + (ios ? 'فعّل الإشعارات على الآيفون' : 'فعّل إشعارات BY HIM') + '</b></span>';
+    e.setAttribute('aria-label', bio ? 'فعّل الدخول بالبصمة' : (ios ? 'تفعيل الإشعارات على الآيفون' : 'فعّل إشعارات BY HIM'));
+    e.innerHTML = bio
+      ? '<span class="st"><i class="fpw"><span class="fp">' + FP + '</span></i><b>فعّل الدخول بالبصمة</b><span class="x" role="button" tabindex="0" aria-label="مش دلوقتي">' + XC + '</span></span>'
+      : '<span class="st"><i>' + BELL + '</i><b>' + (ios ? 'فعّل الإشعارات على الآيفون' : 'فعّل إشعارات BY HIM') + '</b></span>';
+    if (bio) e.classList.add('big');
 
     var T = function (fn, ms) { timers.push(setTimeout(fn, ms)); };
     var stop = function () { timers.forEach(clearTimeout); timers = []; };
@@ -249,7 +262,7 @@
     document.body.appendChild(e);
     requestAnimationFrame(function () { requestAnimationFrame(function () { e.classList.add('on'); }); });
 
-    T(function () {
+    var pushStage = function () {
       var cur = e.querySelector('.st:not([hidden])');
       if (cur) cur.classList.add('out');
       T(function () {
@@ -269,7 +282,33 @@
         T(hide, 4200);
         if (!ios) autoAsk();
       }, 170);
-    }, 1500);
+    };
+    /* البصمة خلصت (اتفعلت أو اتخطّت): نكمّل على الإشعارات في نفس الكبسولة */
+    var nextPush = function () {
+      if (!push) { hide(); return; }
+      e.classList.remove('green');
+      e.setAttribute('aria-label', ios ? 'تفعيل الإشعارات على الآيفون' : 'فعّل إشعارات BY HIM');
+      say(BELL, ios ? 'فعّل الإشعارات على الآيفون' : 'فعّل إشعارات BY HIM', false);
+      T(pushStage, 1500);
+    };
+    var bioEnd = function (txt, ok) {
+      var b = e.querySelector('.st:not([hidden]) b');
+      if (b) b.textContent = txt;
+      if (ok) e.classList.add('green');
+      ss.set('byhim_bio_sess', '1');
+      T(nextPush, ok ? 1400 : 1800);
+    };
+    if (bio) {
+      var xb = e.querySelector('.st:not([hidden]) .x');
+      if (xb) xb.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        ss.set('byhim_bio_sess', '1');
+        stop();
+        nextPush();
+      });
+    } else {
+      T(pushStage, 1500);
+    }
 
     /* أول ما البصمة تظهر، نافذة الإذن تطلع لوحدها من غير ما يلمس حاجة */
     var asked = false;
@@ -331,6 +370,14 @@
     e.addEventListener('click', function () {
       if (e.dataset.busy) return;
       e.dataset.busy = '1';
+      if (bio && !e.dataset.bio) {
+        e.dataset.bio = '1';
+        Promise.resolve(window.__bioCapsule && window.__bioCapsule.ask && window.__bioCapsule.ask()).then(function (ok) {
+          e.dataset.busy = '';
+          bioEnd(ok ? 'البصمة اتفعلت' : 'متمش، جرّب من حسابك', !!ok);
+        }, function () { e.dataset.busy = ''; bioEnd('متمش، جرّب من حسابك', false); });
+        return;
+      }
       if (ios) { say(BELL, 'من Safari: مشاركة ← إضافة للشاشة الرئيسية', true); T(hide, 4200); return; }
       if (perm() === 'granted') { done(); return; }
       enable().then(function (r) {
@@ -475,7 +522,11 @@
     css();
     listen();
     if (perm() === 'granted') sync(false);
-    else if (ctx.role === 'student') setTimeout(function () { island(); }, 2000);
+    else if (ctx.role === 'student') (function go(nb) {
+      var b2 = document.getElementById('boot2');
+      if (b2 && b2.style.display !== 'none') { if (nb < 300) setTimeout(function () { go(nb + 1); }, 100); return; }
+      setTimeout(function () { island(); }, nb ? 3000 : 2000);
+    })(0);
   }
 
   window.BYPush = {
@@ -489,3 +540,4 @@
     ui: { row: row, sheet: island, island: island }
   };
 })();
+
