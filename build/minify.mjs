@@ -16,7 +16,20 @@ const ROOT = fs.existsSync(path.join(HERE, 'index.src.html')) ? HERE : path.reso
 const SRC = path.join(ROOT, 'index.src.html');
 const OUT = path.join(ROOT, 'index.html');
 const APP = path.join(ROOT, 'app.js');
-const SPLIT_ID = 'byhim-app';   // من السكريبت ده وطالع: كله على app.js
+const LATE = path.join(ROOT, 'late.css');
+const SPLIT_ID = 'byhim-app';
+/* ستايلات الشاشات اللي بعد الدخول (امتحانات، شات، مكالمات، شهادات، جين، ديسكتوب)
+   بتتحمّل في ملف لوحدها بعد أول رسم — الطالب مش بيشوفها غير بعد ما يدخل. */
+const LATE_IDS = new Set([
+  'calls-fix','exs-fix','jin-v4','jin-pro','jin-map-pos','chat-more-css','ex-polish',
+  'jinfix','pgdesign','pghero','mp-fix','mp-fix2','mp-fix3','mp-card','mp-fix4',
+  'cert-print','ec-polish','rz-cert2','cert-img','res-prof-fix','slider-gate-v2',
+  'slider-jin-v3','v4-jin-prof','top3','slider-ads-v5','solve-fill','jin-v5','wide-v1',
+  'perf-anim','xq-ui','paper-css','exs-dots-fill','jin-pulse-opacity','ec-glass-static',
+  'jin-shimmer-transform','dx-desktop','rv-clean','rv-tokens','essay-paper','essay-papers',
+  'xpfix','xpCamCss','xpPrint','xpHard','mtnav-css','chat-more','rx-style'
+]);
+   // من السكريبت ده وطالع: كله على app.js
 
 /* ── CSS: شيل الكومنتات والمسافات الزايدة بس، من غير أي لمس للمعنى ── */
 function minCss(css) {
@@ -47,11 +60,27 @@ function minCss(css) {
   return out.trim();
 }
 
+/* الخط العربي: أول نص على الشاشة بيتكتب بيه، فبنحطه جوه الصفحة نفسه (base64)
+   بدل ما يبقى طلب شبكة تاني — كان هو اللي بيأخّر أكبر رسم (LCP).
+   الملف النصي fonts/readex-arabic.b64 هو نفس ملف الخط من Google. */
+const ARABIC_URL = 'https://fonts.gstatic.com/s/readexpro/v27/SLXYc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2IwwZEzehiB9.woff2';
 let html = fs.readFileSync(SRC, 'utf8');
+const FONT_FACES = [
+  ['fonts/readex-arabic.b64', 'https://fonts.gstatic.com/s/readexpro/v27/SLXYc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2IwwZEzehiB9.woff2'],
+  ['fonts/readex-latin.b64',  'https://fonts.gstatic.com/s/readexpro/v27/SLXYc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2Iw1ZEzehiB9Q1U.woff2']
+];
+for (const [rel, url] of FONT_FACES) {
+  const f = path.join(ROOT, rel);
+  if (fs.existsSync(f) && html.includes(url)) {
+    html = html.split(url).join('data:font/woff2;base64,' + fs.readFileSync(f, 'utf8').trim());
+  }
+}
+
 const before = Buffer.byteLength(html);
 
 /* 1) CSS */
-let cssIn = 0, cssOut = 0;
+let cssIn = 0, cssOut = 0, lateMarker = false;
+const lateCss = [];
 {
   let i = 0, out = '';
   const open = '<style', close = '</style>';
@@ -69,6 +98,14 @@ let cssIn = 0, cssOut = 0;
     cssIn += body.length;
     const m = minCss(body);
     cssOut += m.length;
+    const idm = /id="([^"]+)"/.exec(html.slice(s, gt + 1));
+    if (idm && LATE_IDS.has(idm[1])) {
+      lateCss.push(m);
+      out += html.slice(i, s);
+      if (!lateMarker) { out += '\u0000LATE\u0000'; lateMarker = true; }
+      i = e + close.length;
+      continue;
+    }
     out += html.slice(i, gt + 1) + m + close;
     i = e + close.length;
   }
@@ -137,6 +174,13 @@ for (const r of results) {
 }
 
 /* 3) ملف التطبيق + وسم واحد مكان أول سكريبت اتفصل */
+/* ملف الستايلات المتأخرة */
+const lateCode = lateCss.join('\n');
+const lateHash = crypto.createHash('sha1').update(lateCode).digest('hex').slice(0, 8);
+fs.writeFileSync(LATE, lateCode);
+html = html.replace('\u0000LATE\u0000', () =>
+  '<link rel="stylesheet" href="late.css?v=' + lateHash + '" media="print" onload="this.media=\'all\'">');
+
 const appCode = bundle.join('\n;\n');
 const hash = crypto.createHash('sha1').update(appCode).digest('hex').slice(0, 8);
 html = html.replace('\u0000APP\u0000', () => '<script src="app.js?v=' + hash + '" defer></script>');
@@ -149,5 +193,6 @@ fs.writeFileSync(OUT, html);
 const after = Buffer.byteLength(html);
 console.log('CSS   ', (cssIn / 1024).toFixed(0) + 'K →', (cssOut / 1024).toFixed(0) + 'K');
 console.log('JS    ', (jsIn / 1024).toFixed(0) + 'K →', (jsOut / 1024).toFixed(0) + 'K  (app.js ' + (appCode.length / 1024).toFixed(0) + 'K)');
+console.log('LATE  ', (lateCode.length / 1024).toFixed(0) + 'K في late.css');
 console.log('HTML  ', (before / 1024).toFixed(0) + 'K →', (after / 1024).toFixed(0) + 'K');
 if (failed.length) { console.error('فشل ضغط سكريبتات:', failed); process.exit(1); }
