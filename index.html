@@ -137,10 +137,6 @@
       } catch (e) { return Promise.resolve(null) }
     })();
     </script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-messaging-compat.js"></script>
     <script src="by-push.js" defer></script>
     <style id="cleanup-css">
     /* كارت تفعيل الإشعارات والرسايل اللي بتطلع فوق كل حاجة كان بيبان فوق شاشة التحميل.
@@ -166,8 +162,118 @@ body.dark #qlc .qlnk{color:#a5b4fc;border-color:rgba(165,180,252,.35)}
 @media (prefers-reduced-motion:reduce){.soft-swap,.soft-swap.soft-out{transition:none;transform:none;will-change:auto}}
 #s-login .lc .qback{margin-top:10px;width:100%;background:transparent;border:0;color:#8b93c7;font:inherit;font-size:12.5px;cursor:pointer;padding:6px}
     </style>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap">
-    <link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://omqr-8a2ba-default-rtdb.firebaseio.com" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin>
+    <style id="fonts-inline">
+/* arabic */
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/readexpro/v27/SLXYc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2Iw1ZEzMhQ.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/readexpro/v27/SLXYc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2Iw_ZEzMhQ.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/readexpro/v27/SLXYc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2Iw-ZEzMhQ.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/readexpro/v27/SLXYc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2IwwZEw.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* arabic */
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/readexpro/v27/SLXYc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2Iw1ZEzMhQ.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/readexpro/v27/SLXYc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2Iw_ZEzMhQ.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/readexpro/v27/SLXYc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2Iw-ZEzMhQ.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/readexpro/v27/SLXYc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2IwwZEw.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* arabic */
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/readexpro/v27/SLXYc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2Iw1ZEzMhQ.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/readexpro/v27/SLXYc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2Iw_ZEzMhQ.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/readexpro/v27/SLXYc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2Iw-ZEzMhQ.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/readexpro/v27/SLXYc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2IwwZEw.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+    </style>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://omqr-8a2ba-default-rtdb.firebaseio.com" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://by-him-ans.omarkakrotot.workers.dev" crossorigin><link rel="preconnect" href="https://by-him-jin.omarkakrotot.workers.dev" crossorigin>
     <style id="app-css">
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{padding-top:env(safe-area-inset-top, 0px);padding-bottom:env(safe-area-inset-bottom, 0px)}
@@ -2506,6 +2612,10 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
   <body>
   <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">كل اللي يحتاجه الطالب للدرجات النهائية في مكان واحد: محاضرات منظمة، امتحانات تفاعلية، ونظام متابعة. تابع وتقدّم وشاهد مع BY HIM.</p>
 <div id="boot" role="status" aria-live="polite"><svg><path fill="none" stroke="#2d5bff" stroke-width="16" stroke-linecap="round"/><path fill="none" stroke="#fff8" stroke-width="2" stroke-dasharray="6 9"/></svg><div class="card"><div class="in"><div class="fc"><div class="hole"></div><div class="brand"><span>BY HIM</span><span>ID</span></div><div class="av byav" data-self>ط</div><div class="nm">طالب BY HIM</div><div class="stp"><span>فايربيز</span><span>الخطوط</span><span>السيرفر</span><span>الإعدادات</span><span>بياناتك</span></div></div><div class="fc bk"><div class="bars"></div><div>منصة الامتحانات</div></div></div></div><div class="dev"><div class="slot"></div><div class="msg">بنطبع الكارنيه…</div><div class="bar"><i></i></div></div><div class="lip"></div><div class="bw-help"><small></small><button type="button" hidden onclick="location.reload()">إعادة المحاولة</button></div></div><div id="boot2" role="status" aria-live="polite" style="display:none"></div>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-messaging-compat.js"></script>
 <script id="by-avatar">
 (function(){
   var cache={},photo={},asked={};
@@ -2642,7 +2752,12 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
     ['بنجيب إعدادات المنصة',Promise.all([once('omar_data/settings/theme'),once('omar_data/settings/studentLogin')])],
     ['بنجيب بياناتك',fb.then(function(){
       var x=null;try{x=JSON.parse(localStorage.getItem('byhim_uid')||'null')}catch(e){}
-      return x&&x.uid?once('omar_data/users/'+x.uid).then(function(s){if(s&&s.val)id.who(s.val())}):null})]
+      if(!x||!x.uid)return null;
+      var u='omar_data/users/'+x.uid;
+      /* الاسم بس — مش سجل الطالب كله. السجل بيوصل بعدين مع شاشة التطبيق نفسها. */
+      return Promise.all([once(u+'/google/name'),once(u+'/profile/name')]).then(function(r){
+        var g=r[0]&&r[0].val&&r[0].val(),p=r[1]&&r[1].val&&r[1].val();
+        id.who({name:(g&&String(g).trim())||(p&&String(p).trim())||''})})})]
   ];
   var n=0,done=steps.map(function(){return false});
   function paint(label){
@@ -4051,6 +4166,16 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           const box = document.getElementById('boot2');
           if (bootBusy || !window.bootUp() || box.style.display === 'none') return;
           bootBusy = 1;
+          /* تسخين صفحة المحاضرات (الملف التاني في الموقع) من غير ما نستناها */
+          try {
+            const cn = navigator.connection || {};
+            /* مش بنسخّن صفحة المحاضرات لو الطالب على نت بطيء أو مفعّل توفير البيانات */
+            if (!cn.saveData && !/^(slow-)?2g$/.test(String(cn.effectiveType || ''))) {
+              const pf = document.createElement('link');
+              pf.rel = 'prefetch'; pf.href = 'lectures.html';
+              document.head.appendChild(pf)
+            }
+          } catch (e) {}
           const me = uid;
           let n = 0;
           const task = (k, job, max) => {
@@ -4267,8 +4392,16 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
         }
 
         function usedByOther(id, nums, fields) {
-          return database.ref(R + '/users').once('value').then(s => Object.entries(s.val() || {}).some(([k, u]) =>
-            k !== id && u && u.profile && fields.some(f => nums.includes(u.profile[f]))));
+          /* استعلام على الحقل نفسه بدل ما ننزّل شجرة الطلاب كلها */
+          const qs = [];
+          nums.forEach(n => {
+            if (!n) return;
+            fields.forEach(f => qs.push(database.ref(R + '/users').orderByChild('profile/' + f).equalTo(n).once('value')))
+          });
+          return Promise.all(qs).then(snaps => snaps.some(sn => {
+            const v = sn.val() || {};
+            return Object.keys(v).some(k => k !== id)
+          }));
         }
 
         function parentsGate(id, phone, host, next, more) {
@@ -4350,9 +4483,19 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
               if (!Object.keys(o).length) return;
               go.disabled = true;
               go.textContent = 'جاري الحفظ...';
-              database.ref(R + '/users').once('value').then(s => {
-                const others = Object.entries(s.val() || {}).filter(([k, u]) => k !== id && u && u.profile);
-                const taken = rows.filter(r => o[r.dataset.k] && others.some(([, u]) => ['phone', 'fatherPhone', 'motherPhone'].some(f => u.profile[f] === o[r.dataset.k])));
+              (() => {
+                const _nums = Object.keys(o).filter(k => o[k]);
+                const _qs = [];
+                _nums.forEach(n => ['phone', 'fatherPhone', 'motherPhone'].forEach(f => _qs.push(database.ref(R + '/users').orderByChild('profile/' + f).equalTo(n).once('value'))));
+                return Promise.all(_qs).then(snaps => {
+                  const takenNums = {};
+                  snaps.forEach((sn, i) => {
+                    const n = _nums[Math.floor(i / 3)], v = sn.val() || {};
+                    if (Object.keys(v).some(kk => kk !== id)) takenNums[n] = 1
+                  });
+                  return rows.filter(r => o[r.dataset.k] && takenNums[o[r.dataset.k]])
+                })
+              })().then(taken => {
                 if (taken.length) {
                   taken.forEach(r => { fail(r, 'الرقم ده متسجل في حساب تاني'); tabs[rows.indexOf(r)].classList.add('bad') });
                   sel(rows.indexOf(taken[0]), true);
@@ -6033,7 +6176,15 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           if (!box) return;
           if (uid && Date.now() - (EXS.topAt || 0) > 3e5) {
             EXS.topAt = Date.now();
-            database.ref(R + '/users').once('value').then(sn => {
+            const usersSnap = (() => {
+              const c = window.__usrSnap;
+              if (c && Date.now() - c.t < 60000) return c.p;
+              const p = database.ref(R + '/users').once('value');
+              window.__usrSnap = { t: Date.now(), p: p };
+              p.catch(() => { if (window.__usrSnap && window.__usrSnap.p === p) window.__usrSnap = null });
+              return p
+            })();
+            usersSnap.then(sn => {
               const all = sn.val() || {};
               /* لوحة الصدارة: نفس القراءة، بس بالمعدل وبرقم كل طالب. مفيش قراءة زيادة. */
               EXS.lb = Object.keys(all).map(k => {
@@ -11467,7 +11618,14 @@ function hxStart() {
           btn.textContent = 'بندوّر على حسابك...'; qArm(btn, er);
           er.textContent = '';
           Promise.all([
-            database.ref(R + '/users').once('value'),
+            database.ref(R + '/users').orderByChild('profile/phone').equalTo(phone).once('value')
+              .then(s => {
+                const v = s.val() || {};
+                /* لو الرقم بتاع حساب موجود وشغّال، ده كل اللي محتاجينه.
+                   لو مفيش، بننزّل الشجرة عشان مطابقة الاسم زي ما هي. */
+                const ok = Object.keys(v).some(k => v[k] && !v[k].removed);
+                return ok ? s : database.ref(R + '/users').once('value')
+              }),
             database.ref(R + '/students').once('value')
           ]).then(res => {
             const all = res[0].val() || {},
@@ -12453,7 +12611,14 @@ function hxStart() {
       })();
 
     </script>
-    <script id="byhim-chat">
+    <style id="chat-more-css">
+/* زرار «المزيد» في الشات: سطر عادي فوق أول رسالة ظاهرة، مش فوق حاجة */
+.cht-more{display:flex;align-items:center;justify-content:center;gap:6px;margin:2px auto 12px;padding:8px 16px;border:1px solid rgba(120,132,180,.28);background:rgba(120,132,180,.10);color:inherit;font:inherit;font-size:12px;font-weight:700;border-radius:99px;opacity:.9;cursor:pointer}
+.cht-more:active{transform:scale(.97)}
+.cht-more i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.45;box-shadow:0 -4px 0 currentColor,-8px 0 0 currentColor;transform:translateX(4px)}
+body.dark .cht-more{border-color:rgba(160,172,220,.22);background:rgba(160,172,220,.10)}
+</style>
+<script id="byhim-chat">
 
       const JIN_ANALYSIS_RULES = `═══ مهمة التحليل (مهمة جداً) ═══
 انت دلوقتي بتحلل نتايج طالب وترجع JSON صالح فقط، من غير أي كلام برا الـ JSON ومن غير \`\`\`.
@@ -12864,7 +13029,7 @@ ${JIN_ABOUT_OMAR_EXTRA}
         function renderChat() {
           const u = me(),
             now = Date.now();
-          let h = '';
+          const parts = [];
           Object.keys(MSG).sort().forEach(k => {
             const m = MSG[k];
             if (!m) return;
@@ -12877,37 +13042,54 @@ ${JIN_ABOUT_OMAR_EXTRA}
             const nw = FRESH.has(k) ? ' nw' : '';
             if (m.isJin) {
               const st = ST[k];
-              h += '<div class="rw2 jrow' + nw + '" data-sk="' + k + '"><div class="bub ot jout"><div class="jhd"><span class="jn">JIN</span><span class="jai2">AI</span></div><span class="jtx' + (st ? ' cr' : '') + '">' + jinFormat(st ? st.w.slice(0, st.n).join('') : m.text) + '</span><i class="tm2">' + tm(m.time) + '</i></div><span class="orb sm' + (st ? ' spin' : '') + '" style="flex:none"></span></div>';
+              parts.push('<div class="rw2 jrow' + nw + '" data-sk="' + k + '"><div class="bub ot jout"><div class="jhd"><span class="jn">JIN</span><span class="jai2">AI</span></div><span class="jtx' + (st ? ' cr' : '') + '">' + jinFormat(st ? st.w.slice(0, st.n).join('') : m.text) + '</span><i class="tm2">' + tm(m.time) + '</i></div><span class="orb sm' + (st ? ' spin' : '') + '" style="flex:none"></span></div>');
               return
             }
             const bot = m.name === 'System Bot',
               mine = !isA && !bot && m.uid && m.uid === u.uid;
-            const body = (m.img && /^data:image\//.test(m.img) ? '<img src="' + m.img + '">' : escM(m.text));
+            const body = (m.img && /^data:image\//.test(m.img) ? '<img src="' + m.img + '" loading="lazy" decoding="async">' : escM(m.text));
             const t = '<i class="tm2">' + tm(m.time) + '</i>';
             if (bot) {
-              h += '<div class="sysm' + nw + '"><span class="sysi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></span><div class="sysb"><small>رسالة النظام</small><p dir="auto">' + escM(m.text) + '</p></div>' + t + '</div>';
+              parts.push('<div class="sysm' + nw + '"><span class="sysi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></span><div class="sysb"><small>رسالة النظام</small><p dir="auto">' + escM(m.text) + '</p></div>' + t + '</div>');
               return
             }
             if (isA) {
               const op = OWNPH ? ' style="background-image:url(\'' + OWNPH + '\')"' : '';
-              h += '<div class="tcard' + nw + '"><div class="tc-h"><span class="tc-av"' + op + '>' + (OWNPH ? '' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5M22 9v6"/></svg>') + '</span><div><b>المعلم</b><small>رسالة رسمية للطلاب</small></div><span class="tc-bd" title="حساب المعلم"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2 3.1-.2 1 3 2.7 1.6-.9 3 .9 3-2.7 1.6-1 3-3.1-.2L12 22l-2.4-2-3.1.2-1-3L2.8 15.6l.9-3-.9-3L5.5 8l1-3 3.1.2z"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="tc-b">' + body + '</div>' + t + '</div>';
+              parts.push('<div class="tcard' + nw + '"><div class="tc-h"><span class="tc-av"' + op + '>' + (OWNPH ? '' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5M22 9v6"/></svg>') + '</span><div><b>المعلم</b><small>رسالة رسمية للطلاب</small></div><span class="tc-bd" title="حساب المعلم"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2 3.1-.2 1 3 2.7 1.6-.9 3 .9 3-2.7 1.6-1 3-3.1-.2L12 22l-2.4-2-3.1.2-1-3L2.8 15.6l.9-3-.9-3L5.5 8l1-3 3.1.2z"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="tc-b">' + body + '</div>' + t + '</div>');
               return
             }
             if (mine) {
-              h += '<div class="rw2 mr' + nw + '"><span class="av2" data-u="' + escM(u.uid) + '" data-ph="' + escM(m.photo || '') + '" style="background:#2d5bff;color:#fff">' + escM(String(u.name || m.name || '؟').charAt(0)) + '</span><div class="bub me">' + body + t + '</div></div>';
+              parts.push('<div class="rw2 mr' + nw + '"><span class="av2" data-u="' + escM(u.uid) + '" data-ph="' + escM(m.photo || '') + '" style="background:#2d5bff;color:#fff">' + escM(String(u.name || m.name || '؟').charAt(0)) + '</span><div class="bub me">' + body + t + '</div></div>');
               return
             }
             const nm = m.name || '?',
               c = colr(nm);
-            h += '<div class="rw2' + nw + '"><div class="bub ot"><small style="color:' + c + '">' + escM(nm) + '</small>' + body + t + '</div><span class="av2" data-u="' + escM(m.uid || '') + '" data-ph="' + escM(m.photo || '') + '" style="background:' + c + ';color:#fff">' + escM(nm.charAt(0)) + '</span></div>'
+            parts.push('<div class="rw2' + nw + '"><div class="bub ot"><small style="color:' + c + '">' + escM(nm) + '</small>' + body + t + '</div><span class="av2" data-u="' + escM(m.uid || '') + '" data-ph="' + escM(m.photo || '') + '" style="background:' + c + ';color:#fff">' + escM(nm.charAt(0)) + '</span></div>')
           });
+          /* الشات بيعرض آخر صفحة بس — الباقي ورا زرار «المزيد» فوق الرسايل */
+          const PAGE_MIN = 40;
+          if (!window.__chatPage) window.__chatPage = PAGE_MIN;
+          const showN = Math.max(PAGE_MIN, window.__chatPage | 0);
+          const shown = parts.length > showN ? parts.slice(parts.length - showN) : parts;
+          const hidden = parts.length - shown.length;
+          let h = hidden ? '<button type="button" class="cht-more" id="chtMore"><i></i>المزيد · ' + hidden + ' رسالة أقدم</button>' : '';
+          h += shown.join('');
           const near = nearB();
+          const boxEl = cArea.parentNode;
+          const keepTop = boxEl.scrollTop, keepH = boxEl.scrollHeight;
           cArea.innerHTML = h;
           hyd();
           if (near || !cArea.dataset.init) {
-            cArea.parentNode.scrollTop = cArea.parentNode.scrollHeight;
+            boxEl.scrollTop = boxEl.scrollHeight;
             cArea.dataset.init = 1
+          } else if (keepTop > 0) {
+            boxEl.scrollTop = keepTop + (boxEl.scrollHeight - keepH)
           }
+          const moreBtn = document.getElementById('chtMore');
+          if (moreBtn) moreBtn.onclick = () => {
+            window.__chatPage = (window.__chatPage | 0) + PAGE_MIN;
+            renderChat()
+          };
         }
         database.ref('omar_data/messages').limitToLast(150).on('value', s => {
           MSG = s.val() || {};
@@ -13590,7 +13772,7 @@ ${JIN_ABOUT_OMAR_EXTRA}
       })();
 
     </script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+    <style id="fa-subset">@font-face{font-family:'FA-Sub-Solid';font-style:normal;font-weight:900;font-display:block;src:url(data:font/woff2;base64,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) format('woff2')}@font-face{font-family:'FA-Sub-Reg';font-style:normal;font-weight:400;font-display:block;src:url(data:font/woff2;base64,d09GMgABAAAAAAT8AAoAAAAACPgAAASzAwUDAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAATMqKQAE2AiQDDssMBCAFgygHIBtHCFGUzFED4udhbMxqfGojUrMnjZVLXT7xsFZW/nSx9786q/9lWTLKEEOAxtm1B0gBa4mo2kOogCqqALi7GrC8dxVBUXF5k8NrC5LTlaZZfCfr0wyeqHZ78zUZJBBInmkkAXiFi7+0prYWUDgCV2HrXIW7z5UQxhJIExsxNcVsCezsVCfn+CHe4N816QpA8w0+Dh3gTgXBdpDzn5oHqoRe8DJ9u8PGc3gv5D/pf/fj12Pg9MMO0kDJrbwHoIsMJK8BiJgDaTa14issBoJ8+ueJv678d/94DNBWvP+9d8SL1r0Q7+4EjH8jgA+mS9AppIWUK2RejGSpAmmSctuipIAiKhFLxrnsxnpZUVksZJijkDHyeZFzxupjmaSpVDkYRt5YA/NzuQhCytf7g2rahwuIE93Rur6wmaGz/rpRdwJx4UPNDQLXxTCsVuu9JEHsfvhhFzFJevVqlb9v5JbFI0LIq3MbtXKysO2e6XKm055lT06W2sa5V4nj4GaMIsPQeaO+XJvtvPpqZ1ZbXm9w3TCiCDkHDWCcCeDHUIcRbAfYT6VM0iSOOOOslxV5kY+GqlTlICiVlKUqR0PhKFgcZxx1R7xSFrm0FRLYlaWpTJRCWLmw0Go2W2TYSqR226pVy7JsGR22jdbeJEQQ3LBw+oTYIFu7Bx9vNqRUSspGk31yaREnsjVrN29euyabQI0TO25YyGjJBiHuGcrA63B1miUx53K08E8mTZSSJUKwN6Hyg4FMUgZ6eAxile3JrGgaEdnRVzPBNSx+0BemXpYE4tCz0spxLKM0Nms0km8+7/VwS7tWMxlzh64X+oPYZEYSUWaEBuPiIQ/RdDTNoOi4OjU0NCsU0bsY+esqwg7XtrKLjTDEFLGKWogYho0zXNcNIVpLPwnzdYsN0Kr4vCFEK4q8lUHApVZUO1FEd23XHNdFz6a645g6czUyu1mU2dSMCPHQnrICEpuqhIHq2eUsnLDMsFFqwPejupeeN03xWyEAhQH0qXPAZ9CEva541rcA54hlNN1BI0ZmcWTQV5OGyhNz2ZMwy1T9DynBG3k48hHYRisLKfNpGOIszShVqkK+rkQVBioVpYkKKA3kUC6uWZMqi6COeBA2uOmAPxL+7FkWesJhzLAtjjq6IuLs0Np9O1auyjLELFu1cge6auwK160hWb36xImfgYCn36UQGSERN00x2+/PeobJK51OntMzVp7XmI6+V616PjJdQySUiXeZGSWIL4Xvgpuo4wR+NfUYs3z6QUTLiFxBjk5WSYV2KBd0OqcOAHfHWcZCR9eXvnNNk9g2Ubu7zTAIwua1FAlrxjEh6j9oMoIUCaHMRXQZJQQjXAsQQNM1aH20oXbeW/OfYUsSAAD4/ZH+5JuPj5GH8WsAMBwhBJu8nVxOOgPEq5zkHkA03+3HJ8hL0fn6+AfcURA9ijuFwmYCwBCgQlQaCgnhqlCzyTOcRhPqrvgeillM22azxWvTqjUOYNJlTNc2s8mzfqNbaVdzG5VBQVAm1G8oaP0hYCW10yDY6FBkU6+U5o1+eemY0jO4azPzA/WRHpi3SPZUpBWUUZP6W+DI2zOa6nULsUwl7U1ZdRUVqbFTLwAAAA==) format('woff2')}.fa-solid,.fas{font-family:'FA-Sub-Solid';font-weight:900}.fa-regular,.far{font-family:'FA-Sub-Reg';font-weight:400}.fa-solid,.fa-regular,.fas,.far{display:inline-block;font-style:normal;font-variant:normal;line-height:1;text-rendering:auto;-webkit-font-smoothing:antialiased}.fa-arrow-left:before{content:"\f060"}.fa-arrow-right:before{content:"\f061"}.fa-arrow-trend-down:before{content:"\e097"}.fa-arrow-trend-up:before{content:"\e098"}.fa-bolt:before{content:"\f0e7"}.fa-book-open:before{content:"\f518"}.fa-book-open-reader:before{content:"\f5da"}.fa-caret-down:before{content:"\f0d7"}.fa-caret-up:before{content:"\f0d8"}.fa-chart-line:before{content:"\f201"}.fa-check:before{content:"\f00c"}.fa-check-double:before{content:"\f560"}.fa-circle-check:before{content:"\f058"}.fa-dna:before{content:"\f471"}.fa-face-grin-beam-sweat:before{content:"\f583"}.fa-flag-checkered:before{content:"\f11e"}.fa-flask:before{content:"\f0c3"}.fa-graduation-cap:before{content:"\f19d"}.fa-hands-clapping:before{content:"\e1a8"}.fa-heart:before{content:"\f004"}.fa-microchip:before{content:"\f2db"}.fa-palette:before{content:"\f53f"}.fa-phone:before{content:"\f095"}.fa-phone-slash:before{content:"\f3dd"}.fa-square-root-variable:before{content:"\f698"}.fa-thumbs-up:before{content:"\f164"}.fa-up-right-and-down-left-from-center:before{content:"\f424"}.fa-video:before{content:"\f03d"}.fa-volume-high:before{content:"\f028"}.fa-wand-magic-sparkles:before{content:"\e2ca"}.fa-xmark:before{content:"\f00d"}</style>
     
     <script id="callkit-js">
       (function() {

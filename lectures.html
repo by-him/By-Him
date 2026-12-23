@@ -3332,7 +3332,9 @@ function srFill(){const q=nz($('#sri').value),L=$('#srl');let h='';
   L.innerHTML=h}
 function srOpen(){SR.hidden=false;document.documentElement.style.overflow='hidden';$('#sri').value='';srFill();setTimeout(()=>$('#sri').focus(),60)}
 function srClose(){SR.hidden=true;$('#sri').blur();if(um.hidden&&pv.hidden)document.documentElement.style.overflow=''}
-$('#sq').onclick=srOpen;$('#src').onclick=srClose;$('#sri').oninput=srFill;
+$('#sq').onclick=srOpen;$('#src').onclick=srClose;/* بحث المحاضرات: تأخير بسيط (160ms) بدل ما نتايج البحث تتبني مع كل حرف */
+var _srT=0;
+$('#sri').oninput=function(){clearTimeout(_srT);_srT=setTimeout(function(){_srT=0;srFill()},160)};
 SR.addEventListener('keydown',e=>{if(e.key==='Escape')srClose()});
 $('#srl').onclick=e=>{const b=e.target.closest('.sri');if(!b)return;
   if(b.dataset.ou){srClose();open(b.dataset.ou);return}
