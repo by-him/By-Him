@@ -1,0 +1,7 @@
+{
+  "name": "by-him-build",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node minify.mjs" },
+  "dependencies": { "terser": "^5.36.0" }
+}
