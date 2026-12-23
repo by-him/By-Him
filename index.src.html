@@ -2653,20 +2653,20 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
         var slotY=H-95,x=W/2-100,top=slotY-270,from=card.style.transform,first=(q('.nm').textContent||'').split(' ')[0];
         cancelAnimationFrame(raf);card.style.zIndex=4;
         function go(k,o){return card.animate(k,o)}
-        setTimeout(function(){box.classList.add('feed')},250);
+        setTimeout(function(){box.classList.add('feed')},150);
         /* ١: الكارنيه يتعدل فوق الفتحة */
-        go([{transform:from,clipPath:'inset(-60px -60px 0px -60px)'},{transform:'translate('+x+'px,'+(top-24)+'px) rotate(0rad)',clipPath:'inset(-60px -60px 0px -60px)',offset:.75},{transform:'translate('+x+'px,'+top+'px) rotate(0rad)',clipPath:'inset(-60px -60px 0px -60px)'}],{duration:800,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+        go([{transform:from,clipPath:'inset(-60px -60px 0px -60px)'},{transform:'translate('+x+'px,'+(top-24)+'px) rotate(0rad)',clipPath:'inset(-60px -60px 0px -60px)',offset:.75},{transform:'translate('+x+'px,'+top+'px) rotate(0rad)',clipPath:'inset(-60px -60px 0px -60px)'}],{duration:500,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
         /* ٢: الجهاز يسحبه على مراحل، وبيختفي عند فم الفتحة بالظبط */
         setTimeout(function(){
           msg.textContent='بنقرا الكارنيه…';try{navigator.vibrate&&navigator.vibrate([20,90,20,90,20])}catch(e){}
           var k=[[0,0],[.25,.3],[.4,.3],[.65,.65],[.77,.65],[1,1]].map(function(f){var d=f[1]*270;return{offset:f[0],transform:'translate('+x+'px,'+(top+d)+'px) rotate(0rad)',clipPath:'inset(-60px -60px '+d+'px -60px)'}});
-          go(k,{duration:1300,easing:'linear',fill:'forwards'});
-        },850);
+          go(k,{duration:800,easing:'linear',fill:'forwards'});
+        },520);
         setTimeout(function(){
           msg.textContent='تم ✓';var w=document.createElement('div');w.className='win';w.textContent=first&&first!=='طالب'?'اتفضل يا '+first:'اتفضل';box.appendChild(w);
-          w.animate([{clipPath:'circle(0px at 50% '+slotY+'px)'},{clipPath:'circle('+H*1.4+'px at 50% '+slotY+'px)'}],{duration:700,easing:'cubic-bezier(.7,0,.2,1)',fill:'both'});
-        },2300);
-        setTimeout(done,3300);
+          w.animate([{clipPath:'circle(0px at 50% '+slotY+'px)'},{clipPath:'circle('+H*1.4+'px at 50% '+slotY+'px)'}],{duration:450,easing:'cubic-bezier(.7,0,.2,1)',fill:'both'});
+        },1400);
+        setTimeout(done,2000);
       }
     };
   }
