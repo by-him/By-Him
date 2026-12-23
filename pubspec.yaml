@@ -1,0 +1,12 @@
+name: byhim
+publish_to: none
+version: 2.0.0+2
+environment:
+  sdk: ^3.4.0
+dependencies:
+  flutter: {sdk: flutter}
+  flutter_localizations: {sdk: flutter}
+  http: ^1.2.0
+  shared_preferences: ^2.3.0
+flutter:
+  uses-material-design: true
