@@ -7,7 +7,7 @@
 
 ```
 cd build
-npm ci        # أول مرة بس
+npm install   # أول مرة بس
 npm run build
 ```
 
