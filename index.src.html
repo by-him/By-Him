@@ -4440,11 +4440,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           if (ref) ref.off();
           ref = database.ref(R + '/users/' + uid);
           ref.once('value', s => {
-            if (!s.exists()) ref.set({
-              name,
-              approved: {},
-              pending: {}
-            });
+            if (!s.exists()) ref.child('name').set(name);
             if (save && phone) ref.child('profile').update({
               phone,
               updatedAt: Date.now()
@@ -4843,11 +4839,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           };
           const r = database.ref(R + '/users/' + id);
           r.once('value', s => {
-            if (!s.exists()) r.set({
-              name: nm,
-              approved: {},
-              pending: {}
-            });
+            if (!s.exists()) r.child('name').set(nm);
             r.child('profile').update({
               phone,
               updatedAt: Date.now()
