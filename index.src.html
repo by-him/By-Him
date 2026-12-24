@@ -12936,15 +12936,23 @@ ${JIN_ABOUT_OMAR_EXTRA}
           renderChat()
         });
 
+        /* كل رسايل الشات بتمر على by-him-auth — الهوية بتتحدد من التوكن هناك، مش من المتصفح */
+        function chatSend(payload) {
+          const a = (firebase.auth && firebase.auth()) || null, u = a && a.currentUser;
+          if (!u) return Promise.resolve(null);
+          return u.getIdToken().then(function (tk) {
+            return fetch('https://by-him-auth.omarkakrotot.workers.dev/chat/send', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', authorization: 'Bearer ' + tk },
+              body: JSON.stringify(payload || {})
+            });
+          }).then(function (r) { return r.json().catch(function () { return null }) }).catch(function () { return null });
+        }
+
         function botSay(t) {
           const cu = (firebase.auth && firebase.auth().currentUser) || null,
             kk = (uid || '').trim();
-          database.ref('omar_data/messages').push({
-            name: 'System Bot',
-            uid: kk,
-            text: t,
-            time: Date.now()
-          })
+          chatSend({ text: String(t || '').slice(0, 2000), bot: true })
         }
 
         function autoReply(text) {
@@ -12965,8 +12973,9 @@ ${JIN_ABOUT_OMAR_EXTRA}
               time: Date.now()
             };
             if (okPh(PH[u.uid])) ms.photo = PH[u.uid];
-            const mr = database.ref('omar_data/messages').push(ms);
-            mr.then(() => { window.BYPush && BYPush.event('chat', { msgId: mr.key }) }).catch(() => {})
+            chatSend({ text: t }).then(function (res) {
+              if (res && res.ok) { window.BYPush && BYPush.event('chat', { msgId: res.id }) }
+            })
           }
           database.ref('omar_data/typing/' + u.uid).remove();
           cInp.value = '';
@@ -13087,12 +13096,7 @@ ${JIN_ABOUT_OMAR_EXTRA}
             });
             const d = await r.json();
             const rep = d.choices && d.choices[0] && d.choices[0].message.content;
-            if (rep) database.ref('omar_data/messages').push({
-              name: 'JIN',
-              isJin: true,
-              text: rep,
-              time: Date.now()
-            })
+            if (rep) chatSend({ text: String(rep).slice(0, 2000), jin: true })
           } catch (e) {
             console.error(e)
           }
