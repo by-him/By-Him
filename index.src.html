@@ -4236,52 +4236,35 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           const t0 = Date.now(),
             after = (ms, fn) => setTimeout(fn, RM() ? 0 : Math.max(0, ms - (Date.now() - t0)));
           const ferr = (m, el) => after(1000, () => err(m, el));
-          database.ref(R + '/students').once('value', s => {
-            const st = s.val() || {};
-            let f = null;
-            if (code === '382144') f = {
-              uid: 'OMAR',
-              name: 'OMAR',
-              kicked: (st.OMAR && st.OMAR.kicked) || null
-            };
-            else Object.entries(st).forEach(([k, v]) => {
-              if (v && v.code != null && cod(v.code) === code) f = {
-                uid: k,
-                name: v.name,
-                kicked: v.kicked || null
-              }
-            });
-            if (!f) return ferr('هذا الكود غير موجود، راجع الأستاذ');
-            if (f.kicked) return ferr(f.kicked.reason || 'حسابك موقوف، راجع الأستاذ');
-            database.ref(R + '/users/' + f.uid + '/profile').once('value', p => {
-              const pr = p.val() || {};
-              if (pr.phone && pr.phone !== phone) return ferr('رقم الموبايل غير مطابق لهذا الكود', ph);
-              const done = pr.yearId && EDU.some(x => x.id === pr.system && x.years.some(y => y.id === pr.yearId));
-              const check = pr.phone || f.uid === 'OMAR' ? Promise.resolve(false) : usedByOther(f.uid, [phone], ['phone']);
-              check.then(used => {
-              if (used) return ferr('الرقم ده متسجل في حساب تاني', ph);
-              after(2400, () => {
-                setBtn('ok');
-                const lc = $('.lc', L);
-                setTimeout(() => parentsGate(f.uid, phone, lc, () => {
-                  if (done) {
-                    start(f.uid, f.name, true, phone, !pr.phone);
-                    return
-                  }
-                  if (RM()) {
-                    setup(f.uid, f.name, phone, pr);
-                    return
-                  }
-                  lc.classList.add('out');
-                  setTimeout(() => {
-                    lc.classList.remove('out');
-                    setup(f.uid, f.name, phone, pr)
-                  }, 320)
-                }, !done), RM() ? 0 : 1100)
-              })
-              }).catch(() => ferr('مشكلة في الاتصال'))
-            }, () => ferr('مشكلة في الاتصال'))
-          }, () => ferr('مشكلة في الاتصال'))
+          authPost('/student/code', { phone: phone, code: code }).then(j => {
+            if (!j.ok) return ferr(j.msg || 'هذا الكود غير موجود، راجع الأستاذ');
+            return authSignIn(j.token).then(() => {
+              const f = { uid: j.key, name: j.name };
+              return database.ref(R + '/users/' + f.uid + '/profile').once('value', p => {
+                const pr = p.val() || {};
+                const done = pr.yearId && EDU.some(x => x.id === pr.system && x.years.some(y => y.id === pr.yearId));
+                after(2400, () => {
+                  setBtn('ok');
+                  const lc = $('.lc', L);
+                  setTimeout(() => parentsGate(f.uid, phone, lc, () => {
+                    if (done) {
+                      start(f.uid, f.name, true, phone, !pr.phone);
+                      return
+                    }
+                    if (RM()) {
+                      setup(f.uid, f.name, phone, pr);
+                      return
+                    }
+                    lc.classList.add('out');
+                    setTimeout(() => {
+                      lc.classList.remove('out');
+                      setup(f.uid, f.name, phone, pr)
+                    }, 320)
+                  }, !done), RM() ? 0 : 1100)
+                })
+              }, () => ferr('مشكلة في الاتصال'))
+            }).catch(() => ferr('مش قادرين ندخلك، جرّب تاني'))
+          }).catch(() => ferr('مشكلة في الاتصال'))
         }
 
         function usedByOther(id, nums, fields) {
@@ -4289,12 +4272,13 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           const qs = [];
           nums.forEach(n => {
             if (!n) return;
-            fields.forEach(f => qs.push(database.ref(R + '/users').orderByChild('profile/' + f).equalTo(n).once('value')))
+            fields.forEach(f => qs.push(database.ref(R + '/users').orderByChild('profile/' + f).equalTo(n).once('value').catch(() => null)))
           });
           return Promise.all(qs).then(snaps => snaps.some(sn => {
+            if (!sn) return false;   /* القواعد بتمنع الاستعلام ده — الفحص بقى على السيرفر */
             const v = sn.val() || {};
             return Object.keys(v).some(k => k !== id)
-          }));
+          })).catch(() => false);
         }
 
         function parentsGate(id, phone, host, next, more) {
@@ -4379,10 +4363,11 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
               (() => {
                 const _nums = Object.keys(o).filter(k => o[k]);
                 const _qs = [];
-                _nums.forEach(n => ['phone', 'fatherPhone', 'motherPhone'].forEach(f => _qs.push(database.ref(R + '/users').orderByChild('profile/' + f).equalTo(n).once('value'))));
+                _nums.forEach(n => ['phone', 'fatherPhone', 'motherPhone'].forEach(f => _qs.push(database.ref(R + '/users').orderByChild('profile/' + f).equalTo(n).once('value').catch(() => null))));
                 return Promise.all(_qs).then(snaps => {
                   const takenNums = {};
                   snaps.forEach((sn, i) => {
+                    if (!sn) return;   /* مقفول بالقواعد — الفحص بقى على السيرفر */
                     const n = _nums[Math.floor(i / 3)], v = sn.val() || {};
                     if (Object.keys(v).some(kk => kk !== id)) takenNums[n] = 1
                   });
@@ -4402,6 +4387,33 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
         }
 
         /* دخول سلس لعناصر شاشة الامتحانات بعد التسجيل/الدخول: مرة واحدة، opacity و transform بس */
+
+        /* ══════════════════════════════════════════════════════════════════
+           هوية الطالب على Firebase Authentication (by-him-auth)
+           الدخول بقى على السيرفر: بيطابق الرقم والاسم/الكود ويرجّع custom token،
+           والصفحة بتسجّل الدخول بيه. uid الطالب = 'stu_' + مفتاحه في الداتابيز،
+           والقواعد بتقارن بيه فمحدش يقدر يقرا أو يكتب على حساب غيره.
+           ══════════════════════════════════════════════════════════════════ */
+        const AUTH_API = 'https://by-him-auth.omarkakrotot.workers.dev';
+        const fbAuth = () => (firebase.auth ? firebase.auth() : null);
+        function authPost(path, body) {
+          return fetch(AUTH_API + path, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(body || {}),
+            cache: 'no-store'
+          }).then(r => r.json().catch(() => ({})).then(j => {
+            if (!j || typeof j !== 'object') throw new Error('bad');
+            j.ok = !!j.ok && r.ok;
+            return j
+          }))
+        }
+        function authSignIn(token) {
+          const a = fbAuth();
+          if (!a || !token) return Promise.reject(new Error('no_auth'));
+          return a.signInWithCustomToken(token)
+        }
+        const authUidOf = key => 'stu_' + key;
 
         function start(id, nm, go1, phone, save) {
 
@@ -4517,6 +4529,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             window.__am = null
           }
           sessClear();
+          try { firebase.auth && firebase.auth().signOut().catch(function () {}) } catch (e) {}
           if (ref) ref.off();
           ref = null;
           uid = null;
@@ -6071,30 +6084,18 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           if (!box) return;
           if (uid && Date.now() - (EXS.topAt || 0) > 3e5) {
             EXS.topAt = Date.now();
-            const usersSnap = (() => {
+            const lbP = (() => {
               const c = window.__usrSnap;
               if (c && Date.now() - c.t < 60000) return c.p;
-              const p = database.ref(R + '/users').once('value');
+              const p = authPost('/leaderboard', {});
               window.__usrSnap = { t: Date.now(), p: p };
               p.catch(() => { if (window.__usrSnap && window.__usrSnap.p === p) window.__usrSnap = null });
               return p
             })();
-            usersSnap.then(sn => {
-              const all = sn.val() || {};
-              /* لوحة الصدارة: نفس القراءة، بس بالمعدل وبرقم كل طالب. مفيش قراءة زيادة. */
-              EXS.lb = Object.keys(all).map(k => {
-                const u = all[k];
-                if (!u || u.removed || u.kicked) return null;
-                const sc = Object.values(u.history || {}).map(h => h && h.score).filter(v => typeof v === 'number' && v >= 0 && v <= 100);
-                const n = (u.google || {}).name || (u.profile || {}).name || u.name;
-                return n && sc.length ? {
-                  u: k,
-                  n: String(n),
-                  c: sc.length,
-                  best: Math.max(...sc),
-                  avg: Math.round(sc.reduce((x, y) => x + y, 0) / sc.length)
-                } : null
-              }).filter(Boolean).sort((a, b) => b.avg - a.avg || b.c - a.c || String(a.n).localeCompare(String(b.n), 'ar'));
+            lbP.then(j => {
+              if (!j || !j.ok || !Array.isArray(j.rows)) return;
+              /* لوحة الصدارة: السيرفر بيرجّع الاسم والمتوسط والعدد بس — مفيش أرقام ولا نتائج */
+              EXS.lb = j.rows.map(r => ({ u: r.u, n: String(r.n), c: r.c, best: r.best, avg: r.avg }));
               exSlide()
             }).catch(() => {})
           }
@@ -11176,30 +11177,31 @@ function hxStart() {
                   email: u.email || '',
                   photo: u.photoURL || ''
                 };
-              const sid = await get('/google_links/' + g.gid);
-              if (sid) {
-                const [stu, us] = await Promise.all([get('/students/' + sid), get('/users/' + sid)]);
-                const x = us || {};
-                if ((stu || sid === 'OMAR') && x.google && x.google.gid === g.gid) {
-                  const k = (stu && stu.kicked) || x.kicked;
-                  if (k) {
-                    out();
-                    throw {
-                      msg: k.reason || 'حسابك موقوف، راجع الأستاذ'
-                    }
-                  }
-                  const nm = (stu && stu.name) || x.name || sid,
+              g.__idt = await u.getIdToken();
+              let sid = '';
+              try {
+                const gj = await authPost('/student/google', { idToken: await u.getIdToken() });
+                if (gj && gj.ok) {
+                  await authSignIn(gj.token);
+                  const [stu, us] = await Promise.all([get('/students/' + gj.key), get('/users/' + gj.key)]);
+                  const x = us || {},
                     pr = x.profile || {},
                     done = pr.yearId && EDU.some(e => e.id === pr.system && e.years.some(y => y.id === pr.yearId));
-                  await database.ref(R + '/users/' + sid + '/google').update(g);
                   pend = null;
                   note.hidden = true;
-                  if (done) start(sid, nm, 1);
-                  else setup(sid, nm, pr.phone || '', pr);
+                  if (done) start(gj.key, gj.name, 1);
+                  else setup(gj.key, gj.name, pr.phone || '', pr);
                   busy = false;
                   gb.disabled = false;
                   return
                 }
+                if (gj && gj.error === 'kicked') {
+                  out();
+                  throw { msg: gj.msg || 'حسابك موقوف، راجع الأستاذ' }
+                }
+                sid = (gj && gj.gid) || ''
+              } catch (e) {
+                if (e && e.msg) throw e
               }
               pend = g;
               note.textContent = 'تم التسجيل بجوجل (' + g.email + '). عشان نكمل لازم تكتب رقم الموبايل والكود، وبعدها بيانات السنة الدراسية لو لسه ناقصة.';
@@ -11214,16 +11216,13 @@ function hxStart() {
           };
           async function link(id, g) {
             try {
-              const [x, owner] = await Promise.all([get('/users/' + id + '/google'), get('/google_links/' + g.gid)]);
-              if (x && x.gid && x.gid !== g.gid) {
+              const cu = fbAuth() && fbAuth().currentUser,
+                st = cu ? await cu.getIdToken() : '';
+              const gj = await authPost('/student/link-google', { studentIdToken: st, idToken: g.__idt || '' });
+              if (!gj || !gj.ok) {
                 out();
-                return banner('الحساب متربطش', 'كود الطالب ده مربوط بحساب جوجل تاني، راجع الأستاذ.', true)
+                return banner('الحساب متربطش', (gj && gj.msg) || 'حصلت مشكلة في الربط، جرب تاني.', true)
               }
-              const up = {};
-              up['users/' + id + '/google'] = g;
-              up['google_links/' + g.gid] = id;
-              if (owner && owner !== id) up['users/' + owner + '/google'] = null;
-              await database.ref(R).update(up);
               banner('تم ربط حساب جوجل', 'المرة الجاية تقدر تدخل بجوجل على طول.')
             } catch (e) {
               banner('الحساب متربطش', 'حصلت مشكلة في الحفظ، جرب تاني.', true)
@@ -11438,13 +11437,16 @@ function hxStart() {
         function qAuto() {
           const sv = qSaved();
           if (!sv || !sv.uid || !sv.phone) return;
+          const a = fbAuth();
+          if (!a || !a.currentUser) return;
+          if (a.currentUser.uid !== authUidOf(sv.uid)) return qForget();
           database.ref(R + '/users/' + sv.uid).once('value', sn => {
             const u = sn.val();
             if (!u || u.removed || u.kicked) return qForget();
             const p = u.profile || {};
             if (p.phone !== sv.phone) return qForget();
             start(sv.uid, u.name || sv.name || '', true, sv.phone, false);
-          }, () => {});
+          }, () => {})
         }
 
         function qClr() { clearTimeout(_qT); _qT = 0 }
@@ -11514,91 +11516,28 @@ function hxStart() {
           btn.disabled = true;
           btn.textContent = 'بندوّر على حسابك...'; qArm(btn, er);
           er.textContent = '';
-          Promise.all([
-            database.ref(R + '/users').orderByChild('profile/phone').equalTo(phone).once('value')
-              .then(s => {
-                const v = s.val() || {};
-                /* لو الرقم بتاع حساب موجود وشغّال، ده كل اللي محتاجينه.
-                   لو مفيش، بننزّل الشجرة عشان مطابقة الاسم زي ما هي. */
-                const ok = Object.keys(v).some(k => v[k] && !v[k].removed);
-                return ok ? s : database.ref(R + '/users').once('value')
-              }),
-            database.ref(R + '/students').once('value')
-          ]).then(res => {
-            const all = res[0].val() || {},
-              sts = res[1].val() || {};
-            let hit = null,
-              key = '';
-            Object.keys(all).forEach(k => {
-              const u = all[k];
-              if (!u || u.removed) return;
-              const p = u.profile || {};
-              if (p.phone && p.phone === phone) { hit = u; key = k }
-            });
-            if (hit) {
-              if (hit.kicked) return done(hit.kicked.reason || 'حسابك موقوف، راجع الأستاذ');
-              const p = hit.profile || {};
-              if (!qNameOk(qNorm(p.name3 || hit.name || ''), qNorm(nm3)))
-                 return qMismatch(phone, btn, er, ne);
-              qStore(key, phone, hit.name || nm3);
-              qClr(); btn.textContent = 'جاري الدخول...';
-              return start(key, hit.name || nm3, true, phone, !p.phone);
-            }
-            if (!PHONE_RE.test(gp)) return done('اكتب رقم ولي أمر صحيح (01XXXXXXXXX)', ge);
-            const gSame = qGuardErr(gp, phone, null, null);
-            if (gSame) return done(gSame, ge);
-            const cand = Object.keys(all).filter(k => {
-              const u = all[k];
-              if (!u || u.removed || u.kicked) return false;
-              const p = u.profile || {};
-              return !p.phone && qNorm(p.name3 || u.name || '') === qNorm(nm3)
-            });
-            if (cand.length > 1) return done('فيه أكتر من طالب بالاسم ده. كلّم الأستاذ يضيف رقمك', ne);
-            const selfId = cand.length === 1 ? cand[0] : ('q' + phone);
-            const gTaken = qGuardErr(gp, phone, all, selfId);
-            if (gTaken) return done(gTaken, ge);
-            const sTaken = qGuardErr(phone, null, all, selfId);
-            if (sTaken) return done(sTaken, pe);
-            const now = Date.now();
-            if (cand.length === 1) {
-              const id0 = cand[0],
-                up = {};
-              up['users/' + id0 + '/profile/phone'] = phone;
-              up['users/' + id0 + '/profile/fatherPhone'] = gp;
-              up['users/' + id0 + '/profile/name3'] = nm3;
-              up['users/' + id0 + '/profile/updatedAt'] = now;
-              btn.textContent = 'بنجهّز حسابك...';
-              return database.ref(R).update(up).then(() => {
-                qStore(id0, phone, all[id0].name || nm3);
-                start(id0, all[id0].name || nm3, true, phone, false)
-              }).catch(() => done('مش عارفين نحفظ دلوقتي، جرّب تاني', ne));
-            }
-            const id = 'q' + phone,
-              up = {};
-            if (all[id]) {
-              up['users/' + id + '/name'] = nm3;
-              up['users/' + id + '/removed'] = null;
-              up['users/' + id + '/loginMode'] = 'quick';
-              up['users/' + id + '/profile/phone'] = phone;
-              up['users/' + id + '/profile/fatherPhone'] = gp;
-              up['users/' + id + '/profile/name3'] = nm3;
-              up['users/' + id + '/profile/updatedAt'] = now;
-            } else {
-              up['users/' + id] = {
-                name: nm3,
-                approved: {},
-                pending: {},
-                loginMode: 'quick',
-                profile: { phone: phone, fatherPhone: gp, name3: nm3, createdAt: now, updatedAt: now }
-              };
-            }
-            up['students/' + id] = { name: nm3, code: qCode(sts) };
+          authPost('/student/login', { phone: phone, name3: nm3 }).then(j => {
+            if (j.ok) return go(j);
+            if (j.error === 'name_mismatch') return qMismatch(phone, btn, er, ne);
+            if (j.error === 'kicked') return done(j.msg || 'حسابك موقوف، راجع الأستاذ', pe);
+            if (j.error !== 'not_found') return done(j.msg || 'مش عارفين ندخلك دلوقتي، جرّب تاني', ne);
+            /* مفيش حساب بالرقم: بنسجّله بنفس شروط التسجيل السريع */
+            if (!PHONE_RE.test(gp)) return done('اكتب رقم ولي أمر صحيح', ge);
             btn.textContent = 'بنعملك حساب...';
-            return database.ref(R).update(up).then(() => {
-              qStore(id, phone, nm3);
-              start(id, nm3, true, phone, false)
-            }).catch(() => done('مش عارفين نحفظ دلوقتي، جرّب تاني', ne));
+            return authPost('/student/signup', { phone: phone, name3: nm3, guardianPhone: gp }).then(j2 => {
+              if (!j2.ok) return done(j2.msg || 'مش عارفين نعملك حساب دلوقتي، جرّب تاني', ne);
+              return go(j2)
+            })
           }).catch(() => done('مشكلة في الاتصال، جرّب تاني'));
+
+          function go(j) {
+            return authSignIn(j.token).then(() => {
+              qStore(j.key, phone, j.name || nm3);
+              qClr();
+              btn.textContent = 'جاري الدخول...';
+              start(j.key, j.name || nm3, true, phone, true)
+            }).catch(() => done('الدخول متم، جرّب تاني', ne))
+          }
         }
 
         /* ── إعداد المعلم: وضع التسجيل ── */
@@ -12931,7 +12870,8 @@ ${JIN_ABOUT_OMAR_EXTRA}
             const m = MSG[k];
             if (!m) return;
             if (now - m.time > 864e5) {
-              database.ref('omar_data/messages/' + k).remove();
+              /* unsend متعطّل مؤقتًا لحد ما القواعد تتظبط: الرسايل كلها بتفضل زي ما هي */
+          if (window.BY_UNSEND === true) database.ref('omar_data/messages/' + k).remove();
               return
             }
             const isA = m.isAdmin === true || m.role === 'admin' || (!m.uid && (m.name === 'المعلم' || m.name === 'Omar Ahmed' || m.name === 'Admin'));
@@ -13005,8 +12945,11 @@ ${JIN_ABOUT_OMAR_EXTRA}
         });
 
         function botSay(t) {
+          const cu = (firebase.auth && firebase.auth().currentUser) || null,
+            kk = (uid || '').trim();
           database.ref('omar_data/messages').push({
             name: 'System Bot',
+            uid: kk,
             text: t,
             time: Date.now()
           })
