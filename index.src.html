@@ -13510,6 +13510,54 @@ ${JIN_ABOUT_OMAR_EXTRA}
             }
           }, 32)
         }
+        let MEMC = '', MEMP = null, MEMSIG = '';
+        function jinMemRef() {
+          try {
+            const u = me();
+            return u && u.uid ? database.ref('omar_data/users/' + u.uid + '/jin/memory') : null
+          } catch (x) {
+            return null
+          }
+        }
+        function jinMemLoad() {
+          if (MEMP) return MEMP;
+          const r = jinMemRef();
+          if (!r) { MEMP = Promise.resolve(''); return MEMP }
+          MEMP = r.once('value').then(s => {
+            const v = s.val() || {};
+            MEMSIG = JSON.stringify(v);
+            const tr = Array.isArray(v.turns) ? v.turns : [], parts = [];
+            if (Array.isArray(v.topics) && v.topics.length) parts.push('مواضيع اتكلمتوا فيها قبل كده: ' + v.topics.join('، '));
+            tr.slice(-6).forEach(x => { parts.push('• سأل: ' + String(x.q || '').slice(0, 160) + ' — رديت: ' + String(x.a || '').slice(0, 160)) });
+            MEMC = parts.join('\n');
+            return MEMC
+          }).catch(() => '');
+          return MEMP
+        }
+        function jinMemBlock() {
+          return MEMC ? '\n\n═══ ذاكرتك مع الطالب (من جلسات سابقة) ═══\n• دي حاجات حصلت بينك وبينه قبل كده. استخدمها لو السؤال متابع أو لو سأل عن حاجة اتكلمتوا فيها، ومتعيدش نفس السؤال. متقولش للطالب إن فيه ملف أو ملخص محفوظ عنه.\n' + MEMC : ''
+        }
+        function jinMemSave(q, a) {
+          try {
+            const r = jinMemRef();
+            if (!r) return;
+            const ans = String(a || '');
+            if (!ans || /^(تعذّر|حصلت مشكلة|الطلبات كتيرة|JIN بيتحدّث)/.test(ans)) return;
+            const stop = { 'من': 1, 'في': 1, 'على': 1, 'عن': 1, 'الى': 1, 'الي': 1, 'هو': 1, 'هي': 1, 'انا': 1, 'انت': 1, 'ايه': 1, 'ال': 1, 'يا': 1, 'مع': 1, 'لو': 1, 'ده': 1, 'دي': 1, 'دا': 1, 'كان': 1, 'كل': 1, 'بعد': 1, 'قبل': 1, 'عشان': 1, 'بس': 1, 'ولا': 1, 'او': 1, 'امتحان': 1, 'الامتحان': 1 };
+            const tops = String(q).replace(/[^\p{L}\p{N}\s]+/gu, ' ').split(/\s+/).filter(w => w.length > 2 && !stop[w]).slice(0, 3);
+            r.once('value').then(s => {
+              const v = s.val() || {};
+              const turns = Array.isArray(v.turns) ? v.turns : [], topics = Array.isArray(v.topics) ? v.topics.slice() : [];
+              turns.push({ q: String(q).slice(0, 200), a: ans.slice(0, 200), t: Date.now() });
+              tops.forEach(w => { if (topics.indexOf(w) < 0) topics.push(w) });
+              const next = { updated: Date.now(), turns: turns.slice(-6), topics: topics.slice(-12) };
+              const sig = JSON.stringify(next);
+              if (sig === MEMSIG) return;
+              MEMSIG = sig;
+              r.set(next).catch(() => { MEMSIG = '' })
+            }).catch(() => {})
+          } catch (x) {}
+        }
         async function sendAI(txt) {
           if (busy) return;
           const text = (txt || jInp.value).trim();
@@ -13525,6 +13573,7 @@ ${JIN_ABOUT_OMAR_EXTRA}
           const it = jIntent(text);
           jDots(true, it);
           const u = me();
+          await jinMemLoad();
           try {
             const r = await fetch('jin://chat', {
               method: 'POST',
@@ -13537,7 +13586,7 @@ ${JIN_ABOUT_OMAR_EXTRA}
                 max_tokens: it.tokens,
                 messages: [{
                   role: 'system',
-                  content: AI_SYSTEM_PROMPT + JIN_BRAIN + stuCtx(!it.needsData) + '\n\n═══ تحليل الرسالة الحالية ═══\n• نوعها: ' + it.label + '\n• ' + ({
+                  content: AI_SYSTEM_PROMPT + JIN_BRAIN + stuCtx(!it.needsData) + jinMemBlock() + '\n\n═══ تحليل الرسالة الحالية ═══\n• نوعها: ' + it.label + '\n• ' + ({
                     vague: 'الطالب ماحددش موضوع. متفترضش موضوع ومتفتحش نتايجه. اسأله بجملة واحدة تحب نبدأ بإيه، واعرض 4 اختيارات قصيرة مناسبة لصفه.',
                     results: 'السؤال عن مستواه ونتايجه. اعتمد على أرقامه الحقيقية بس ومتألفش أي رقم.',
                     plan: it.needsData ? 'اعمل الخطة على حسب مستواه وأرقامه الحقيقية.' : 'اعمل خطة عامة واقعية. متجيبش سيرة نتايجه.',
@@ -13560,6 +13609,7 @@ ${JIN_ABOUT_OMAR_EXTRA}
                 role: 'assistant',
                 content: rep
               });
+              jinMemSave(text, rep);
               jStream(rep, () => {
                 busy = false;
                 jBtn.disabled = false
