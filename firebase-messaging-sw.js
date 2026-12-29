@@ -1,8 +1,8 @@
 /* BY HIM · Service Worker للإشعارات (FCM)
    لازم يتحط في نفس فولدر index.html / lectures.html / teacher.html على GitHub Pages.
    الرسائل data-only، فالـ SW هو اللي بيعرض الإشعار (ومن غير تكرار). */
-importScripts('https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js');
-importScripts('https://www.gstatic.com/firebasejs/9.17.1/firebase-messaging-compat.js');
+importScripts('https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js');
+importScripts('https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js');
 
 firebase.initializeApp({
   apiKey: 'AIzaSyDD7qteBijzuhKLqZuxUt0NAGNz9t3Mf5U',
