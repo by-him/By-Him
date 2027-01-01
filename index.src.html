@@ -67,7 +67,7 @@
     </script>
     <script id="jin-ai">
 (() => {
-  const API = "https://by-him-jin.omarkakrotot.workers.dev";
+  const API = "/api/jin";
   const _fetch = window.fetch.bind(window);
 
   const bad = (message) => ({
@@ -171,7 +171,7 @@ body.dark #qlc .qlnk{color:#a5b4fc;border-color:rgba(165,180,252,.35)}
          من أول لحظة، من غير ما يقفز مكانه لما الخط يوصل. -->
     <link rel="preload" href="readex-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="readex-arabic.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://omqr-8a2ba-default-rtdb.firebaseio.com" crossorigin><link rel="preconnect" href="https://by-him-ans.omarkakrotot.workers.dev" crossorigin><link rel="preconnect" href="https://by-him-jin.omarkakrotot.workers.dev" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://omqr-8a2ba-default-rtdb.firebaseio.com" crossorigin>
     <style id="app-css">
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{padding-top:env(safe-area-inset-top, 0px);padding-bottom:env(safe-area-inset-bottom, 0px)}
@@ -3014,7 +3014,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           <div class="hd">
             <div>
               <h1>المكالمات</h1>
-              <p>تواصل مباشر مع المعلم</p>
+              <p>تواصل مع المعلم</p>
             </div><button class=avt data-go=profile></button>
           </div>
           <div class="ex"><span class="ar">م</span>
@@ -3873,7 +3873,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
       const database = firebase.database();
       /* ═══ by-him-ans: الأسئلة والتصحيح من الـ worker — مفيش أي إجابة بتوصل للصفحة ═══ */
       const ANS = (function () {
-        const API = 'https://by-him-ans.omarkakrotot.workers.dev';
+        const API = '/api/ans';
         const TK = 'byhim_ans_tok_';
         let tok = '', uidc = '';
         const lsGet = k => { try { return localStorage.getItem(k) || '' } catch (e) { return '' } };
@@ -4093,7 +4093,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             task('chat', () => database.ref(R + '/messages').limitToLast(150).once('value'), 6000),
             /* تسخين worker الخاص بـ JIN والـ service worker بتاع الإشعارات */
             task('jin', () => Promise.all([
-              fetch('https://by-him-jin.omarkakrotot.workers.dev', { mode: 'no-cors', cache: 'no-store' }),
+              fetch('/api/jin', { mode: 'no-cors', cache: 'no-store' }),
               navigator.serviceWorker ? navigator.serviceWorker.getRegistration() : null
             ]), 4000)
           ]).then(() => bootUntil(() => CUR !== 'login' || uid !== me))
@@ -4395,7 +4395,7 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
            والصفحة بتسجّل الدخول بيه. uid الطالب = 'stu_' + مفتاحه في الداتابيز،
            والقواعد بتقارن بيه فمحدش يقدر يقرا أو يكتب على حساب غيره.
            ══════════════════════════════════════════════════════════════════ */
-        const AUTH_API = 'https://by-him-auth.omarkakrotot.workers.dev';
+        const AUTH_API = '/api/auth';
         const fbAuth = () => (firebase.auth ? firebase.auth() : null);
         function authPost(path, body) {
           return fetch(AUTH_API + path, {
@@ -12949,7 +12949,7 @@ ${JIN_ABOUT_OMAR_EXTRA}
           const a = (firebase.auth && firebase.auth()) || null, u = a && a.currentUser;
           if (!u) return Promise.resolve(null);
           return u.getIdToken().then(function (tk) {
-            return fetch('https://by-him-auth.omarkakrotot.workers.dev/chat/send', {
+            return fetch('/api/auth/chat/send', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', authorization: 'Bearer ' + tk },
               body: JSON.stringify(payload || {})
