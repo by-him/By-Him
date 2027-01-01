@@ -4467,10 +4467,11 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             /* مقروءة محليًا بدل المسح من الداتابيز: القواعد بتمنع الطالب يمسح adm_msg،
                ومحاولة المسح كانت بتفشل وتعيد الليسنر في حلقة لا نهائية. الرسالة نفسها بتفضل زي ما هي. */
             const _seenKey = 'byhim_adm_seen_' + uid;
-            let _seenTime = '';
-            try { _seenTime = localStorage.getItem(_seenKey) || '' } catch (e) {}
-            if (_seenTime === String(m.time || '')) return;
-            try { localStorage.setItem(_seenKey, String(m.time || '')) } catch (e) {}
+            const _msgKey = m.time ? String(m.time) : '';
+            let _seenTime = null;
+            try { _seenTime = localStorage.getItem(_seenKey) } catch (e) {}
+            if (_msgKey && _seenTime === _msgKey) return;
+            try { if (_msgKey) localStorage.setItem(_seenKey, _msgKey) } catch (e) {}
             window.byNotify && byNotify('msg', cleanT(m.text), m.time);
             /* رسايل المعلم بقت إشعار فوق الشاشة بدل ما تاخد سلايد في السلايدر */
             try {
