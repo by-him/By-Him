@@ -1,6 +1,28 @@
 {
   "rewrites": [
-    { "source": "/lectures", "destination": "/lectures.html" },
-    { "source": "/lectures/", "destination": "/lectures.html" }
+    {
+      "source": "/lectures",
+      "destination": "/lectures.html"
+    },
+    {
+      "source": "/lectures/",
+      "destination": "/lectures.html"
+    },
+    {
+      "source": "/api/auth/:path*",
+      "destination": "https://by-him-auth.omarkakrotot.workers.dev/:path*"
+    },
+    {
+      "source": "/api/ans/:path*",
+      "destination": "https://by-him-ans.omarkakrotot.workers.dev/:path*"
+    },
+    {
+      "source": "/api/jin/:path*",
+      "destination": "https://by-him-jin.omarkakrotot.workers.dev/:path*"
+    },
+    {
+      "source": "/api/push/:path*",
+      "destination": "https://by-him-push.omarkakrotot.workers.dev/:path*"
+    }
   ]
 }
