@@ -4464,12 +4464,19 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
             const m = s.val();
             if (!m || !m.text) return;
             
+            /* مقروءة محليًا بدل المسح من الداتابيز: القواعد بتمنع الطالب يمسح adm_msg،
+               ومحاولة المسح كانت بتفشل وتعيد الليسنر في حلقة لا نهائية. الرسالة نفسها بتفضل زي ما هي. */
+            const _seenKey = 'byhim_adm_seen_' + uid;
+            const _msgKey = m.time ? String(m.time) : '';
+            let _seenTime = null;
+            try { _seenTime = localStorage.getItem(_seenKey) } catch (e) {}
+            if (_msgKey && _seenTime === _msgKey) return;
+            try { if (_msgKey) localStorage.setItem(_seenKey, _msgKey) } catch (e) {}
             window.byNotify && byNotify('msg', cleanT(m.text), m.time);
             /* رسايل المعلم بقت إشعار فوق الشاشة بدل ما تاخد سلايد في السلايدر */
             try {
               bannerT(m.text)
             } catch (e) {}
-            window.__am.remove()
           });
           /* إعلانات السلايدر: عقدة جديدة omar_data/ads، بتتقرأ لايف وبتختفي لوحدها بعد يوم */
           try {
