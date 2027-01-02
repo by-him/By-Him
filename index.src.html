@@ -4060,6 +4060,8 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           const box = document.getElementById('boot2');
           if (bootBusy || !window.bootUp() || box.style.display === 'none') return;
           bootBusy = 1;
+          /* حاجز أخير: شاشة التحميل بتقفل بعد ٨ ثواني مهما حصل */
+          const hard = setTimeout(() => { bootBusy = 0; window.bootHide(true) }, 8000);
           /* تسخين صفحة المحاضرات (الملف التاني في الموقع) من غير ما نستناها */
           try {
             const cn = navigator.connection || {};
@@ -4072,6 +4074,8 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           } catch (e) {}
           const me = uid;
           let n = 0;
+          /* سقف زمني صارم لكل خطوة: أي حاجة تعلّق بتتخطى والشاشة بتكمّل */
+          const HARD_STEP = 2500;
           const task = (k, job, max) => {
             let tm;
             return Promise.race([
@@ -4087,16 +4091,16 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
           };
           const get = p => database.ref(R + p).once('value');
           Promise.all([
-            task('account', () => get('/users/' + me + '/google/photo').then(s => bootImg(s.val())), 5000),
-            task('exams', () => bootUntil(() => BOOT.m && BOOT.c && !window.__exLoading).then(() => { if (window.__exLoadErr) throw new Error('exams') }), 20000),
-            task('results', () => get('/users/' + me + '/history'), 6000),
-            task('chat', () => database.ref(R + '/messages').limitToLast(150).once('value'), 6000),
+            task('account', () => get('/users/' + me + '/google/photo').then(s => bootImg(s.val())), HARD_STEP),
+            task('exams', () => bootUntil(() => BOOT.m && BOOT.c && !window.__exLoading).then(() => { if (window.__exLoadErr) throw new Error('exams') }), HARD_STEP),
+            task('results', () => get('/users/' + me + '/history'), HARD_STEP),
+            task('chat', () => database.ref(R + '/messages').limitToLast(150).once('value'), HARD_STEP),
             /* تسخين worker الخاص بـ JIN والـ service worker بتاع الإشعارات */
             task('jin', () => Promise.all([
               fetch('/api/jin', { mode: 'no-cors', cache: 'no-store' }),
               navigator.serviceWorker ? navigator.serviceWorker.getRegistration() : null
-            ]), 4000)
-          ]).then(() => bootUntil(() => CUR !== 'login' || uid !== me))
+            ]), HARD_STEP)
+          ]).then(() => Promise.race([bootUntil(() => CUR !== 'login' || uid !== me), new Promise(r => setTimeout(r, HARD_STEP))]))
             .then(() => task('fx', async () => {
               if (uid !== me) return;
               for (const id of ['chat', 'jin', 'results', 'profile']) {
@@ -4110,9 +4114,9 @@ body.dark #s-solve .ah-x{background:#1d2745;color:#a9b6d6}
               if (document.fonts) await document.fonts.ready;
               await Promise.all([...document.querySelectorAll('.ph img')].filter(i => i.getAttribute('src') && i.loading !== 'lazy' && i.decode).map(i => i.decode().catch(() => {})));
               await bootFrames()
-            }, 6000))
+            }, HARD_STEP))
             .then(() => new Promise(r => setTimeout(r, 700))) /* آخر كارت يلحق يتقلب */
-            .then(() => { bootBusy = 0; window.bootHide(true) })
+            .then(() => { bootBusy = 0; clearTimeout(hard); window.bootHide(true) })
         };
         const bootStep = k => {
           BOOT[k] = 1;

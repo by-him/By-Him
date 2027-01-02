@@ -9,7 +9,7 @@
   if (window.BYPush) return;
 
   /* ⚙️ غيّر السطر ده بعد ما تنشر الـ Worker لو اسمه/رابطه مختلف */
-  var API = 'https://by-him-push.omarkakrotot.workers.dev';
+  var API = '/api/push'; /* نفس الدومين عن طريق rewrite في Vercel — مش دومين workers.dev */
   var VAPID = 'BMUo5GVF3jFTVCXljIp2jOz5UMS6LTb2M2PwfQlcwBphk-0VwzqppCgvVHBu6jwwUvpcnlpf_iXpMfLRYzTXx40';
   var SW_URL = new URL('firebase-messaging-sw.js', location.href).href;
   var SCOPE = new URL('./', location.href).pathname;
